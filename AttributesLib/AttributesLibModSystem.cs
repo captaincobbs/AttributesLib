@@ -5,6 +5,7 @@ using System.Linq;
 using AttributesLib.API;
 using AttributesLib.Behaviors;
 using AttributesLib.Definitions;
+using AttributesLib.Diagnostics;
 using AttributesLib.Interactions;
 using AttributesLib.Lifecycle;
 using AttributesLib.Presentation;
@@ -48,6 +49,11 @@ namespace AttributesLib
         public override void StartServerSide(ICoreServerAPI api)
         {
             server = api;
+            if (attributes is not null)
+            {
+                new AttributeDebugCommands(api, attributes).Register();
+            }
+
             api.Event.DidBreakBlock += OnPlayerBreakBlock;
         }
 

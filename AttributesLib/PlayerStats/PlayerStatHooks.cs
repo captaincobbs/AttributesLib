@@ -1,0 +1,151 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Runtime.CompilerServices;
+
+using AttributesLib.API;
+using AttributesLib.Lifecycle;
+
+using HarmonyLib;
+
+using Vintagestory.API.Common;
+using Vintagestory.API.Common.Entities;
+using Vintagestory.API.Datastructures;
+using Vintagestory.GameContent;
+
+namespace AttributesLib.PlayerStats
+{
+    internal static class PlayerStatHooks
+    {
+        private sealed class DurabilityTags(ICoreAPI api)
+        {
+            internal readonly TagSet Tool = GetTag(api, "tool");
+            internal readonly TagSet Weapon = GetTag(api, "weapon");
+
+            private static TagSet GetTag(ICoreAPI api, string name)
+            {
+                api.CollectibleTagRegistry.TryCreateTagSet(out TagSet tag, new[] { name }.AsSpan());
+                return tag;
+            }
+        }
+
+        private static readonly ConditionalWeakTable<ICoreAPI, DurabilityTags> Tags = [];
+
+        [HarmonyPatch(typeof(CollectibleObject), nameof(CollectibleObject.DamageItem),
+            [typeof(IWorldAccessor), typeof(Entity), typeof(ItemSlot), typeof(int), typeof(bool)])]
+        internal static class DurabilityPatch
+        {
+            [HarmonyPriority(Priority.Last)]
+            private static void Prefix(CollectibleObject __instance, IWorldAccessor __0, Entity? __1, ItemSlot __2, ref int __3)
+            {
+                if (__3 <= 0 || __1 is not EntityPlayer player || !IsActive(player, __0) ||
+                    !ReferenceEquals(__2?.Itemstack?.Collectible, __instance))
+                {
+                    return;
+                }
+
+                double multiplier = GetDurabilityMultiplier(player, __instance);
+                if (multiplier != 1d)
+                {
+                    __3 = ScaleDurability(__0.Rand, __3, multiplier);
+                }
+            }
+        }
+
+        [HarmonyPatch(typeof(EntityBehaviorBreathe), nameof(EntityBehaviorBreathe.Initialize))]
+        internal static class BreathInitializePatch
+        {
+            private static void Postfix(EntityBehaviorBreathe __instance, JsonObject __1)
+            {
+                if (__instance.entity is EntityPlayer player && player.World?.Side == EnumAppSide.Server)
+                {
+                    PlayerBreathCapacity.Initialize(__instance, player, __1);
+                }
+            }
+        }
+
+        [HarmonyPatch(typeof(EntityBehaviorBreathe), nameof(EntityBehaviorBreathe.OnGameTick))]
+        internal static class BreathTickPatch
+        {
+            private static void Prefix(EntityBehaviorBreathe __instance)
+            {
+                if (__instance.entity is EntityPlayer player && IsActive(player, player.World))
+                {
+                    PlayerBreathCapacity.Refresh(__instance, player);
+                }
+            }
+        }
+
+        private static bool IsActive(EntityPlayer player, IWorldAccessor? world)
+        {
+            return player.Stats is not null && world?.Side == EnumAppSide.Server &&
+                ReferenceEquals(player.World, world) && GameHooks.TryGet(world, out _);
+        }
+
+        private static double GetDurabilityMultiplier(EntityPlayer player, CollectibleObject collectible)
+        {
+            var sources = collectible.CollectibleBehaviors.OfType<IPlayerDurabilityStats>();
+            if (sources.FirstOrDefault() is { } configured)
+            {
+                return CombineDurabilityStats(player.Stats, configured.DurabilityStatCodes);
+            }
+
+            if (collectible is not Item)
+            {
+                return 1d;
+            }
+
+            DurabilityTags? tags = player.Api is { CollectibleTagRegistry: not null } game
+                ? Tags.GetValue(game, api => new DurabilityTags(api))
+                : null;
+            bool weapon = tags is not null && !tags.Weapon.IsEmpty && tags.Weapon.IsFullyContainedIn(collectible.Tags);
+            bool taggedTool = tags is not null && !tags.Tool.IsEmpty && tags.Tool.IsFullyContainedIn(collectible.Tags);
+            bool tool = taggedTool || (!weapon && collectible.Tool.HasValue);
+            if (!weapon && !tool)
+            {
+                return 1d;
+            }
+
+            double multiplier = ReadStat(player.Stats, PlayerStatCodes.GlobalDurabilityLoss);
+            if (tool)
+            {
+                multiplier += (double)ReadStat(player.Stats, PlayerStatCodes.ToolDurabilityLoss) - 1d;
+            }
+
+            if (weapon)
+            {
+                multiplier += (double)ReadStat(player.Stats, PlayerStatCodes.WeaponDurabilityLoss) - 1d;
+            }
+
+            return Math.Max(0d, multiplier);
+        }
+
+        internal static double CombineDurabilityStats(EntityStats stats, IReadOnlyList<string?> codes)
+        {
+            double multiplier = 1d;
+            HashSet<string> seen = new(StringComparer.Ordinal);
+            foreach (string? code in codes)
+            {
+                if (!string.IsNullOrWhiteSpace(code) && seen.Add(code))
+                {
+                    multiplier += (double)ReadStat(stats, code) - 1d;
+                }
+            }
+
+            return Math.Max(0d, multiplier);
+        }
+
+        internal static int ScaleDurability(Random random, int amount, double multiplier)
+        {
+            double scaled = Math.Clamp(amount * multiplier, 0d, int.MaxValue);
+            int whole = (int)Math.Floor(scaled);
+            return scaled > whole && random.NextDouble() < scaled - whole ? whole + 1 : whole;
+        }
+
+        internal static float ReadStat(EntityStats stats, string code)
+        {
+            float value = stats.GetBlended(code);
+            return float.IsFinite(value) ? value : 1f;
+        }
+    }
+}

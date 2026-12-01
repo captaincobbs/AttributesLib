@@ -24,7 +24,7 @@ namespace AttributesLib.Requirements
         {
             ArgumentException.ThrowIfNullOrWhiteSpace(code);
             ArgumentNullException.ThrowIfNull(predicate);
-            if (!predicates.TryAdd(code, predicate))
+            if (BuiltInRequirementPredicates.Contains(code) || !predicates.TryAdd(code, predicate))
             {
                 throw new InvalidOperationException($"Requirement predicate '{code}' is already registered.");
             }
@@ -44,7 +44,7 @@ namespace AttributesLib.Requirements
                 return false;
             }
 
-            // Invalid requirements are distinct from valid-but-false conditions, negation cannot turn an unknown attribute or missing target into permission.
+            // A missing target or invalid requirement also fails under noneOf.
             bool?[] all = [.. group.AllOf.Select(requirement => Evaluate(requirement, context))];
             bool?[]? any = group.AnyOf?.Select(requirement => Evaluate(requirement, context)).ToArray();
             bool?[] none = [.. group.NoneOf.Select(requirement => Evaluate(requirement, context))];
@@ -78,6 +78,11 @@ namespace AttributesLib.Requirements
 
             if (requirement.Predicate is string predicateCode)
             {
+                if (BuiltInRequirementPredicates.TryEvaluate(predicateCode, requirement, context, out bool? result))
+                {
+                    return result;
+                }
+
                 return predicates.TryGetValue(predicateCode, out Func<AttributeRequirementContext, JToken?, bool>? predicate) ? predicate(context, requirement.Value) : null;
             }
 
@@ -112,7 +117,7 @@ namespace AttributesLib.Requirements
             return Compare(value, requirement.Value, requirement.Comparison);
         }
 
-        private static bool? Compare(object? actual, JToken? expected, AttributeComparison comparison)
+        internal static bool? Compare(object? actual, JToken? expected, AttributeComparison comparison)
         {
             if (actual is null || expected is null)
             {
@@ -173,4 +178,3 @@ namespace AttributesLib.Requirements
         }
     }
 }
-
