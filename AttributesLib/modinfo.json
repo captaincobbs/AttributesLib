@@ -1,0 +1,17 @@
+{
+    "$schema": "https://moddbcdn.vintagestory.at/schema/modinfo.latest.json",
+    "type": "Code",
+    "modid": "attributeslib",
+    "name": "AttributesLib",
+    "description": "TBW",
+    "authors": [
+        "CaptainCobbs"
+    ],
+    "version": "0.1.0",
+    "dependencies": {
+        "game": "1.22.7"
+    },
+    "side": "Universal",
+    "requiredOnClient": true,
+    "requiredOnServer": true
+}

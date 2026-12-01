@@ -1,0 +1,299 @@
+using System;
+using System.Collections.Generic;
+using System.Globalization;
+using System.Linq;
+
+using System.Text;
+
+using AttributesLib.API;
+using AttributesLib.Definitions;
+using AttributesLib.Exceptions;
+
+namespace AttributesLib.Presentation
+{
+    internal sealed class AttributeDisplayService : IAttributeDisplayService
+    {
+        private readonly IAttributeRegistry registry;
+        private readonly Func<string, string?> translate;
+        private readonly Action<string>? warning;
+        private readonly Dictionary<string, AttributeDisplayDefinition> displays = new(StringComparer.Ordinal);
+        private readonly HashSet<string> reported = new(StringComparer.Ordinal);
+        private AttributeDisplayDefinition[]? ordered;
+
+        internal AttributeDisplayService(IAttributeRegistry registry, Func<string, string?> translate, Action<string>? warning = null)
+        {
+            this.registry = registry;
+            this.translate = translate;
+            this.warning = warning;
+        }
+
+        public IReadOnlyCollection<AttributeDisplayDefinition> Definitions => Array.AsReadOnly(ordered ?? Sort());
+
+        public void Register(AttributeDisplayDefinition definition)
+        {
+            ArgumentNullException.ThrowIfNull(definition);
+            if (ordered is not null)
+            {
+                throw new RegistryLockedException("Attribute display registration has closed.");
+            }
+
+            Validate(definition);
+            AttributeDisplayDefinition copy = definition with { ColorRules = Array.AsReadOnly(definition.ColorRules.ToArray()) };
+            if (!displays.TryAdd(copy.Attribute, copy))
+            {
+                throw new ArgumentException($"Display for '{copy.Attribute}' is already registered.");
+            }
+        }
+
+        internal static void Validate(AttributeDisplayDefinition definition)
+        {
+            ArgumentException.ThrowIfNullOrWhiteSpace(definition.Attribute);
+            ArgumentException.ThrowIfNullOrWhiteSpace(definition.Name);
+            if (!Enum.IsDefined(definition.Format) || definition.Precision is < 0 or > 8 ||
+                definition.Targets == AttributeTarget.None || (definition.Targets & ~AttributeTarget.All) != 0 ||
+                definition.MinimumVisible > definition.MaximumVisible || !ValidColor(definition.Color) ||
+                definition.ColorRules is null)
+            {
+                throw new ArgumentException("Invalid attribute display options.");
+            }
+
+            foreach (AttributeDisplayColorRule? rule in definition.ColorRules)
+            {
+                if (rule is null || rule.Color is null || !ValidColor(rule.Color) || rule.Minimum > rule.Maximum)
+                {
+                    throw new ArgumentException("Invalid attribute display color rule.");
+                }
+            }
+        }
+
+        private static bool ValidColor(string? color)
+        {
+            return color is null || color.Length == 7 && color[0] == '#' && color.Skip(1).All(Uri.IsHexDigit);
+        }
+
+        private AttributeDisplayDefinition[] Sort()
+        {
+            return [.. displays.Values.OrderBy(value => value.CategoryOrder)
+                .ThenBy(value => value.Category ?? "", StringComparer.Ordinal)
+                .ThenBy(value => value.Order)
+                .ThenBy(value => value.Attribute, StringComparer.Ordinal)];
+        }
+
+        internal void Lock()
+        {
+            ordered = Sort();
+        }
+
+        private string Localize(string key, string? fallback = null)
+        {
+            try
+            {
+                return translate(key) ?? fallback ?? key;
+            }
+            catch (Exception exception) when (exception is ArgumentException or InvalidOperationException)
+            {
+                // The language table may not be initialized in headless or early UI contexts.
+                return fallback ?? key;
+            }
+        }
+
+        public IReadOnlyList<AttributeDisplayLine> GetLines(params IAttributeStore[] stores)
+        {
+            ArgumentNullException.ThrowIfNull(stores);
+            List<AttributeDisplayLine> lines = [];
+            foreach (AttributeDisplayDefinition display in ordered ?? Sort())
+            {
+                if (!registry.TryGet(display.Attribute, out IAttributeDefinition? definition) || definition is null)
+                {
+                    Report(display.Attribute, "No registered attribute definition.");
+                    continue;
+                }
+
+                foreach (IAttributeStore store in stores)
+                {
+                    if (store is null || (store.Target & definition.Targets & display.Targets) == 0)
+                    {
+                        continue;
+                    }
+
+                    try
+                    {
+                        AttributeDisplayLine? line = CreateLine(display, definition, store);
+                        if (line is not null)
+                        {
+                            lines.Add(line);
+                            break; // A block and its block entity can share a definition.
+                        }
+                    }
+                    catch (Exception exception)
+                    {
+                        Report(display.Attribute, exception.Message);
+                    }
+                }
+            }
+
+            return lines;
+        }
+
+        private void Report(string code, string message)
+        {
+            // A broken custom formatter must not repeatedly log or break the UI.
+            lock (reported)
+            {
+                if (reported.Add(code))
+                {
+                    warning?.Invoke($"AttributesLib: display '{code}': {message}");
+                }
+            }
+        }
+
+        private AttributeDisplayLine? CreateLine(AttributeDisplayDefinition display, IAttributeDefinition definition, IAttributeStore store)
+        {
+            object? value = definition.ReadRequirementValue(store, display.UseBaseValue);
+            if (value is null || !definition.IsValid(value))
+            {
+                return null;
+            }
+
+            bool defaultValue = Equals(value, definition.DefaultValue);
+            if (display.HideDefault && defaultValue || display.HideAbsent && defaultValue && !definition.HasValue(store))
+            {
+                return null;
+            }
+
+            decimal? numeric = Numeric(value);
+            if (display.MinimumVisible is decimal minimum && (numeric is null || numeric < minimum) ||
+                display.MaximumVisible is decimal maximum && (numeric is null || numeric > maximum))
+            {
+                return null;
+            }
+
+            AttributeDisplayContext context = new(definition, store, value);
+            if (display.VisibleWhen?.Invoke(context) == false)
+            {
+                return null;
+            }
+
+            string? formatted = display.Formatter is not null ? display.Formatter(context) : Format(display, value, numeric);
+            if (string.IsNullOrEmpty(formatted))
+            {
+                return null;
+            }
+
+            string? color = display.Color;
+            if (numeric is decimal number)
+            {
+                foreach (AttributeDisplayColorRule rule in display.ColorRules)
+                {
+                    if ((rule.Minimum is null || number >= rule.Minimum) && (rule.Maximum is null || number <= rule.Maximum))
+                    {
+                        color = rule.Color;
+                        break;
+                    }
+                }
+            }
+
+            return new AttributeDisplayLine(display.Attribute, display.Category is null ? null : Localize(display.Category), Localize(display.Name), formatted, display.Description is null ? null : Localize(display.Description), color, display.ValueOnly);
+        }
+
+        private static decimal? Numeric(object value)
+        {
+            try
+            {
+                return value switch
+                {
+                    int number => number,
+                    long number => number,
+                    decimal number => number,
+                    float number when float.IsFinite(number) => (decimal)number,
+                    double number when double.IsFinite(number) => (decimal)number,
+                    _ => null
+                };
+            }
+            catch (OverflowException)
+            {
+                return null;
+            }
+        }
+
+        private string? Format(AttributeDisplayDefinition display, object value, decimal? numeric)
+        {
+            if (display.Format == AttributeDisplayFormat.Boolean && value is bool boolean)
+            {
+                return boolean ? Localize(display.TrueText ?? "attributeslib:display-yes", display.TrueText ?? "Yes") : Localize(display.FalseText ?? "attributeslib:display-no", display.FalseText ?? "No");
+            }
+
+            if (display.Format == AttributeDisplayFormat.Text && value is string text)
+            {
+                return display.LocalizeValue ? Localize(text) : text;
+            }
+
+            if (numeric is not decimal number)
+            {
+                return null;
+            }
+
+            string FormatNumber(decimal candidate) => candidate.ToString("F" + display.Precision, CultureInfo.CurrentCulture);
+            string Signed(decimal candidate) => (candidate > 0 ? "+" : "") + FormatNumber(candidate);
+            string? formatted = display.Format switch
+            {
+                AttributeDisplayFormat.Number => FormatNumber(number),
+                AttributeDisplayFormat.Percentage => FormatNumber(number * 100) + "%",
+                AttributeDisplayFormat.SignedPercentage => Signed(number * 100) + "%",
+                AttributeDisplayFormat.Multiplier => "×" + FormatNumber(number),
+                AttributeDisplayFormat.RelativeMultiplier => Signed((number - 1) * 100) + "%",
+                AttributeDisplayFormat.Temperature => FormatNumber(number) + "°C",
+                AttributeDisplayFormat.Duration when number >= 3600 => FormatNumber(number / 3600) + " " + Localize("attributeslib:display-hours", "h"),
+                AttributeDisplayFormat.Duration when number >= 60 => FormatNumber(number / 60) + " " + Localize("attributeslib:display-minutes", "min"),
+                AttributeDisplayFormat.Duration => FormatNumber(number) + " " + Localize("attributeslib:display-seconds", "s"),
+                _ => null
+            };
+
+            return formatted is not null && display.Unit is { } unit ? formatted + " " + Localize(unit) : formatted;
+        }
+
+        public string GetText(bool includeDescriptions, params IAttributeStore[] stores)
+        {
+            StringBuilder text = new();
+            string? category = null;
+            foreach (AttributeDisplayLine line in GetLines(stores))
+            {
+                if (line.Category != category)
+                {
+                    category = line.Category;
+                    if (category is not null)
+                    {
+                        text.Append("<strong>").Append(Escape(category)).AppendLine("</strong>");
+                    }
+                }
+
+                string value = Escape(line.Value);
+                if (line.Color is not null)
+                {
+                    value = $"<font color=\"{line.Color}\">{value}</font>";
+                }
+
+                if (!line.ValueOnly)
+                {
+                    text.Append(Escape(line.Name)).Append(": ");
+                }
+
+                text.AppendLine(value);
+                if (includeDescriptions && !string.IsNullOrEmpty(line.Description))
+                {
+                    text.AppendLine(Escape(line.Description));
+                }
+            }
+
+            return text.ToString().TrimEnd();
+        }
+
+        private static string Escape(string value)
+        {
+            // Treat localization, custom formatters and saved strings as plain text.
+            return new string([.. value.Select(character => char.IsControl(character) ? ' ' : character)]).Replace("<", "&lt;").Replace(">", "&gt;");
+        }
+    }
+}
+
+
