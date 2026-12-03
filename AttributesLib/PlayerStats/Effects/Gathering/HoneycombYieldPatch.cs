@@ -24,7 +24,7 @@ namespace AttributesLib.PlayerStats.Effects
                 return;
             }
 
-            float factor = Multiplier(entity, PlayerStatCodes.HoneycombYield);
+            float factor = Multiplier(entity, PlayerStatCodes.HoneycombYieldMul);
             if (float.IsFinite(factor) && factor > 1f)
             {
                 stack.StackSize = Math.Min(stack.Collectible.MaxStackSize, GameMath.RoundRandom(entity.World.Rand, stack.StackSize * factor));

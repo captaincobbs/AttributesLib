@@ -8,7 +8,7 @@ namespace AttributesLib.PlayerStats
             ITreeAttribute attributes, string key, float current, float legacyBaseline, float addition, float multiplier)
         {
             bool active = addition != 0f || multiplier != 1f;
-            var record = attributes.GetTreeAttribute(key);
+            ITreeAttribute? record = attributes.GetTreeAttribute(key);
             float baseline = current;
             if (record is not null && record.GetFloat("applied") == current &&
                 float.IsFinite(record.GetFloat("base", float.NaN)))

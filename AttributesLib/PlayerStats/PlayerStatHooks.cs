@@ -24,15 +24,14 @@ namespace AttributesLib.PlayerStats
 
             private static TagSet GetTag(ICoreAPI api, string name)
             {
-                api.CollectibleTagRegistry.TryCreateTagSet(out TagSet tag, new[] { name }.AsSpan());
+                api.CollectibleTagRegistry.TryCreateTagSet(out TagSet tag, [name]);
                 return tag;
             }
         }
 
         private static readonly ConditionalWeakTable<ICoreAPI, DurabilityTags> Tags = [];
 
-        [HarmonyPatch(typeof(CollectibleObject), nameof(CollectibleObject.DamageItem),
-            [typeof(IWorldAccessor), typeof(Entity), typeof(ItemSlot), typeof(int), typeof(bool)])]
+        [HarmonyPatch(typeof(CollectibleObject), nameof(CollectibleObject.DamageItem), [typeof(IWorldAccessor), typeof(Entity), typeof(ItemSlot), typeof(int), typeof(bool)])]
         internal static class DurabilityPatch
         {
             [HarmonyPriority(Priority.Last)]
@@ -84,7 +83,7 @@ namespace AttributesLib.PlayerStats
 
         private static double GetDurabilityMultiplier(EntityPlayer player, CollectibleObject collectible)
         {
-            var sources = collectible.CollectibleBehaviors.OfType<IPlayerDurabilityStats>();
+            IEnumerable<IPlayerDurabilityStats> sources = collectible.CollectibleBehaviors.OfType<IPlayerDurabilityStats>();
             if (sources.FirstOrDefault() is { } configured)
             {
                 return CombineDurabilityStats(player.Stats, configured.DurabilityStatCodes);
@@ -145,7 +144,32 @@ namespace AttributesLib.PlayerStats
         internal static float ReadStat(EntityStats stats, string code)
         {
             float value = stats.GetBlended(code);
+            if (value == 1f && LegacyYieldCode(code) is { } legacyCode &&
+                !stats.Any(entry => entry.Key == code && entry.Value.ValuesByKey.Count > 1))
+            {
+                value = stats.GetBlended(legacyCode);
+                if (value == 1f && code == PlayerStatCodes.FishMeatYieldMul)
+                {
+                    value = stats.GetBlended(PlayerStatCodes.FishmeatYieldMul);
+                }
+            }
+
             return float.IsFinite(value) ? value : 1f;
         }
+
+        private static string? LegacyYieldCode(string code) => code switch
+        {
+            PlayerStatCodes.AnimalAllYieldMul => PlayerStatCodes.AnimalAllYield,
+            PlayerStatCodes.AnimalBoneYieldMul => PlayerStatCodes.AnimalBoneYield,
+            PlayerStatCodes.AnimalFatYieldMul => PlayerStatCodes.AnimalFatYield,
+            PlayerStatCodes.AnimalHideYieldMul => PlayerStatCodes.AnimalHideYield,
+            PlayerStatCodes.AnimalMeatYieldMul => PlayerStatCodes.AnimalMeatYield,
+            PlayerStatCodes.BoardYieldMul => PlayerStatCodes.BoardProductionMultiplier,
+            PlayerStatCodes.FishMeatYieldMul => PlayerStatCodes.FishMeatYield,
+            PlayerStatCodes.HoneycombYieldMul => PlayerStatCodes.HoneycombYield,
+            PlayerStatCodes.MechanicalSalvageYieldMul => PlayerStatCodes.MechanicalHarvestRate,
+            PlayerStatCodes.RustedSalvageYieldMul => PlayerStatCodes.RustedSalvageYield,
+            _ => null
+        };
     }
 }

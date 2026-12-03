@@ -21,14 +21,14 @@ namespace AttributesLib.PlayerStats
 
         internal static void Initialize(EntityBehaviorBreathe breathing, EntityPlayer player, JsonObject properties)
         {
-            var state = States.GetOrCreateValue(breathing);
+            CapacityState state = States.GetOrCreateValue(breathing);
             state.ConfiguredCapacity = properties["maxoxygen"].AsFloat(GetConfiguredCapacity(player));
             state.FirstRefresh = true;
         }
 
         internal static void Refresh(EntityBehaviorBreathe breathing, EntityPlayer player)
         {
-            var state = States.GetValue(breathing, _ => new CapacityState { ConfiguredCapacity = GetConfiguredCapacity(player) });
+            CapacityState state = States.GetValue(breathing, _ => new CapacityState { ConfiguredCapacity = GetConfiguredCapacity(player) });
             float actual = breathing.MaxOxygen;
             if (!float.IsFinite(actual) || actual <= 0f)
             {
@@ -36,7 +36,7 @@ namespace AttributesLib.PlayerStats
             }
 
             float multiplier = Math.Max(0.01f, PlayerStatHooks.ReadStat(player.Stats, PlayerStatCodes.BreathCapacity));
-            var saved = player.Attributes.GetTreeAttribute(StateKey);
+            ITreeAttribute? saved = player.Attributes.GetTreeAttribute(StateKey);
             float unmodified = actual;
             if (saved is not null && saved.GetFloat("applied") == actual && saved.GetFloat("base") is > 0f and < float.PositiveInfinity)
             {
@@ -67,7 +67,7 @@ namespace AttributesLib.PlayerStats
             }
             else if (saved?.GetFloat("base") != unmodified || saved.GetFloat("applied") != maximum)
             {
-                var record = player.Attributes.GetOrAddTreeAttribute(StateKey);
+                ITreeAttribute record = player.Attributes.GetOrAddTreeAttribute(StateKey);
                 record.SetFloat("base", unmodified);
                 record.SetFloat("applied", maximum);
             }

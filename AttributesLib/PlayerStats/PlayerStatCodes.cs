@@ -41,11 +41,16 @@ namespace AttributesLib.PlayerStats
         public const string SwimSpeed = "swimSpeed";
         public const string WetResistance = "wetResistance";
         public const string AnimalAllYield = "animalAllYield";
+        public const string AnimalAllYieldMul = "animalAllYieldMul";
         public const string AnimalBoneYield = "animalBoneYield";
+        public const string AnimalBoneYieldMul = "animalBoneYieldMul";
         public const string AnimalFatYield = "animalFatYield";
+        public const string AnimalFatYieldMul = "animalFatYieldMul";
         public const string AnimalHideYield = "animalHideYield";
+        public const string AnimalHideYieldMul = "animalHideYieldMul";
         public const string AnimalInventoryMultiplier = "animalInventoryMultiplier";
         public const string AnimalMeatYield = "animalMeatYield";
+        public const string AnimalMeatYieldMul = "animalMeatYieldMul";
         public const string AnimalsDamage = "animalsDamage";
         public const string ArmorFlatProtection = "armorFlatProtection";
         public const string ArmorHealingAffectedness = "armorHealingAffectedness";
@@ -61,6 +66,7 @@ namespace AttributesLib.PlayerStats
         public const string BloomeryRecoveryAmount = "bloomeryRecoveryAmount";
         public const string BloomerySpeedMul = "bloomerySpeedMul";
         public const string BoardProductionMultiplier = "boardProductionMultiplier";
+        public const string BoardYieldMul = "boardYieldMul";
         public const string BoatSpeed = "boatSpeed";
         public const string ButcherBonus = "butcherBonus";
         public const string ButcherSpeedMul = "butcherSpeedMul";
@@ -86,6 +92,7 @@ namespace AttributesLib.PlayerStats
         public const string ExtraTemperingDurability = "extraTemperingDurability";
         public const string FertilizerEfficiency = "fertilizerEfficiency";
         public const string FishMeatYield = "fishMeatYield";
+        public const string FishMeatYieldMul = "fishMeatYieldMul";
         public const string FishTrapSpeedMul = "fishTrapSpeedMul";
         public const string FishingDurabilityLoss = "fishingDurabilityLoss";
         public const string FishmeatYieldMul = "fishmeatYieldMul";
@@ -106,6 +113,7 @@ namespace AttributesLib.PlayerStats
         public const string HideMealSafety = "hideMealSafety";
         public const string HideNutritionInfo = "hideNutritionInfo";
         public const string HoneycombYield = "honeycombYield";
+        public const string HoneycombYieldMul = "honeycombYieldMul";
         public const string IntoxicationPenalty = "intoxicationPenalty";
         public const string KnockbackReceived = "knockbackReceived";
         public const string KnockbackWhileArmor = "knockbackWhileArmor";
@@ -116,6 +124,7 @@ namespace AttributesLib.PlayerStats
         public const string MaxHealthmul = "maxHealthmul";
         public const string MaxHungerMul = "maxHungerMul";
         public const string MechanicalHarvestRate = "mechanicalHarvestRate";
+        public const string MechanicalSalvageYieldMul = "mechanicalSalvageYieldMul";
         public const string MerchantBuyModifier = "merchantBuyModifier";
         public const string MerchantSellModifier = "merchantSellModifier";
         public const string MilkYieldMul = "milkYieldMul";
@@ -139,6 +148,7 @@ namespace AttributesLib.PlayerStats
         public const string RoadSpeedBonus = "roadSpeedBonus";
         public const string RustedDamage = "rustedDamage";
         public const string RustedSalvageYield = "rustedSalvageYield";
+        public const string RustedSalvageYieldMul = "rustedSalvageYieldMul";
         public const string SeedYieldMul = "seedYieldMul";
         public const string SewingDurabilityLoss = "sewingDurabilityLoss";
         public const string SewingThreadMul = "sewingThreadMul";

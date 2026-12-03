@@ -57,20 +57,20 @@ namespace AttributesLib.PlayerStats.Effects
 
             if (harvest.entity.Tags.Overlaps(rustedTag))
             {
-                return drop.GetNextItemStack(multiplier * Multiplier(player, PlayerStatCodes.RustedSalvageYield));
+                return drop.GetNextItemStack(multiplier * Multiplier(player, PlayerStatCodes.RustedSalvageYieldMul));
             }
 
             if (harvest.entity.Tags.Overlaps(animalTag))
             {
-                multiplier *= Multiplier(player, PlayerStatCodes.AnimalAllYield);
+                multiplier *= Multiplier(player, PlayerStatCodes.AnimalAllYieldMul);
                 if (drop.ResolvedItemstack?.Collectible.Code is { Domain: "game" } itemCode)
                 {
                     string? stat = itemCode.Path switch
                     {
-                        "redmeat-raw" or "bushmeat-raw" or "poultry-raw" => PlayerStatCodes.AnimalMeatYield,
-                        "bone" or "bone-fish" or "bone-tiny" => PlayerStatCodes.AnimalBoneYield,
-                        "fat" => PlayerStatCodes.AnimalFatYield,
-                        _ when itemCode.Path.StartsWith("hide-raw-", StringComparison.Ordinal) => PlayerStatCodes.AnimalHideYield,
+                        "redmeat-raw" or "bushmeat-raw" or "poultry-raw" => PlayerStatCodes.AnimalMeatYieldMul,
+                        "bone" or "bone-fish" or "bone-tiny" => PlayerStatCodes.AnimalBoneYieldMul,
+                        "fat" => PlayerStatCodes.AnimalFatYieldMul,
+                        _ when itemCode.Path.StartsWith("hide-raw-", StringComparison.Ordinal) => PlayerStatCodes.AnimalHideYieldMul,
                         _ => null
                     };
 

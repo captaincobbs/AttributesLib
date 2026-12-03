@@ -39,7 +39,7 @@ namespace AttributesLib.PlayerStats.Compatibility.Integrations
                 return;
             }
 
-            float multiplier = __3.Entity.Stats.GetBlended(PlayerStatCodes.BoardProductionMultiplier);
+            float multiplier = PlayerStatHooks.ReadStat(__3.Entity.Stats, PlayerStatCodes.BoardYieldMul);
             if (multiplier == 1f)
             {
                 return;

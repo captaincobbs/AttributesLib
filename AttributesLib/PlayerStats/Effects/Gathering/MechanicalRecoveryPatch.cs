@@ -30,7 +30,7 @@ namespace AttributesLib.PlayerStats.Effects
                 return drops;
             }
 
-            float multiplier = Multiplier(killer, PlayerStatCodes.MechanicalHarvestRate);
+            float multiplier = Multiplier(killer, PlayerStatCodes.MechanicalSalvageYieldMul);
             bool recoverComponent = killer.Stats.GetBlended(PlayerStatCodes.CanSalvageMetal) > 1f;
             if (multiplier == 1f && !recoverComponent)
             {

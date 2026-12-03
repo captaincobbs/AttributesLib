@@ -59,9 +59,7 @@ namespace AttributesLib.PlayerStats.Effects
                 return output;
             }
 
-            // Keep the existing Sailor trait key as a fallback for older configs.
-            float configured = player.Stats.GetBlended(PlayerStatCodes.FishMeatYield);
-            float factor = Math.Max(0f, configured == 1f ? player.Stats.GetBlended(PlayerStatCodes.FishmeatYieldMul) : configured);
+            float factor = Multiplier(player, PlayerStatCodes.FishMeatYieldMul);
             if (factor == 1f)
             {
                 return output;
