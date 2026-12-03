@@ -109,13 +109,13 @@ namespace AttributesLib.PlayerStats.Effects
                     return;
                 }
 
-                float fraction = Math.Clamp(player.Stats.GetBlended(PlayerStatCodes.ClayRecovery) - 1f, 0f, 1f);
-                if (fraction <= 0f)
+                float fraction = player.Stats.GetBlended(PlayerStatCodes.ClayRecovery) - 1f;
+                int remaining = WholePiecesToRefund(cost.Pieces, fraction);
+                if (remaining == 0)
                 {
                     return;
                 }
 
-                int remaining = GameMath.RoundRandom(__0.Rand, cost.Pieces * fraction);
                 List<ItemStack> drops = [.. __result];
                 while (remaining > 0)
                 {
@@ -127,6 +127,16 @@ namespace AttributesLib.PlayerStats.Effects
 
                 __result = [.. drops];
             }
+        }
+
+        internal static int WholePiecesToRefund(int piecesSpent, float fraction)
+        {
+            if (piecesSpent <= 0 || !float.IsFinite(fraction))
+            {
+                return 0;
+            }
+
+            return (int)Math.Floor(piecesSpent * Math.Clamp((double)fraction, 0d, 1d));
         }
 
         private sealed class ClayCost
