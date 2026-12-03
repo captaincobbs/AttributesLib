@@ -10,17 +10,14 @@ namespace AttributesLib.Storage
 {
     internal sealed class ItemSlotAttributeStore : TreeAttributeStore
     {
-        private readonly ItemSlot slot;
-        protected override JsonObject? GetDefinitionAttributes() => slot.Itemstack?.Collectible?.Attributes;
+        private readonly ItemSlot _slot;
+        protected override JsonObject? GetDefinitionAttributes() => _slot.Itemstack?.Collectible?.Attributes;
         public ItemSlotAttributeStore(IAttributeRegistry registry, IAttributeSerializerRegistry serializers, ItemSlot slot)
         : base(registry, serializers, () => slot.Itemstack?.Attributes, () => slot.Itemstack?.Attributes ?? throw new InvalidOperationException("The inventory slot is empty."), AttributeTarget.ItemStack)
         {
-            this.slot = slot;
+            this._slot = slot;
         }
 
-        protected override void OnChanged(string code)
-        {
-            slot.MarkDirty();
-        }
+        protected override void OnChanged(string code) => _slot.MarkDirty();
     }
 }

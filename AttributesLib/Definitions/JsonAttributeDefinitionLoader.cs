@@ -5,8 +5,8 @@ using System.IO;
 using System.Numerics;
 
 using AttributesLib.API;
-using AttributesLib.Requirements;
 using AttributesLib.Presentation;
+using AttributesLib.Requirements;
 using AttributesLib.Stacking;
 using AttributesLib.Transfers;
 
@@ -17,20 +17,20 @@ namespace AttributesLib.Definitions
 {
     internal sealed class JsonAttributeDefinitionLoader
     {
-        private readonly IAttributeRegistry registry;
-        private readonly ModRequirementEvaluator requirements;
-        private readonly IAttributeDisplayService? displays;
+        private readonly IAttributeRegistry _registry;
+        private readonly ModRequirementEvaluator _requirements;
+        private readonly IAttributeDisplayService? _displays;
 
-        private static readonly HashSet<string> Fields = new(StringComparer.Ordinal)
+        private static readonly HashSet<string> _fields = new(StringComparer.Ordinal)
         {
             "code", "type", "defaultValue", "targets", "transferPolicy", "minimum", "maximum", "requiresMods", "stackingPolicy", "transferPolicies", "display"
         };
 
         public JsonAttributeDefinitionLoader(IAttributeRegistry registry, ModRequirementEvaluator requirements, IAttributeDisplayService? displays = null)
         {
-            this.registry = registry;
-            this.requirements = requirements;
-            this.displays = displays;
+            this._registry = registry;
+            this._requirements = requirements;
+            this._displays = displays;
         }
 
         public int Load(string json, string domain, Action<string> warning)
@@ -80,7 +80,7 @@ namespace AttributesLib.Definitions
 
             foreach (JProperty property in definition.Properties())
             {
-                if (!Fields.Contains(property.Name))
+                if (!_fields.Contains(property.Name))
                 {
                     throw new ArgumentException($"Unknown field '{property.Name}'.");
                 }
@@ -107,7 +107,7 @@ namespace AttributesLib.Definitions
                     }
                 }
 
-                if (!requirements.Matches(dependencyObject.ToObject<ModRequirement>()!))
+                if (!_requirements.Matches(dependencyObject.ToObject<ModRequirement>()!))
                 {
                     return false;
                 }
@@ -133,7 +133,7 @@ namespace AttributesLib.Definitions
                 }
             }
 
-            if (registry.Contains(code))
+            if (_registry.Contains(code))
             {
                 throw new ArgumentException($"Attribute '{code}' is already registered.");
             }
@@ -202,7 +202,7 @@ namespace AttributesLib.Definitions
                     {
                         throw new ArgumentException("Expected a boolean defaultValue.");
                     }
-                    registry.Register(new AttributeDefinition<bool>(code, value.Value<bool>(), targets, policy, stackingPolicy: stacking, transferPolicies: policies));
+                    _registry.Register(new AttributeDefinition<bool>(code, value.Value<bool>(), targets, policy, stackingPolicy: stacking, transferPolicies: policies));
                     break;
                 case "string":
                     ValidateNonNumeric(definition, policy);
@@ -214,7 +214,7 @@ namespace AttributesLib.Definitions
                     {
                         throw new ArgumentException("Expected a string defaultValue.");
                     }
-                    registry.Register(new AttributeDefinition<string>(code, value.Value<string>()!, targets, policy, stackingPolicy: stacking, transferPolicies: policies));
+                    _registry.Register(new AttributeDefinition<string>(code, value.Value<string>()!, targets, policy, stackingPolicy: stacking, transferPolicies: policies));
                     break;
                 default: throw new ArgumentException("Unsupported attribute type.");
             }
@@ -224,7 +224,7 @@ namespace AttributesLib.Definitions
                 try
                 {
                     AttributeDisplayDefinition display = JsonAttributeDisplayLoader.Parse(code, displayToken);
-                    displays?.Register(display);
+                    _displays?.Register(display);
                 }
                 catch (Exception exception) when (exception is ArgumentException or InvalidOperationException or JsonException or FormatException or OverflowException)
                 {
@@ -247,7 +247,7 @@ namespace AttributesLib.Definitions
                 throw new ArgumentException("minimum cannot exceed maximum.");
             }
 
-            registry.Register(new AttributeDefinition<T>(code, read(value), targets, policy,candidate => T.IsFinite(candidate) && (!minimum.HasValue || candidate >= minimum.Value) && (!maximum.HasValue || candidate <= maximum.Value), stackingPolicy: stacking, transferPolicies: policies));
+            _registry.Register(new AttributeDefinition<T>(code, read(value), targets, policy, candidate => T.IsFinite(candidate) && (!minimum.HasValue || candidate >= minimum.Value) && (!maximum.HasValue || candidate <= maximum.Value), stackingPolicy: stacking, transferPolicies: policies));
         }
 
         private static void ValidateNonNumeric(JObject definition, AttributeTransferPolicy policy)
@@ -260,12 +260,9 @@ namespace AttributesLib.Definitions
 
         private static T ReadInteger<T>(JToken token) where T : INumber<T>
         {
-            if (token.Type != JTokenType.Integer)
-            {
-                throw new ArgumentException("Expected an integer.");
-            }
-
-            return T.Parse(((IFormattable)((JValue)token).Value!).ToString(null, CultureInfo.InvariantCulture), CultureInfo.InvariantCulture);
+            return token.Type != JTokenType.Integer
+                ? throw new ArgumentException("Expected an integer.")
+                : T.Parse(((IFormattable)((JValue)token).Value!).ToString(null, CultureInfo.InvariantCulture), CultureInfo.InvariantCulture);
         }
 
         private static double ReadDouble(JToken token)
@@ -276,33 +273,20 @@ namespace AttributesLib.Definitions
             }
 
             double value = double.Parse(((IFormattable)((JValue)token).Value!).ToString(null, CultureInfo.InvariantCulture), CultureInfo.InvariantCulture);
-            if (!double.IsFinite(value))
-            {
-                throw new ArgumentException("Expected a finite number.");
-            }
-
-            return value;
+            return !double.IsFinite(value) ? throw new ArgumentException("Expected a finite number.") : value;
         }
 
         private static float ReadFloat(JToken token)
         {
             float value = (float)ReadDouble(token);
-            if (!float.IsFinite(value))
-            {
-                throw new ArgumentException("Number exceeds float range.");
-            }
-
-            return value;
+            return !float.IsFinite(value) ? throw new ArgumentException("Number exceeds float range.") : value;
         }
 
         private static string ReadString(JToken? token)
         {
-            if (token?.Type != JTokenType.String || string.IsNullOrWhiteSpace(token.Value<string>()))
-            {
-                throw new ArgumentException("Expected a non-empty string.");
-            }
-
-            return token.Value<string>()!;
+            return token?.Type != JTokenType.String || string.IsNullOrWhiteSpace(token.Value<string>())
+                ? throw new ArgumentException("Expected a non-empty string.")
+                : token.Value<string>()!;
         }
 
         private static T ReadEnum<T>(JToken token) where T : struct, Enum

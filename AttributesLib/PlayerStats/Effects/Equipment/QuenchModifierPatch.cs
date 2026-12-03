@@ -129,10 +129,7 @@ namespace AttributesLib.PlayerStats.Effects
                 return body;
             }
 
-            private static float AdjustBonus(float bonus, ItemStack stack)
-            {
-                return bonus * stack.Attributes.GetFloat(DurabilityKey, 1f);
-            }
+            private static float AdjustBonus(float bonus, ItemStack stack) => bonus * stack.Attributes.GetFloat(DurabilityKey, 1f);
         }
 
         [HarmonyPatch(typeof(CollectibleBehaviorQuenchable), "trySettleWorkItem")]

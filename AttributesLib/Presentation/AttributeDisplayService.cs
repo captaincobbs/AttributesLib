@@ -13,33 +13,33 @@ namespace AttributesLib.Presentation
 {
     internal sealed class AttributeDisplayService : IAttributeDisplayService
     {
-        private readonly IAttributeRegistry registry;
-        private readonly Func<string, string?> translate;
-        private readonly Action<string>? warning;
-        private readonly Dictionary<string, AttributeDisplayDefinition> displays = new(StringComparer.Ordinal);
-        private readonly HashSet<string> reported = new(StringComparer.Ordinal);
-        private AttributeDisplayDefinition[]? ordered;
+        private readonly IAttributeRegistry _registry;
+        private readonly Func<string, string?> _translate;
+        private readonly Action<string>? _warning;
+        private readonly Dictionary<string, AttributeDisplayDefinition> _displays = new(StringComparer.Ordinal);
+        private readonly HashSet<string> _reported = new(StringComparer.Ordinal);
+        private AttributeDisplayDefinition[]? _ordered;
 
         internal AttributeDisplayService(IAttributeRegistry registry, Func<string, string?> translate, Action<string>? warning = null)
         {
-            this.registry = registry;
-            this.translate = translate;
-            this.warning = warning;
+            this._registry = registry;
+            this._translate = translate;
+            this._warning = warning;
         }
 
-        public IReadOnlyCollection<AttributeDisplayDefinition> Definitions => Array.AsReadOnly(ordered ?? Sort());
+        public IReadOnlyCollection<AttributeDisplayDefinition> Definitions => Array.AsReadOnly(_ordered ?? Sort());
 
         public void Register(AttributeDisplayDefinition definition)
         {
             ArgumentNullException.ThrowIfNull(definition);
-            if (ordered is not null)
+            if (_ordered is not null)
             {
                 throw new RegistryLockedException("Attribute display registration has closed.");
             }
 
             Validate(definition);
             AttributeDisplayDefinition copy = definition with { ColorRules = Array.AsReadOnly(definition.ColorRules.ToArray()) };
-            if (!displays.TryAdd(copy.Attribute, copy))
+            if (!_displays.TryAdd(copy.Attribute, copy))
             {
                 throw new ArgumentException($"Display for '{copy.Attribute}' is already registered.");
             }
@@ -66,29 +66,23 @@ namespace AttributesLib.Presentation
             }
         }
 
-        private static bool ValidColor(string? color)
-        {
-            return color is null || color.Length == 7 && color[0] == '#' && color.Skip(1).All(Uri.IsHexDigit);
-        }
+        private static bool ValidColor(string? color) => color is null || color.Length == 7 && color[0] == '#' && color.Skip(1).All(Uri.IsHexDigit);
 
         private AttributeDisplayDefinition[] Sort()
         {
-            return [.. displays.Values.OrderBy(value => value.CategoryOrder)
+            return [.. _displays.Values.OrderBy(value => value.CategoryOrder)
                 .ThenBy(value => value.Category ?? "", StringComparer.Ordinal)
                 .ThenBy(value => value.Order)
                 .ThenBy(value => value.Attribute, StringComparer.Ordinal)];
         }
 
-        internal void Lock()
-        {
-            ordered = Sort();
-        }
+        internal void Lock() => _ordered = Sort();
 
         private string Localize(string key, string? fallback = null)
         {
             try
             {
-                return translate(key) ?? fallback ?? key;
+                return _translate(key) ?? fallback ?? key;
             }
             catch (Exception exception) when (exception is ArgumentException or InvalidOperationException)
             {
@@ -103,14 +97,14 @@ namespace AttributesLib.Presentation
         {
             ArgumentNullException.ThrowIfNull(stores);
             List<AttributeDisplayLine> lines = [];
-            foreach (AttributeDisplayDefinition display in ordered ?? Sort())
+            foreach (AttributeDisplayDefinition display in _ordered ?? Sort())
             {
                 if (display.ExtraInfoOnly && !extraInfo)
                 {
                     continue;
                 }
 
-                if (!registry.TryGet(display.Attribute, out IAttributeDefinition? definition) || definition is null)
+                if (!_registry.TryGet(display.Attribute, out IAttributeDefinition? definition) || definition is null)
                 {
                     Report(display.Attribute, "No registered attribute definition.");
                     continue;
@@ -149,9 +143,9 @@ namespace AttributesLib.Presentation
 
         private void AppendStoredAttributes(List<AttributeDisplayLine> lines, IAttributeStore[] stores)
         {
-            foreach (IAttributeDefinition definition in registry.Definitions.OrderBy(definition => definition.Code, StringComparer.Ordinal))
+            foreach (IAttributeDefinition definition in _registry.Definitions.OrderBy(definition => definition.Code, StringComparer.Ordinal))
             {
-                if (displays.ContainsKey(definition.Code))
+                if (_displays.ContainsKey(definition.Code))
                 {
                     continue;
                 }
@@ -185,11 +179,11 @@ namespace AttributesLib.Presentation
         private void Report(string code, string message)
         {
             // A broken custom formatter must not repeatedly log or break the UI.
-            lock (reported)
+            lock (_reported)
             {
-                if (reported.Add(code))
+                if (_reported.Add(code))
                 {
-                    warning?.Invoke($"AttributesLib: display '{code}': {message}");
+                    _warning?.Invoke($"AttributesLib: display '{code}': {message}");
                 }
             }
         }
@@ -241,7 +235,7 @@ namespace AttributesLib.Presentation
             }
 
             string? source = display.Source;
-            if (display.SourceAttribute is { } sourceCode && registry.TryGet(sourceCode, out IAttributeDefinition? sourceDefinition) &&
+            if (display.SourceAttribute is { } sourceCode && _registry.TryGet(sourceCode, out IAttributeDefinition? sourceDefinition) &&
                 sourceDefinition is not null && (sourceDefinition.Targets & store.Target) != 0 &&
                 sourceDefinition.ReadRequirementValue(store, false) is string { Length: > 0 } storedSource)
             {
@@ -363,11 +357,9 @@ namespace AttributesLib.Presentation
             return text.ToString().TrimEnd();
         }
 
-        private static string Escape(string value)
-        {
+        private static string Escape(string value) =>
             // Treat localization, custom formatters and saved strings as plain text.
-            return new string([.. value.Select(character => char.IsControl(character) ? ' ' : character)]).Replace("<", "&lt;").Replace(">", "&gt;");
-        }
+            new string([.. value.Select(character => char.IsControl(character) ? ' ' : character)]).Replace("<", "&lt;").Replace(">", "&gt;");
     }
 }
 

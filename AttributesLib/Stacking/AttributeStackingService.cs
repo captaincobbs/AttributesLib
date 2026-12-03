@@ -12,7 +12,7 @@ namespace AttributesLib.Stacking
 {
     internal sealed class AttributeStackingService : IAttributeStackingService
     {
-        private const string RootKey = AttributeStackingPlan.RootKey;
+        private const string RootKey = AttributeStackingPlan.ROOT_KEY;
         private const string ValuesKey = "values";
         private readonly IAttributeRegistry registry;
         private readonly IAttributeSerializerRegistry serializers;
@@ -114,10 +114,7 @@ namespace AttributesLib.Stacking
             }
         }
 
-        private static bool SupportedRoot(IAttribute? root)
-        {
-            return root is null || root is TreeAttribute tree && tree.GetInt("version") == 1 && (!tree.HasAttribute(ValuesKey) || tree[ValuesKey] is TreeAttribute);
-        }
+        private static bool SupportedRoot(IAttribute? root) => root is null || root is TreeAttribute tree && tree.GetInt("version") == 1 && (!tree.HasAttribute(ValuesKey) || tree[ValuesKey] is TreeAttribute);
 
         private static TreeAttribute Remainder(IAttribute? root, out TreeAttribute values)
         {

@@ -9,33 +9,30 @@ namespace AttributesLib.Storage
 {
     internal sealed class ChunkAttributeStorage
     {
-        internal const string StorageKey = "attributeslib:blockdata";
-        private readonly ConditionalWeakTable<IWorldChunk, ChunkAttributeData> chunks = [];
+        internal const string STORAGE_KEY = "attributeslib:blockdata";
+        private readonly ConditionalWeakTable<IWorldChunk, ChunkAttributeData> _chunks = [];
 
-        public TreeAttribute Load(IWorldChunk chunk)
-        {
-            return AttributeTreePersistence.Decode(chunk.GetModdata(StorageKey));
-        }
+        public static TreeAttribute Load(IWorldChunk chunk) => AttributeTreePersistence.Decode(chunk.GetModdata(STORAGE_KEY));
 
-        public void Save(IWorldChunk chunk, TreeAttribute tree)
+        public static void Save(IWorldChunk chunk, TreeAttribute tree)
         {
             if (tree.Count == 0)
             {
-                chunk.RemoveModdata(StorageKey);
+                chunk.RemoveModdata(STORAGE_KEY);
             }
             else
             {
-                chunk.SetModdata(StorageKey, AttributeTreePersistence.Encode(tree));
+                chunk.SetModdata(STORAGE_KEY, AttributeTreePersistence.Encode(tree));
             }
 
             chunk.MarkModified();
         }
 
-        public ChunkAttributeData GetData(IWorldChunk chunk) => chunks.GetValue(chunk, key => new ChunkAttributeData(Load(key)));
+        public ChunkAttributeData GetData(IWorldChunk chunk) => _chunks.GetValue(chunk, key => new ChunkAttributeData(Load(key)));
 
         public void ObserveBlock(IWorldChunk chunk, string positionKey, string blockCode)
         {
-            if (!chunks.TryGetValue(chunk, out ChunkAttributeData? data) && chunk.GetModdata(StorageKey) is null)
+            if (!_chunks.TryGetValue(chunk, out ChunkAttributeData? data) && chunk.GetModdata(STORAGE_KEY) is null)
             {
                 return;
             }

@@ -1,5 +1,4 @@
 using System;
-using System.Collections.Generic;
 using System.Threading;
 
 using AttributesLib.PlayerStats.Compatibility.Integrations;
@@ -38,10 +37,7 @@ namespace AttributesLib.PlayerStats.Compatibility
             new ForagersGambleIntegration()
         ];
 
-        public override void StartClientSide(ICoreClientAPI api)
-        {
-            RegisterIntegrations(api);
-        }
+        public override void StartClientSide(ICoreClientAPI api) => RegisterIntegrations(api);
 
         public override void AssetsFinalize(ICoreAPI api)
         {

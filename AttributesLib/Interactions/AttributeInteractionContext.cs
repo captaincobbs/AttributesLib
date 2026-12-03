@@ -16,9 +16,6 @@ namespace AttributesLib.Interactions
         public BlockSelection? BlockSelection { get; init; }
         public EntitySelection? EntitySelection { get; init; }
 
-        public AttributeInteractionContext(AttributeRequirementContext requirements)
-        {
-            Requirements = requirements ?? throw new ArgumentNullException(nameof(requirements));
-        }
+        public AttributeInteractionContext(AttributeRequirementContext requirements) => Requirements = requirements ?? throw new ArgumentNullException(nameof(requirements));
     }
 }

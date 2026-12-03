@@ -121,7 +121,7 @@ namespace AttributesLib.Transfers
         }
         private void ValidateRegistered<T>(AttributeDefinition<T> definition)
         {
-            if (!_registry.TryGet<T>(definition.Code, out AttributeDefinition<T>? registered) || !ReferenceEquals(definition, registered))
+            if (!_registry.TryGet(definition.Code, out AttributeDefinition<T>? registered) || !ReferenceEquals(definition, registered))
             {
                 throw new InvalidOperationException($"Attribute '{definition.Code}' is not registered with this definition.");
             }

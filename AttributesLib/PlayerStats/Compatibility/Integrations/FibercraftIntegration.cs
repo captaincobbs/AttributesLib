@@ -20,24 +20,12 @@ namespace AttributesLib.PlayerStats.Compatibility.Integrations
             registrar.Patch("SpinningWheel.Items.ItemDropSpindle", "OnHeldInteractStop", prefix: spindle);
         }
 
-        private static float Speed(EntityAgent? player, string stat)
-        {
-            return Math.Max(0.05f, player?.Stats?.GetBlended(stat) ?? 1f);
-        }
+        private static float Speed(EntityAgent? player, string stat) => Math.Max(0.05f, player?.Stats?.GetBlended(stat) ?? 1f);
 
-        private static void SpinWheel(ref float __0, EntityAgent? ___MountedBy)
-        {
-            __0 *= Speed(___MountedBy, PlayerStatCodes.SpinningWheelSpeedMul);
-        }
+        private static void SpinWheel(ref float __0, EntityAgent? ___MountedBy) => __0 *= Speed(___MountedBy, PlayerStatCodes.SpinningWheelSpeedMul);
 
-        private static void Weave(ref float __0, EntityAgent? ___MountedBy)
-        {
-            __0 *= Speed(___MountedBy, PlayerStatCodes.LoomSpeedMul);
-        }
+        private static void Weave(ref float __0, EntityAgent? ___MountedBy) => __0 *= Speed(___MountedBy, PlayerStatCodes.LoomSpeedMul);
 
-        private static void SpinSpindle(ref float __0, EntityAgent __2)
-        {
-            __0 *= Speed(__2, PlayerStatCodes.SpindleSpeedMul);
-        }
+        private static void SpinSpindle(ref float __0, EntityAgent __2) => __0 *= Speed(__2, PlayerStatCodes.SpindleSpeedMul);
     }
 }

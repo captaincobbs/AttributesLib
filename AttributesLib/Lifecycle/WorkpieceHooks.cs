@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Diagnostics.CodeAnalysis;
 using System.Linq;
 using System.Reflection;
 using System.Reflection.Emit;
@@ -62,34 +63,26 @@ namespace AttributesLib.Lifecycle
         [HarmonyPatch(typeof(BlockEntityAnvil), "TryPut")]
         internal static class AnvilMaterialPatch
         {
-            private static IEnumerable<CodeInstruction> Transpiler(IEnumerable<CodeInstruction> instructions)
-            {
-                return AfterTakeOut(instructions, nameof(RecordAnvil));
-            }
+            [SuppressMessage("CodeQuality", "IDE0051")]
+            private static IEnumerable<CodeInstruction> Transpiler(IEnumerable<CodeInstruction> instructions) => AfterTakeOut(instructions, nameof(RecordAnvil));
         }
 
-        private static void RecordAnvil(ItemStack taken, BlockEntityAnvil anvil)
-        {
+        private static void RecordAnvil(ItemStack taken, BlockEntityAnvil anvil) =>
             // Native ItemWorkItem.TryPlaceOn clones the resumed workpiece, including its ledger.
             Record(anvil, "game:smithing", anvil.WorkItemStack, taken, taken?.Collectible is ItemWorkItem);
-        }
 
         [HarmonyPatch(typeof(BlockEntityClayForm), "PutClay")]
         internal static class ClayMaterialPatch
         {
-            private static IEnumerable<CodeInstruction> Transpiler(IEnumerable<CodeInstruction> instructions)
-            {
-                return AfterTakeOut(instructions, nameof(RecordClay));
-            }
+            [SuppressMessage("CodeQuality", "IDE0051")]
+            private static IEnumerable<CodeInstruction> Transpiler(IEnumerable<CodeInstruction> instructions) => AfterTakeOut(instructions, nameof(RecordClay));
         }
 
-        private static readonly FieldInfo clayWorkItem = AccessTools.Field(typeof(BlockEntityClayForm), "workItemStack");
+        private static readonly FieldInfo _clayWorkItem = AccessTools.Field(typeof(BlockEntityClayForm), "workItemStack");
 
-        private static void RecordClay(ItemStack taken, BlockEntityClayForm clay)
-        {
+        private static void RecordClay(ItemStack taken, BlockEntityClayForm clay) =>
             // Keep the ledger off baseMaterial, which vanilla may refund on cancellation.
-            Record(clay, "game:clayforming", clayWorkItem.GetValue(clay) as ItemStack, taken);
-        }
+            Record(clay, "game:clayforming", _clayWorkItem.GetValue(clay) as ItemStack, taken);
 
         private static IEnumerable<CodeInstruction> AfterTakeOut(IEnumerable<CodeInstruction> instructions, string callback)
         {
@@ -121,10 +114,7 @@ namespace AttributesLib.Lifecycle
             }
         }
 
-        private static void FinishAnvil(ItemStack output, BlockEntityAnvil anvil)
-        {
-            Finish(anvil, "game:smithing", anvil.WorkItemStack, output);
-        }
+        private static void FinishAnvil(ItemStack output, BlockEntityAnvil anvil) => Finish(anvil, "game:smithing", anvil.WorkItemStack, output);
 
         [HarmonyPatch(typeof(BlockEntityClayForm), "CheckIfFinished")]
         internal static class ClayFinishPatch
@@ -152,7 +142,7 @@ namespace AttributesLib.Lifecycle
                 code.InsertRange(0,
                 [
                     new(OpCodes.Ldarg_0),
-                    new(OpCodes.Ldfld, clayWorkItem),
+                    new(OpCodes.Ldfld, _clayWorkItem),
                     new(OpCodes.Stloc, carrier)
                 ]);
                 return code;
@@ -221,22 +211,15 @@ namespace AttributesLib.Lifecycle
             }
         }
 
-        private static void FinishKnapping(ItemStack output, BlockEntityKnappingSurface surface)
-        {
+        private static void FinishKnapping(ItemStack output, BlockEntityKnappingSurface surface) =>
             // Vanilla already saves the single actual material stack, so no separate ledger is required.
             Finish(surface, "game:knapping", surface.BaseMaterial, output);
-        }
 
         private static int FindSingle(List<CodeInstruction> code, MethodInfo method)
         {
             int[] matches = [.. code.Select((instruction, index) => (instruction, index))
                 .Where(pair => pair.instruction.Calls(method)).Select(pair => pair.index)];
-            if (matches.Length != 1)
-            {
-                throw new InvalidOperationException("Unexpected workpiece lifecycle signature.");
-            }
-
-            return matches[0];
+            return matches.Length != 1 ? throw new InvalidOperationException("Unexpected workpiece lifecycle signature.") : matches[0];
         }
     }
 }

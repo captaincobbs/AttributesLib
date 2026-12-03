@@ -83,12 +83,9 @@ namespace AttributesLib.PlayerStats.Effects
 
         private static ItemSlot ChoosePigment(ItemSlot slot, EntityAgent player)
         {
-            if (!FreeLabels(player) || slot.Itemstack?.Collectible.Attributes?["pigment"]["color"].Exists == true || player.World.GetItem(new AssetLocation("game", "charcoal")) is not { } charcoal)
-            {
-                return slot;
-            }
-
-            return new DummySlot(new ItemStack(charcoal));
+            return !FreeLabels(player) || slot.Itemstack?.Collectible.Attributes?["pigment"]["color"].Exists == true || player.World.GetItem(new AssetLocation("game", "charcoal")) is not { } charcoal
+                ? slot
+                : new DummySlot(new ItemStack(charcoal));
         }
 
         private static ItemStack? TakeDrawingPigment(ItemSlot slot, int amount, EntityAgent artist)

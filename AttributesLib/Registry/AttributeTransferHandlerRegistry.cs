@@ -7,11 +7,11 @@ namespace AttributesLib.Registry
 {
     internal sealed class AttributeTransferHandlerRegistry : IAttributeTransferHandlerRegistry
     {
-        private readonly Dictionary<Type, IAttributeTransferHandler> handlers = [];
+        private readonly Dictionary<Type, IAttributeTransferHandler> _handlers = [];
 
-        public bool Contains(Type type) => handlers.ContainsKey(type);
+        public bool Contains(Type type) => _handlers.ContainsKey(type);
 
-        public IAttributeTransferHandler<T>? Get<T>() => handlers.TryGetValue(typeof(T), out IAttributeTransferHandler? handler) ? (IAttributeTransferHandler<T>)handler : null;
+        public IAttributeTransferHandler<T>? Get<T>() => _handlers.TryGetValue(typeof(T), out IAttributeTransferHandler? handler) ? (IAttributeTransferHandler<T>)handler : null;
 
         public void Register<T>(IAttributeTransferHandler<T> handler)
         {
@@ -21,7 +21,7 @@ namespace AttributesLib.Registry
                 throw new ArgumentException("Handler value type does not match its registration.", nameof(handler));
             }
 
-            if (!handlers.TryAdd(typeof(T), handler))
+            if (!_handlers.TryAdd(typeof(T), handler))
             {
                 throw new InvalidOperationException($"A transfer handler for {typeof(T)} is already registered.");
             }
@@ -29,7 +29,7 @@ namespace AttributesLib.Registry
 
         public bool TryGet<T>(out IAttributeTransferHandler<T>? handler)
         {
-            bool result = handlers.TryGetValue(typeof(T), out IAttributeTransferHandler? baseHandler);
+            bool result = _handlers.TryGetValue(typeof(T), out IAttributeTransferHandler? baseHandler);
             handler = result ? baseHandler as IAttributeTransferHandler<T> : null;
             return result;
         }

@@ -12,12 +12,9 @@ namespace AttributesLib.Transfers.Handlers
 
         public T Calculate(IReadOnlyList<(T Value, double Weight)> inputs, AttributeTransferPolicy policy)
         {
-            if (policy != AttributeTransferPolicy.Copy)
-            {
-                throw new NotSupportedException($"Policy {policy} is unsupported for {typeof(T)}.");
-            }
-
-            return inputs[0].Value;
+            return policy != AttributeTransferPolicy.Copy
+                ? throw new NotSupportedException($"Policy {policy} is unsupported for {typeof(T)}.")
+                : inputs[0].Value;
         }
     }
 }

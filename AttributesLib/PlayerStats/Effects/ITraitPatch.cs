@@ -14,19 +14,13 @@ namespace AttributesLib.PlayerStats.Effects
     {
         public string Name => patchType.Name;
 
-        public void Register(Harmony harmony)
-        {
-            harmony.CreateClassProcessor(patchType).Patch();
-        }
+        public void Register(Harmony harmony) => harmony.CreateClassProcessor(patchType).Patch();
     }
 
     internal sealed class RegisteredPatch(string name, Action<Harmony> register) : ITraitPatch
     {
         public string Name => name;
 
-        public void Register(Harmony harmony)
-        {
-            register(harmony);
-        }
+        public void Register(Harmony harmony) => register(harmony);
     }
 }

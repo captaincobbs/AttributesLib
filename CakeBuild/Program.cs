@@ -18,15 +18,12 @@ using Vintagestory.API.Common;
 
 namespace CakeBuild
 {
-    public static class Program
+    internal static class Program
     {
-        public static int Main(string[] args)
-        {
-            return new CakeHost().UseContext<BuildContext>().Run(args);
-        }
+        public static int Main(string[] args) => new CakeHost().UseContext<BuildContext>().Run(args);
     }
 
-    public class BuildContext : FrostingContext
+    internal class BuildContext : FrostingContext
     {
         public const string ProjectName = "AttributesLib";
         public string BuildConfiguration { get; }
@@ -45,7 +42,7 @@ namespace CakeBuild
     }
 
     [TaskName("ValidateJson")]
-    public sealed class ValidateJsonTask : FrostingTask<BuildContext>
+    internal sealed class ValidateJsonTask : FrostingTask<BuildContext>
     {
         public override void Run(BuildContext context)
         {
@@ -71,7 +68,7 @@ namespace CakeBuild
 
     [TaskName("Build")]
     [IsDependentOn(typeof(ValidateJsonTask))]
-    public sealed class BuildTask : FrostingTask<BuildContext>
+    internal sealed class BuildTask : FrostingTask<BuildContext>
     {
         public override void Run(BuildContext context)
         {
@@ -92,7 +89,7 @@ namespace CakeBuild
 
     [TaskName("Package")]
     [IsDependentOn(typeof(BuildTask))]
-    public sealed class PackageTask : FrostingTask<BuildContext>
+    internal sealed class PackageTask : FrostingTask<BuildContext>
     {
         public override void Run(BuildContext context)
         {
@@ -115,7 +112,7 @@ namespace CakeBuild
 
     [TaskName("Default")]
     [IsDependentOn(typeof(PackageTask))]
-    public class DefaultTask : FrostingTask
+    internal class DefaultTask : FrostingTask
     {
     }
 }

@@ -14,16 +14,16 @@ namespace AttributesLib.Storage
 {
     internal class TreeAttributeStore : AttributeStore, IAttributeModifierStore
     {
-        private const string RootKey = "attributeslib";
-        private const string ValuesKey = "values";
-        private const string ModifiersKey = "modifiers";
-        private const string VersionKey = "version";
-        private const int CurrentVersion = 1;
+        private const string ROOT_KEY = "attributeslib";
+        private const string VALUES_KEY = "values";
+        private const string MODIFIERS_KEY = "modifiers";
+        private const string VERSION_KEY = "version";
+        private const int CURRENT_VERSION = 1;
 
-        private readonly Func<ITreeAttribute?> readRoot;
-        private readonly Func<ITreeAttribute> createRoot;
+        private readonly Func<ITreeAttribute?> _readRoot;
+        private readonly Func<ITreeAttribute> _createRoot;
 
-        private readonly IAttributeSerializerRegistry serializers;
+        private readonly IAttributeSerializerRegistry _serializers;
 
         public override AttributeTarget Target { get; }
 
@@ -34,22 +34,22 @@ namespace AttributesLib.Storage
 
         protected TreeAttributeStore(IAttributeRegistry registry, IAttributeSerializerRegistry serializers, Func<ITreeAttribute?> readRoot, Func<ITreeAttribute> createRoot, AttributeTarget target) : base(registry)
         {
-            this.readRoot = readRoot;
-            this.createRoot = createRoot;
-            this.serializers = serializers;
+            this._readRoot = readRoot;
+            this._createRoot = createRoot;
+            this._serializers = serializers;
             Target = target;
         }
 
         protected override bool TryRead<T>(string code, out T value)
         {
-            ITreeAttribute? values = GetSection(ValuesKey);
+            ITreeAttribute? values = GetSection(VALUES_KEY);
             if (values?[code] is not IAttribute attribute)
             {
                 value = default!;
                 return false;
             }
 
-            IAttributeSerializer<T> serializer = serializers.Get<T>();
+            IAttributeSerializer<T> serializer = _serializers.Get<T>();
             try
             {
                 value = serializer.Deserialize(attribute);
@@ -65,21 +65,18 @@ namespace AttributesLib.Storage
 
         protected override void Write<T>(string code, T value)
         {
-            IAttributeSerializer<T> serializer = serializers.Get<T>();
+            IAttributeSerializer<T> serializer = _serializers.Get<T>();
             IAttribute serialized = serializer.Serialize(value);
             NativeAttributePayload.Validate(serialized);
-            ITreeAttribute values = GetOrCreateSection(ValuesKey);
+            ITreeAttribute values = GetOrCreateSection(VALUES_KEY);
             values[code] = serialized;
         }
 
-        public override bool Contains(string code)
-        {
-            return GetSection(ValuesKey)?.HasAttribute(code) ?? false;
-        }
+        public override bool Contains(string code) => GetSection(VALUES_KEY)?.HasAttribute(code) ?? false;
 
         public override bool Remove(string code)
         {
-            ITreeAttribute? values = GetSection(ValuesKey);
+            ITreeAttribute? values = GetSection(VALUES_KEY);
             if (values is null || !values.HasAttribute(code))
             {
                 return false;
@@ -93,49 +90,40 @@ namespace AttributesLib.Storage
 
         private static ITreeAttribute? ReadTree(ITreeAttribute parent, string key)
         {
-            if (!parent.HasAttribute(key))
-            {
-                return null;
-            }
-
-            return parent[key] as ITreeAttribute ?? throw new InvalidOperationException($"Invalid attribute storage tree: {key}.");
+            return !parent.HasAttribute(key)
+                ? null
+                : parent[key] as ITreeAttribute ?? throw new InvalidOperationException($"Invalid attribute storage tree: {key}.");
         }
 
         private ITreeAttribute? GetSection(string sectionKey)
         {
-            ITreeAttribute? root = readRoot();
+            ITreeAttribute? root = _readRoot();
             if (root is null)
             {
                 return null;
             }
 
-            ITreeAttribute? storage = ReadTree(root, RootKey);
-            if (storage is null)
-            {
-                return null;
-            }
-
-            if (storage.GetInt(VersionKey) != CurrentVersion)
-            {
-                throw new InvalidOperationException("Unsupported attribute storage version");
-            }
-
-            return ReadTree(storage, sectionKey);
+            ITreeAttribute? storage = ReadTree(root, ROOT_KEY);
+            return storage is null
+                ? null
+                : storage.GetInt(VERSION_KEY) != CURRENT_VERSION
+                ? throw new InvalidOperationException("Unsupported attribute storage version")
+                : ReadTree(storage, sectionKey);
         }
 
         private ITreeAttribute GetOrCreateSection(string sectionKey)
         {
-            ITreeAttribute root = createRoot();
-            ITreeAttribute? storage = ReadTree(root, RootKey);
+            ITreeAttribute root = _createRoot();
+            ITreeAttribute? storage = ReadTree(root, ROOT_KEY);
             if (storage is null)
             {
                 storage = new TreeAttribute();
-                storage.SetInt(VersionKey, CurrentVersion);
+                storage.SetInt(VERSION_KEY, CURRENT_VERSION);
 
-                root[RootKey] = storage;
+                root[ROOT_KEY] = storage;
             }
 
-            if (storage.GetInt(VersionKey) != CurrentVersion)
+            if (storage.GetInt(VERSION_KEY) != CURRENT_VERSION)
             {
                 throw new InvalidOperationException("Unsupported attribute storage version.");
             }
@@ -150,10 +138,7 @@ namespace AttributesLib.Storage
             return values;
         }
 
-        private static string GetPositionKey(BlockPos position)
-        {
-            return $"{position.dimension}:{position.X}:{position.Y}:{position.Z}";
-        }
+        private static string GetPositionKey(BlockPos position) => $"{position.dimension}:{position.X}:{position.Y}:{position.Z}";
 
         public void SetModifier<T>(AttributeDefinition<T> definition, AttributeModifier<T> modifier)
         {
@@ -164,10 +149,10 @@ namespace AttributesLib.Storage
 
             if (!IsValidOperand(modifier.Value) || !Enum.IsDefined(modifier.Operation))
             {
-                throw new ArgumentOutOfRangeException(nameof(modifier.Operation));
+                throw new ArgumentOutOfRangeException(nameof(modifier));
             }
 
-            IAttributeSerializer<T> serializer = serializers.Get<T>();
+            IAttributeSerializer<T> serializer = _serializers.Get<T>();
             TreeAttribute entry = new();
 
             entry.SetString("operation", modifier.Operation.ToString());
@@ -175,7 +160,7 @@ namespace AttributesLib.Storage
             IAttribute serialized = serializer.Serialize(modifier.Value);
             NativeAttributePayload.Validate(serialized);
             entry["value"] = serialized;
-            ITreeAttribute modifiers = GetOrCreateSection(ModifiersKey);
+            ITreeAttribute modifiers = GetOrCreateSection(MODIFIERS_KEY);
             ITreeAttribute attributeModifiers = modifiers.GetOrAddTreeAttribute(definition.Code);
             attributeModifiers[modifier.Source] = entry;
 
@@ -185,7 +170,7 @@ namespace AttributesLib.Storage
         public IReadOnlyCollection<AttributeModifier<T>> GetModifiers<T>(AttributeDefinition<T> definition)
         {
             ValidateDefinition(definition);
-            ITreeAttribute? modifiers = GetSection(ModifiersKey);
+            ITreeAttribute? modifiers = GetSection(MODIFIERS_KEY);
             ITreeAttribute? attributeModifiers = modifiers?.GetTreeAttribute(definition.Code);
 
             if (attributeModifiers is null)
@@ -193,7 +178,7 @@ namespace AttributesLib.Storage
                 return [];
             }
 
-            IAttributeSerializer<T> serializer = serializers.Get<T>();
+            IAttributeSerializer<T> serializer = _serializers.Get<T>();
             List<AttributeModifier<T>> result = [];
             foreach (KeyValuePair<string, IAttribute> pair in attributeModifiers)
             {
@@ -232,7 +217,7 @@ namespace AttributesLib.Storage
         public bool RemoveModifier<T>(AttributeDefinition<T> definition, string source)
         {
             ValidateDefinition(definition);
-            ITreeAttribute? modifiers = GetSection(ModifiersKey);
+            ITreeAttribute? modifiers = GetSection(MODIFIERS_KEY);
             ITreeAttribute? attributeModifiers = modifiers?.GetTreeAttribute(definition.Code);
 
             if (attributeModifiers is null || !attributeModifiers.HasAttribute(source))
@@ -265,27 +250,27 @@ namespace AttributesLib.Storage
 
         private void CleanupStorage()
         {
-            ITreeAttribute? root = readRoot();
-            ITreeAttribute? storage = root?.GetTreeAttribute(RootKey);
+            ITreeAttribute? root = _readRoot();
+            ITreeAttribute? storage = root?.GetTreeAttribute(ROOT_KEY);
 
             if (storage is null)
             {
                 return;
             }
 
-            if (storage.GetTreeAttribute(ValuesKey) is { Count: 0 })
+            if (storage.GetTreeAttribute(VALUES_KEY) is { Count: 0 })
             {
-                storage.RemoveAttribute(ValuesKey);
+                storage.RemoveAttribute(VALUES_KEY);
             }
 
-            if (storage.GetTreeAttribute(ModifiersKey) is { Count: 0 })
+            if (storage.GetTreeAttribute(MODIFIERS_KEY) is { Count: 0 })
             {
-                storage.RemoveAttribute(ModifiersKey);
+                storage.RemoveAttribute(MODIFIERS_KEY);
             }
 
-            if (storage.Count == 1 && storage.HasAttribute(VersionKey))
+            if (storage.Count == 1 && storage.HasAttribute(VERSION_KEY))
             {
-                root!.RemoveAttribute(RootKey);
+                root!.RemoveAttribute(ROOT_KEY);
             }
         }
     }

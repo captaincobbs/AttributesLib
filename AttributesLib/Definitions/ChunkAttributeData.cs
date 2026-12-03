@@ -5,15 +5,9 @@ namespace AttributesLib.Definitions
     internal sealed class ChunkAttributeData
     {
         public TreeAttribute Attributes { get; }
-        public ChunkAttributeData(TreeAttribute attributes)
-        {
-            Attributes = attributes;
-        }
+        public ChunkAttributeData(TreeAttribute attributes) => Attributes = attributes;
 
-        public ITreeAttribute? GetBlockAttributes(string positionKey)
-        {
-            return Attributes.GetTreeAttribute(positionKey);
-        }
+        public ITreeAttribute? GetBlockAttributes(string positionKey) => Attributes.GetTreeAttribute(positionKey);
 
         public ITreeAttribute GetOrCreateBlockAttributes(string positionKey)
         {

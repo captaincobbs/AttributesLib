@@ -60,10 +60,7 @@ namespace AttributesLib.PlayerStats.Compatibility.Integrations
                 CookedFoodPatch.Grant(__instance.Api.World, output, output.StackSize - __state.Count, __state.Servings, __state.Decay, __state.Count > 0);
             }
 
-            private static ItemSlot GetOutput(BlockEntityContainer bowl)
-            {
-                return (ItemSlot)AccessTools.PropertyGetter(bowl.GetType(), "OutputSlot").Invoke(bowl, null)!;
-            }
+            private static ItemSlot GetOutput(BlockEntityContainer bowl) => (ItemSlot)AccessTools.PropertyGetter(bowl.GetType(), "OutputSlot").Invoke(bowl, null)!;
         }
 
         private readonly record struct Batch(int Count, float Servings, float Decay);

@@ -32,10 +32,7 @@ namespace AttributesLib.PlayerStats.Compatibility.Integrations
             currentPlayer = __1;
         }
 
-        private static void EndHit(IPlayer? __state)
-        {
-            currentPlayer = __state;
-        }
+        private static void EndHit(IPlayer? __state) => currentPlayer = __state;
 
         private static List<CodeInstruction> AdjustImpact(IEnumerable<CodeInstruction> instructions)
         {

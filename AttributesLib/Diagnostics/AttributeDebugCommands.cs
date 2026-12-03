@@ -23,7 +23,7 @@ namespace AttributesLib.Diagnostics
 {
     internal sealed class AttributeDebugCommands(ICoreServerAPI server, AttributesAPI attributes)
     {
-        private static readonly string[] Targets = ["held", "offhand", "actor", "block", "blockentity", "entity", "syncedentity", "world"];
+        private static readonly string[] _targets = ["held", "offhand", "actor", "block", "blockentity", "entity", "syncedentity", "world"];
 
         internal void Register()
         {
@@ -34,12 +34,12 @@ namespace AttributesLib.Diagnostics
                 .HandleWith(arguments => Run(_ => TextCommandResult.Success("Use /attributes list, inspect, modifiers, set, remove, playerstat, evaluate, interactions, or validate."), arguments));
 
             Add("list", "List registered attributes.", List, false, parsers.OptionalWord("prefix"));
-            Add("inspect", "Show stored, base, and effective values.", Inspect, true, parsers.WordRange("target", Targets), parsers.OptionalWord("attribute"));
-            Add("modifiers", "Show the active modifiers for an attribute.", Modifiers, true, parsers.WordRange("target", Targets), parsers.Word("attribute"));
-            Add("set", "Set the base value from a JSON literal.", Set, true, parsers.WordRange("target", Targets), parsers.Word("attribute"), parsers.All("value"));
-            Add("remove", "Remove a stored base value.", Remove, true, parsers.WordRange("target", Targets), parsers.Word("attribute"));
+            Add("inspect", "Show stored, base, and effective values.", Inspect, true, parsers.WordRange("target", _targets), parsers.OptionalWord("attribute"));
+            Add("modifiers", "Show the active modifiers for an attribute.", Modifiers, true, parsers.WordRange("target", _targets), parsers.Word("attribute"));
+            Add("set", "Set the base value from a JSON literal.", Set, true, parsers.WordRange("target", _targets), parsers.Word("attribute"), parsers.All("value"));
+            Add("remove", "Remove a stored base value.", Remove, true, parsers.WordRange("target", _targets), parsers.Word("attribute"));
             Add("playerstat", "Show your stats or temporarily set [player] <stat> <value or clear>.", PlayerStat, false, parsers.OptionalWord("player or stat"), parsers.OptionalWord("stat or value"), parsers.OptionalWord("value or clear"));
-            Add("evaluate", "Evaluate a JSON expression against the selected store.", Evaluate, true, parsers.WordRange("target", Targets), parsers.All("expression"));
+            Add("evaluate", "Evaluate a JSON expression against the selected store.", Evaluate, true, parsers.WordRange("target", _targets), parsers.All("expression"));
             Add("interactions", "List registered interactions.", ListInteractions, false, parsers.OptionalWord("trigger"));
             Add("validate", "Check attribute serializers and display targets.", Validate, false);
 
@@ -86,12 +86,9 @@ namespace AttributesLib.Diagnostics
         private TextCommandResult Inspect(TextCommandCallingArgs arguments)
         {
             IAttributeStore store = GetStore(arguments);
-            if (arguments[1] is string { Length: > 0 } code)
-            {
-                return TextCommandResult.Success(Describe(FindDefinition(code, store), store));
-            }
-
-            return Lines(attributes.Registry.Definitions
+            return arguments[1] is string { Length: > 0 } code
+                ? TextCommandResult.Success(Describe(FindDefinition(code, store), store))
+                : Lines(attributes.Registry.Definitions
                 .Where(definition => (definition.Targets & store.Target) != 0)
                 .OrderBy(definition => definition.Code, StringComparer.Ordinal)
                 .Select(definition => Describe(definition, store)), "No attributes registered for this target.");
@@ -285,17 +282,11 @@ namespace AttributesLib.Diagnostics
 
         private IAttributeDefinition FindDefinition(string code, IAttributeStore store)
         {
-            if (!attributes.Registry.TryGet(code, out IAttributeDefinition? definition) || definition is null)
-            {
-                throw new ArgumentException($"Unknown attribute '{code}'.");
-            }
-
-            if ((definition.Targets & store.Target) == 0)
-            {
-                throw new ArgumentException($"'{code}' does not support {store.Target}.");
-            }
-
-            return definition;
+            return !attributes.Registry.TryGet(code, out IAttributeDefinition? definition) || definition is null
+                ? throw new ArgumentException($"Unknown attribute '{code}'.")
+                : (definition.Targets & store.Target) == 0
+                ? throw new ArgumentException($"'{code}' does not support {store.Target}.")
+                : definition;
         }
 
         private IAttributeStore GetStore(TextCommandCallingArgs arguments)
@@ -322,18 +313,12 @@ namespace AttributesLib.Diagnostics
         {
             BlockPos position = player.CurrentBlockSelection?.Position ?? throw new InvalidOperationException("Look at a block first.");
             BlockEntity? blockEntity = server.World.BlockAccessor.GetBlockEntity(position);
-            if (blockEntity?.GetBehavior<BlockEntityAttributeBehavior>() is null)
-            {
-                throw new InvalidOperationException("The selected block has no AttributesLib block entity store.");
-            }
-
-            return attributes.GetStore(blockEntity);
+            return blockEntity?.GetBehavior<BlockEntityAttributeBehavior>() is null
+                ? throw new InvalidOperationException("The selected block has no AttributesLib block entity store.")
+                : attributes.GetStore(blockEntity);
         }
 
-        private IAttributeStore GetItemStore(ItemSlot? slot)
-        {
-            return slot is { Empty: false } ? attributes.GetStore(slot) : throw new InvalidOperationException("The item slot is empty.");
-        }
+        private IAttributeStore GetItemStore(ItemSlot? slot) => slot is { Empty: false } ? attributes.GetStore(slot) : throw new InvalidOperationException("The item slot is empty.");
 
         private static TextCommandResult Lines(IEnumerable<string> lines, string fallback)
         {

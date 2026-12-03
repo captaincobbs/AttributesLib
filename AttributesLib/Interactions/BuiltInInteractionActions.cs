@@ -225,18 +225,12 @@ namespace AttributesLib.Interactions
         private static string ItemTarget(JObject parameters)
         {
             string target = ActionParameters.String(parameters, "target");
-            if (target is not ("heldItem" or "targetItem"))
-            {
-                throw new ArgumentException("Transactional writes currently support heldItem and targetItem only.");
-            }
-
-            return target;
+            return target is not ("heldItem" or "targetItem")
+                ? throw new ArgumentException("Transactional writes currently support heldItem and targetItem only.")
+                : target;
         }
 
-        private static IAttributeDefinition Definition(IAttributeRegistry registry, string code)
-        {
-            return registry.TryGet(code, out IAttributeDefinition? definition) && definition is not null ? definition : throw new ArgumentException($"Unknown attribute '{code}'.");
-        }
+        private static IAttributeDefinition Definition(IAttributeRegistry registry, string code) => registry.TryGet(code, out IAttributeDefinition? definition) && definition is not null ? definition : throw new ArgumentException($"Unknown attribute '{code}'.");
 
         private static AttributeInteractionAction AttributeAction(JObject parameters, IAttributeRegistry registry, string mode)
         {
@@ -257,18 +251,15 @@ namespace AttributesLib.Interactions
             string code = ActionParameters.String(parameters, "attribute");
             JToken? value = mode == "remove" ? null : ActionParameters.Required(parameters, "value");
             string? operation = mode == "modify" ? ActionParameters.String(parameters, "operation") : null;
-            if (operation is not null && operation is not ("add" or "subtract" or "multiply" or "min" or "max" or "divide"))
+            if (operation is not null and not ("add" or "subtract" or "multiply" or "min" or "max" or "divide"))
             {
                 throw new ArgumentException("Unknown attribute modification operation.");
             }
 
             AttributeExpression? expression = value?.Type is JTokenType.Integer or JTokenType.Float or JTokenType.Object ? AttributeExpression.Parse(value) : null;
-            if (mode == "modify" && expression is null || mode == "set" && expression is null && value?.Type is not (JTokenType.Boolean or JTokenType.String))
-            {
-                throw new ArgumentException("Invalid attribute operand.");
-            }
-
-            return AttributeInteractionAction.Staged(transaction =>
+            return mode == "modify" && expression is null || mode == "set" && expression is null && value?.Type is not (JTokenType.Boolean or JTokenType.String)
+                ? throw new ArgumentException("Invalid attribute operand.")
+                : AttributeInteractionAction.Staged(transaction =>
             {
                 IAttributeDefinition definition = Definition(registry, code);
                 IAttributeStore store = transaction.EditItemAttributes(target);
@@ -304,22 +295,19 @@ namespace AttributesLib.Interactions
                     };
                 }
 
-                object converted = definition.ValueType == typeof(int) && decimal.Truncate(number) == number ? (object)checked((int)number) :
-                    definition.ValueType == typeof(long) && decimal.Truncate(number) == number ? (object)checked((long)number) :
-                    definition.ValueType == typeof(float) ? (object)(float)number :
-                    definition.ValueType == typeof(double) ? (object)(double)number : number;
+                object converted = definition.ValueType == typeof(int) && decimal.Truncate(number) == number ? checked((int)number) :
+                    definition.ValueType == typeof(long) && decimal.Truncate(number) == number ? checked((long)number) :
+                    definition.ValueType == typeof(float) ? (float)number :
+                    definition.ValueType == typeof(double) ? (double)number : number;
                 return Write(store, definition, converted);
             });
         }
 
         private static int PositiveInteger(decimal value)
         {
-            if (value <= 0 || value != decimal.Truncate(value))
-            {
-                throw new ArgumentException("Quantity must be a positive integer.");
-            }
-
-            return checked((int)value);
+            return value <= 0 || value != decimal.Truncate(value)
+                ? throw new ArgumentException("Quantity must be a positive integer.")
+                : checked((int)value);
         }
 
         private static bool Write(IAttributeStore store, IAttributeDefinition definition, object? value)

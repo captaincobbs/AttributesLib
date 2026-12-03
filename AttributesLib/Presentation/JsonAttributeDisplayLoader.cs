@@ -181,62 +181,36 @@ namespace AttributesLib.Presentation
 
         private static string? String(JObject options, string name)
         {
-            if (options[name] is not JToken value)
-            {
-                return null;
-            }
-
-            if (value.Type != JTokenType.String || string.IsNullOrWhiteSpace(value.Value<string>()))
-            {
-                throw new ArgumentException($"'{name}' must be a nonempty string.");
-            }
-
-            return value.Value<string>();
+            return options[name] is not JToken value
+                ? null
+                : value.Type != JTokenType.String || string.IsNullOrWhiteSpace(value.Value<string>())
+                ? throw new ArgumentException($"'{name}' must be a nonempty string.")
+                : value.Value<string>();
         }
 
         private static int Integer(JObject options, string name, int fallback)
         {
-            if (options[name] is not JToken value)
-            {
-                return fallback;
-            }
-
-            if (value.Type != JTokenType.Integer || !int.TryParse(value.ToString(), out int number))
-            {
-                throw new ArgumentException($"'{name}' must be an integer.");
-            }
-
-            return number;
+            return options[name] is not JToken value
+                ? fallback
+                : value.Type != JTokenType.Integer || !int.TryParse(value.ToString(), out int number)
+                ? throw new ArgumentException($"'{name}' must be an integer.")
+                : number;
         }
 
         private static bool Boolean(JObject options, string name, bool fallback)
         {
-            if (options[name] is not JToken value)
-            {
-                return fallback;
-            }
-
-            if (value.Type != JTokenType.Boolean)
-            {
-                throw new ArgumentException($"'{name}' must be boolean.");
-            }
-
-            return value.Value<bool>();
+            return options[name] is not JToken value
+                ? fallback
+                : value.Type != JTokenType.Boolean ? throw new ArgumentException($"'{name}' must be boolean.") : value.Value<bool>();
         }
 
         private static decimal? Number(JObject options, string name)
         {
-            if (options[name] is not JToken value)
-            {
-                return null;
-            }
-
-            if (value.Type is not (JTokenType.Float or JTokenType.Integer))
-            {
-                throw new ArgumentException($"'{name}' must be numeric.");
-            }
-
-            return value.Value<decimal>();
+            return options[name] is not JToken value
+                ? null
+                : value.Type is not (JTokenType.Float or JTokenType.Integer)
+                ? throw new ArgumentException($"'{name}' must be numeric.")
+                : value.Value<decimal>();
         }
 
         private static T ReadEnum<T>(JToken value) where T : struct, Enum

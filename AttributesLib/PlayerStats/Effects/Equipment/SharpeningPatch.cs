@@ -38,10 +38,7 @@ namespace AttributesLib.PlayerStats.Effects
             }
         }
 
-        private static void Finalizer(IPlayer? __state)
-        {
-            checkingPlayer = __state;
-        }
+        private static void Finalizer(IPlayer? __state) => checkingPlayer = __state;
 
         private static IEnumerable<CodeInstruction> Transpiler(IEnumerable<CodeInstruction> instructions, MethodBase original)
         {

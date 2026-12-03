@@ -10,14 +10,14 @@ namespace AttributesLib.Storage
 {
     internal sealed class EntityAttributeStore : TreeAttributeStore
     {
-        private readonly Entity entity;
-        protected override JsonObject? GetDefinitionAttributes() => entity.Properties?.Attributes;
-        private readonly AttributeSynchronization synchronization;
+        private readonly Entity _entity;
+        protected override JsonObject? GetDefinitionAttributes() => _entity.Properties?.Attributes;
+        private readonly AttributeSynchronization _synchronization;
 
         public EntityAttributeStore(IAttributeRegistry registry, IAttributeSerializerRegistry serializers, Entity entity, AttributeSynchronization synchronization) : base(registry, serializers, () => GetTree(entity, synchronization), () => GetTree(entity, synchronization), AttributeTarget.Entity)
         {
-            this.entity = entity;
-            this.synchronization = synchronization;
+            this._entity = entity;
+            this._synchronization = synchronization;
         }
 
         private static ITreeAttribute GetTree(Entity entity, AttributeSynchronization synchronization)
@@ -32,9 +32,9 @@ namespace AttributesLib.Storage
 
         protected override void OnChanged(string code)
         {
-            if (synchronization == AttributeSynchronization.Synchronized)
+            if (_synchronization == AttributeSynchronization.Synchronized)
             {
-                entity.WatchedAttributes.MarkPathDirty("attributeslib");
+                _entity.WatchedAttributes.MarkPathDirty("attributeslib");
             }
         }
     }

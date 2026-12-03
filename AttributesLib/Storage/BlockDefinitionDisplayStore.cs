@@ -13,15 +13,15 @@ namespace AttributesLib.Storage
     /// <summary>Read-only copy of public chunk moddata and intrinsic block defaults.</summary>
     internal sealed class BlockDefinitionDisplayStore : TreeAttributeStore
     {
-        private readonly Block block;
+        private readonly Block _block;
 
         internal BlockDefinitionDisplayStore(IAttributeRegistry registry, IAttributeSerializerRegistry serializers, Block block, ITreeAttribute? snapshot)
             : base(registry, serializers, () => snapshot, () => throw new InvalidOperationException("Display store is read-only."), AttributeTarget.Block)
         {
-            this.block = block;
+            this._block = block;
         }
 
-        protected override JsonObject? GetDefinitionAttributes() => block.Attributes;
+        protected override JsonObject? GetDefinitionAttributes() => _block.Attributes;
 
         public override bool Remove(string code) => throw new InvalidOperationException("Display store is read-only.");
     }
@@ -35,7 +35,7 @@ namespace AttributesLib.Storage
             public TreeAttribute? Tree;
         }
 
-        private readonly ConditionalWeakTable<IWorldChunk, Snapshot> snapshots = [];
+        private readonly ConditionalWeakTable<IWorldChunk, Snapshot> _snapshots = [];
 
         internal ITreeAttribute? Read(IWorldChunk? chunk, BlockPos position, Block block)
         {
@@ -44,13 +44,13 @@ namespace AttributesLib.Storage
                 return null;
             }
 
-            byte[]? payload = chunk.GetModdata(ChunkAttributeStorage.StorageKey);
+            byte[]? payload = chunk.GetModdata(ChunkAttributeStorage.STORAGE_KEY);
             if (payload is null)
             {
                 return null;
             }
 
-            Snapshot snapshot = snapshots.GetValue(chunk, _ => new Snapshot());
+            Snapshot snapshot = _snapshots.GetValue(chunk, _ => new Snapshot());
             lock (snapshot)
             {
                 if (!ReferenceEquals(payload, snapshot.Payload))

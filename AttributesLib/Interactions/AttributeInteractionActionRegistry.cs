@@ -10,21 +10,21 @@ namespace AttributesLib.Interactions
 {
     internal sealed class AttributeInteractionActionRegistry : IAttributeInteractionActionRegistry
     {
-        private readonly Dictionary<string, Func<JObject, AttributeInteractionAction>> factories = new(StringComparer.Ordinal);
-        private bool locked;
-        private int bindingDepth;
+        private readonly Dictionary<string, Func<JObject, AttributeInteractionAction>> _factories = new(StringComparer.Ordinal);
+        private bool _locked;
+        private int _bindingDepth;
         internal Func<AttributeInteractionContext, Func<AttributeInteractionTransaction, bool>, bool>? ExecuteStaged { get; set; }
 
         public void Register(string code, Func<JObject, AttributeInteractionAction> factory)
         {
             ArgumentException.ThrowIfNullOrWhiteSpace(code);
             ArgumentNullException.ThrowIfNull(factory);
-            if (locked)
+            if (_locked)
             {
                 throw new RegistryLockedException("Interaction action registration has closed.");
             }
 
-            if (!factories.TryAdd(code, factory))
+            if (!_factories.TryAdd(code, factory))
             {
                 throw new ArgumentException($"Interaction action '{code}' is already registered.");
             }
@@ -32,36 +32,30 @@ namespace AttributesLib.Interactions
 
         internal AttributeInteractionAction Bind(string code, JObject parameters)
         {
-            if (!factories.TryGetValue(code, out Func<JObject, AttributeInteractionAction>? factory))
+            if (!_factories.TryGetValue(code, out Func<JObject, AttributeInteractionAction>? factory))
             {
                 throw new ArgumentException($"Unknown interaction action '{code}'.");
             }
 
-            if (bindingDepth >= 16)
+            if (_bindingDepth >= 16)
             {
                 throw new ArgumentException("Action nesting exceeds 16.");
             }
 
-            bindingDepth++;
+            _bindingDepth++;
             try
             {
                 AttributeInteractionAction action = factory((JObject)parameters.DeepClone()) ?? throw new ArgumentException($"Action '{code}' returned no callbacks.");
-                if (action.Prepare is not null)
-                {
-                    return action.BindExecution(ExecuteStaged ?? throw new InvalidOperationException("No transaction executor configured."));
-                }
-
-                return action;
+                return action.Prepare is not null
+                    ? action.BindExecution(ExecuteStaged ?? throw new InvalidOperationException("No transaction executor configured."))
+                    : action;
             }
             finally
             {
-                bindingDepth--;
+                _bindingDepth--;
             }
         }
 
-        internal void Lock()
-        {
-            locked = true;
-        }
+        internal void Lock() => _locked = true;
     }
 }

@@ -40,10 +40,7 @@ namespace AttributesLib.PlayerStats.Compatibility.Integrations
             return code;
         }
 
-        private static float Carry(float native, IPlayer player)
-        {
-            return native * Math.Max(0f, player?.Entity?.Stats?.GetBlended("heavyCarryMovespeedAffectedness") ?? 1f);
-        }
+        private static float Carry(float native, IPlayer player) => native * Math.Max(0f, player?.Entity?.Stats?.GetBlended("heavyCarryMovespeedAffectedness") ?? 1f);
 
         private static List<CodeInstruction> AdjustDrainStart(IEnumerable<CodeInstruction> instructions)
         {
@@ -83,10 +80,7 @@ namespace AttributesLib.PlayerStats.Compatibility.Integrations
             return Math.Max(double.Epsilon, original - duration * (1d - 1d / speed));
         }
 
-        private static bool IsHook(object workstation)
-        {
-            return workstation.GetType().Name is "BlockButcherHook" or "BlockEntityButcherHook";
-        }
+        private static bool IsHook(object workstation) => workstation.GetType().Name is "BlockButcherHook" or "BlockEntityButcherHook";
 
         private static float Speed(float native, IPlayer player, object workstation)
         {
@@ -100,15 +94,9 @@ namespace AttributesLib.PlayerStats.Compatibility.Integrations
             return native * Math.Max(0f, player?.Entity?.Stats?.GetBlended(stat) ?? 1f);
         }
 
-        private static IEnumerable<CodeInstruction> AdjustSpeed(IEnumerable<CodeInstruction> instructions, MethodBase original)
-        {
-            return Adjust(instructions, original, true);
-        }
+        private static IEnumerable<CodeInstruction> AdjustSpeed(IEnumerable<CodeInstruction> instructions, MethodBase original) => Adjust(instructions, original, true);
 
-        private static IEnumerable<CodeInstruction> AdjustYield(IEnumerable<CodeInstruction> instructions, MethodBase original)
-        {
-            return Adjust(instructions, original, false);
-        }
+        private static IEnumerable<CodeInstruction> AdjustYield(IEnumerable<CodeInstruction> instructions, MethodBase original) => Adjust(instructions, original, false);
 
         private static List<CodeInstruction> Adjust(IEnumerable<CodeInstruction> instructions, MethodBase original, bool speed)
         {

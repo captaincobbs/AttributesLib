@@ -31,12 +31,9 @@ namespace AttributesLib.PlayerStats.Effects
         private static float Adjust(float amount, IWorldAccessor world, IPlayer player, BlockSelection selection)
         {
             Block block = world.BlockAccessor.GetBlock(selection.Position);
-            if (block.Code.Domain == "game" && block.Code.Path.StartsWith("log-resin-", StringComparison.Ordinal))
-            {
-                return amount * Multiplier(player?.Entity, PlayerStatCodes.ResinYieldMul);
-            }
-
-            return amount;
+            return block.Code.Domain == "game" && block.Code.Path.StartsWith("log-resin-", StringComparison.Ordinal)
+                ? amount * Multiplier(player?.Entity, PlayerStatCodes.ResinYieldMul)
+                : amount;
         }
     }
 }

@@ -1,7 +1,6 @@
 using System;
 using System.Runtime.CompilerServices;
 
-using Vintagestory.API.Common;
 using Vintagestory.API.Server;
 using Vintagestory.GameContent;
 

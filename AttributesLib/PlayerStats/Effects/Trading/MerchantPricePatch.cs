@@ -63,12 +63,9 @@ namespace AttributesLib.PlayerStats.Effects
             }
 
             float factor = player.Stats.GetBlended(stat);
-            if (!float.IsFinite(factor))
-            {
-                return amount;
-            }
-
-            return (int)Math.Clamp(Math.Round(amount * (double)Math.Max(0f, factor), MidpointRounding.AwayFromZero), 1d, int.MaxValue);
+            return !float.IsFinite(factor)
+                ? amount
+                : (int)Math.Clamp(Math.Round(amount * (double)Math.Max(0f, factor), MidpointRounding.AwayFromZero), 1d, int.MaxValue);
         }
 
         [HarmonyPatch(typeof(InventoryTrader), nameof(InventoryTrader.GetTotalCost))]

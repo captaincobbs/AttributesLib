@@ -18,26 +18,28 @@ namespace AttributesLib
 {
     public class AttributesLibModSystem : ModSystem
     {
-        private AttributesAPI? attributes;
-        private ICoreServerAPI? server;
-        private ICoreAPI? lifecycleApi;
-        public IAttributesAPI? Attributes => attributes ?? throw new InvalidOperationException("AttributesLib has not been initialized");
+        private AttributesAPI? _attributes;
+        private ICoreServerAPI? _server;
+        private ICoreAPI? _lifecycleApi;
+        public IAttributesAPI? Attributes => _attributes ?? throw new InvalidOperationException("AttributesLib has not been initialized");
 
         public override double ExecuteOrder() => 0.1;
         public override void Start(ICoreAPI api)
         {
-            attributes = new AttributesAPI(api);
+            _attributes = new AttributesAPI(api);
             api.RegisterBlockEntityBehaviorClass("AttributesLibStorage", typeof(BlockEntityAttributeBehavior));
         }
 
         public override void AssetsLoaded(ICoreAPI api)
         {
-            if (attributes is null)
+            ArgumentNullException.ThrowIfNull(api);
+
+            if (_attributes is null)
             {
                 return;
             }
 
-            JsonAttributeDefinitionLoader loader = new(attributes.Registry, attributes.Requirements, attributes.Displays);
+            JsonAttributeDefinitionLoader loader = new(_attributes.Registry, _attributes.Requirements, _attributes.Displays);
             foreach (IAsset asset in api.Assets.GetMany("config/attributes/", null)
                 .Where(asset => asset.Location.Path.EndsWith(".json", StringComparison.OrdinalIgnoreCase))
                 .OrderBy(asset => asset.Location.ToString(), StringComparer.Ordinal))
@@ -48,10 +50,12 @@ namespace AttributesLib
 
         public override void StartServerSide(ICoreServerAPI api)
         {
-            server = api;
-            if (attributes is not null)
+            ArgumentNullException.ThrowIfNull(api);
+
+            _server = api;
+            if (_attributes is not null)
             {
-                new AttributeDebugCommands(api, attributes).Register();
+                new AttributeDebugCommands(api, _attributes).Register();
             }
 
             api.Event.DidBreakBlock += OnPlayerBreakBlock;
@@ -59,34 +63,34 @@ namespace AttributesLib
 
         private void OnPlayerBreakBlock(IServerPlayer player, int oldBlockId, BlockSelection selection)
         {
-            if (attributes is null || server is null || selection?.Position is null)
+            if (_attributes is null || _server is null || selection?.Position is null)
             {
                 return;
             }
 
-            IWorldChunk? chunk = server.World.BlockAccessor.GetChunkAtBlockPos(selection.Position);
-            if (chunk?.GetModdata(ChunkAttributeStorage.StorageKey) is not null &&
-                server.World.BlockAccessor.GetBlock(selection.Position).BlockId == 0)
+            IWorldChunk? chunk = _server.World.BlockAccessor.GetChunkAtBlockPos(selection.Position);
+            if (chunk?.GetModdata(ChunkAttributeStorage.STORAGE_KEY) is not null &&
+                _server.World.BlockAccessor.GetBlock(selection.Position).BlockId == 0)
             {
                 try
                 {
-                    attributes.ClearBlockAttributes(selection.Position);
+                    _attributes.ClearBlockAttributes(selection.Position);
                 }
                 catch (Exception exception) when (exception is IOException or InvalidOperationException or ArgumentException)
                 {
-                    server.Logger.Warning($"AttributesLib: Could not clear block attributes at {selection.Position}: {exception.Message}");
+                    _server.Logger.Warning($"AttributesLib: Could not clear block attributes at {selection.Position}: {exception.Message}");
                 }
             }
         }
 
         private void LoadInteractions(ICoreAPI api)
         {
-            if (attributes is null)
+            if (_attributes is null)
             {
                 return;
             }
 
-            JsonAttributeInteractionLoader loader = new(attributes.InteractionRegistry, attributes.ActionRegistry, attributes.Requirements);
+            JsonAttributeInteractionLoader loader = new(_attributes.InteractionRegistry, _attributes.ActionRegistry, _attributes.Requirements);
             foreach (IAsset asset in api.Assets.GetMany("config/interactions/", null)
                 .Where(asset => asset.Location.Path.EndsWith(".json", StringComparison.OrdinalIgnoreCase))
                 .OrderBy(asset => asset.Location.ToString(), StringComparer.Ordinal))
@@ -97,12 +101,13 @@ namespace AttributesLib
 
         public override void AssetsFinalize(ICoreAPI api)
         {
-            if (attributes is null)
+            ArgumentNullException.ThrowIfNull(api);
+            if (_attributes is null)
             {
                 return;
             }
 
-            JsonAttributeDisplayLoader displayLoader = new(attributes.Displays, attributes.Requirements);
+            JsonAttributeDisplayLoader displayLoader = new(_attributes.Displays, _attributes.Requirements);
             foreach (IAsset asset in api.Assets.GetMany("config/attribute-displays/", null)
                 .Where(asset => asset.Location.Path.EndsWith(".json", StringComparison.OrdinalIgnoreCase))
                 .OrderBy(asset => asset.Location.ToString(), StringComparer.Ordinal))
@@ -111,9 +116,9 @@ namespace AttributesLib
             }
 
             LoadInteractions(api);
-            attributes.LockRegistries();
-            lifecycleApi = api;
-            GameHooks.Register(api, attributes);
+            _attributes.LockRegistries();
+            _lifecycleApi = api;
+            GameHooks.Register(api, _attributes);
             if (api.Side == EnumAppSide.Client)
             {
                 DisplayHooks.Register(api);
@@ -122,19 +127,19 @@ namespace AttributesLib
 
         public override void Dispose()
         {
-            server?.Event.DidBreakBlock -= OnPlayerBreakBlock;
-            server = null;
+            _server?.Event.DidBreakBlock -= OnPlayerBreakBlock;
+            _server = null;
 
-            if (lifecycleApi is not null)
+            if (_lifecycleApi is not null)
             {
-                if (lifecycleApi.Side == EnumAppSide.Client)
+                if (_lifecycleApi.Side == EnumAppSide.Client)
                 {
-                    DisplayHooks.Unregister(lifecycleApi);
+                    DisplayHooks.Unregister(_lifecycleApi);
                 }
-                GameHooks.Unregister(lifecycleApi);
-                lifecycleApi = null;
+                GameHooks.Unregister(_lifecycleApi);
+                _lifecycleApi = null;
             }
-            attributes = null;
+            _attributes = null;
             base.Dispose();
         }
     }

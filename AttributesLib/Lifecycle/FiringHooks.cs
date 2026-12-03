@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Diagnostics.CodeAnalysis;
 using System.Linq;
 using System.Reflection;
 using System.Reflection.Emit;
@@ -36,6 +37,7 @@ namespace AttributesLib.Lifecycle
         [HarmonyPatch(typeof(BlockEntityPitKiln), "OnFired")]
         internal static class PitKilnPatch
         {
+            [SuppressMessage("CodeQuality", "IDE0051")]
             private static IEnumerable<CodeInstruction> Transpiler(IEnumerable<CodeInstruction> instructions)
             {
                 List<CodeInstruction> code = [.. instructions];
@@ -56,14 +58,12 @@ namespace AttributesLib.Lifecycle
             }
         }
 
-        private static void PreparePitProduct(BlockEntityPitKiln kiln, ItemStack source, ItemSlot slot)
-        {
-            Transfer(kiln, "game:pit-kiln", source, source.StackSize, slot.Itemstack);
-        }
+        private static void PreparePitProduct(BlockEntityPitKiln kiln, ItemStack source, ItemSlot slot) => Transfer(kiln, "game:pit-kiln", source, source.StackSize, slot.Itemstack);
 
         [HarmonyPatch(typeof(BlockEntityBeeHiveKiln), "ConvertItemToBurned")]
         internal static class BeehiveKilnPatch
         {
+            [SuppressMessage("CodeQuality", "IDE0051")]
             private static IEnumerable<CodeInstruction> Transpiler(IEnumerable<CodeInstruction> instructions)
             {
                 List<CodeInstruction> code = [.. instructions];
@@ -89,17 +89,15 @@ namespace AttributesLib.Lifecycle
             }
         }
 
-        private static void PrepareBeehiveProduct(BlockEntityBeeHiveKiln kiln, ItemStack source, ItemSlot slot)
-        {
-            Transfer(kiln, "game:beehive-kiln", source, source.StackSize, slot.Itemstack);
-        }
+        private static void PrepareBeehiveProduct(BlockEntityBeeHiveKiln kiln, ItemStack source, ItemSlot slot) => Transfer(kiln, "game:beehive-kiln", source, source.StackSize, slot.Itemstack);
 
-        private static readonly MethodInfo oreGetter = AccessTools.PropertyGetter(typeof(BlockEntityBloomery), "OreStack");
-        private static readonly MethodInfo outputGetter = AccessTools.PropertyGetter(typeof(BlockEntityBloomery), "OutStack");
+        private static readonly MethodInfo _oreGetter = AccessTools.PropertyGetter(typeof(BlockEntityBloomery), "OreStack");
+        private static readonly MethodInfo _outputGetter = AccessTools.PropertyGetter(typeof(BlockEntityBloomery), "OutStack");
 
         [HarmonyPatch(typeof(BlockEntityBloomery), "DoSmelt")]
         internal static class BloomeryPatch
         {
+            [SuppressMessage("CodeQuality", "IDE0051")]
             private static IEnumerable<CodeInstruction> Transpiler(IEnumerable<CodeInstruction> instructions)
             {
                 List<CodeInstruction> code = [.. instructions];
@@ -132,8 +130,8 @@ namespace AttributesLib.Lifecycle
 
             try
             {
-                ItemStack? ore = oreGetter.Invoke(bloomery, null) as ItemStack;
-                ItemStack? output = outputGetter.Invoke(bloomery, null) as ItemStack;
+                ItemStack? ore = _oreGetter.Invoke(bloomery, null) as ItemStack;
+                ItemStack? output = _outputGetter.Invoke(bloomery, null) as ItemStack;
                 int consumed = ConsumedOre(batches, properties.SmeltedRatio, ore?.StackSize ?? 0);
                 Transfer(bloomery, "game:bloomery", ore, consumed, output);
             }

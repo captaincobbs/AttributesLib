@@ -9,12 +9,9 @@ namespace AttributesLib.Storage
 {
     internal abstract class AttributeStore : IAttributeStore
     {
-        protected IAttributeRegistry Registry { get; }
+        protected IAttributeRegistry _registry { get; }
         public abstract AttributeTarget Target { get; }
-        protected AttributeStore(IAttributeRegistry registry)
-        {
-            Registry = registry;
-        }
+        protected AttributeStore(IAttributeRegistry registry) => _registry = registry;
 
         public T Get<T>(AttributeDefinition<T> definition) => TryGet(definition, out T value) ? value : definition.DefaultValue;
 
@@ -69,7 +66,7 @@ namespace AttributesLib.Storage
         protected void ValidateDefinition<T>(AttributeDefinition<T> definition)
         {
             ArgumentNullException.ThrowIfNull(definition);
-            if (!Registry.TryGet(definition.Code, out AttributeDefinition<T>? registered) || !ReferenceEquals(definition, registered))
+            if (!_registry.TryGet(definition.Code, out AttributeDefinition<T>? registered) || !ReferenceEquals(definition, registered))
             {
                 throw new InvalidOperationException($"Attribute '{definition.Code}' is not registered with this definition");
             }

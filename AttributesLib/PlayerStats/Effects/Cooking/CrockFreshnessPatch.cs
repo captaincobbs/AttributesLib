@@ -56,10 +56,7 @@ namespace AttributesLib.PlayerStats.Effects
         [HarmonyPatch(typeof(BlockCrock), nameof(BlockCrock.TryMergeStacks))]
         private static class MergeSeal
         {
-            private static void Prefix(ItemStackMergeOperation __0, out bool __state)
-            {
-                __state = IsSealed(__0.SinkSlot.Itemstack);
-            }
+            private static void Prefix(ItemStackMergeOperation __0, out bool __state) => __state = IsSealed(__0.SinkSlot.Itemstack);
 
             private static void Postfix(ItemStackMergeOperation __0, bool __state)
             {
@@ -73,10 +70,7 @@ namespace AttributesLib.PlayerStats.Effects
         [HarmonyPatch(typeof(BlockCrock), nameof(BlockCrock.OnContainedInteractStart))]
         private static class ContainedSeal
         {
-            private static void Prefix(ItemSlot __1, out bool __state)
-            {
-                __state = IsSealed(__1.Itemstack);
-            }
+            private static void Prefix(ItemSlot __1, out bool __state) => __state = IsSealed(__1.Itemstack);
 
             private static void Postfix(BlockEntityContainer __0, ItemSlot __1, IPlayer __2, bool __result, bool __state)
             {
@@ -122,10 +116,7 @@ namespace AttributesLib.PlayerStats.Effects
         [HarmonyPatch(typeof(BlockEntityCrock), nameof(BlockEntityCrock.OnBlockPlaced))]
         private static class Placement
         {
-            private static void Postfix(BlockEntityCrock __instance, ItemStack? __0)
-            {
-                SetPlaced(__instance, __0?.Attributes.GetFloat(Key, 1f) ?? 1f);
-            }
+            private static void Postfix(BlockEntityCrock __instance, ItemStack? __0) => SetPlaced(__instance, __0?.Attributes.GetFloat(Key, 1f) ?? 1f);
         }
 
         [HarmonyPatch(typeof(BlockCrock), nameof(BlockCrock.OnPickBlock))]
@@ -155,10 +146,7 @@ namespace AttributesLib.PlayerStats.Effects
         [HarmonyPatch(typeof(BlockEntityCrock), nameof(BlockEntityCrock.FromTreeAttributes))]
         private static class Load
         {
-            private static void Postfix(BlockEntityCrock __instance, ITreeAttribute __0)
-            {
-                SetPlaced(__instance, __0.GetFloat(Key, 1f));
-            }
+            private static void Postfix(BlockEntityCrock __instance, ITreeAttribute __0) => SetPlaced(__instance, __0.GetFloat(Key, 1f));
         }
 
         [HarmonyPatch(typeof(BlockEntityCrock), nameof(BlockEntityCrock.Sealed), MethodType.Setter)]

@@ -9,143 +9,144 @@ using AttributesLib.Transfers.Handlers;
 using Vintagestory.API.Common;
 using Vintagestory.API.Datastructures;
 
-namespace AttributesLib.Tests;
-
-public sealed class AttributeTransferTests
+namespace AttributesLib.Tests
 {
-    private AttributeRegistry registry = null!;
-    private AttributeSerializerRegistry serializers = null!;
-    private AttributeTransferHandlerRegistry handlers = null!;
-    private IAttributeTransferService transfers = null!;
-
-    [SetUp]
-    public void Setup()
+    internal sealed class AttributeTransferTests
     {
-        registry = new();
-        serializers = new();
-        handlers = new();
-        BuiltInSerializers.Register(serializers);
-        BuiltInTransferHandlers.Register(handlers);
-        transfers = new AttributeTransferService(registry, handlers);
-    }
+        private AttributeRegistry registry = null!;
+        private AttributeSerializerRegistry serializers = null!;
+        private AttributeTransferHandlerRegistry handlers = null!;
+        private IAttributeTransferService transfers = null!;
 
-    private ItemStackAttributeStore Store() => new(registry, serializers, new ItemStack { Attributes = new TreeAttribute() });
-
-    private AttributeDefinition<T> Define<T>(string code, T value, AttributeTransferPolicy policy, System.Func<T, bool>? validator = null)
-    {
-        AttributeDefinition<T> definition = new(code, value, AttributeTarget.ItemStack, policy, validator);
-        registry.Register(definition);
-        return definition;
-    }
-
-    [Test]
-    public void MissingValuesContributeDefaultToWeightedAverage()
-    {
-        AttributeDefinition<float> quality = Define("test:quality", 1f, AttributeTransferPolicy.WeightedAverage);
-        ItemStackAttributeStore first = Store();
-        ItemStackAttributeStore ordinary = Store();
-        ItemStackAttributeStore output = Store();
-        first.Set(quality, 1.25f);
-        Assert.Multiple(() =>
+        [SetUp]
+        public void Setup()
         {
-            Assert.That(transfers.Transfer(quality, new([new(first, 4), new(ordinary, 2)], output)), Is.True);
-            Assert.That(output.Get(quality), Is.EqualTo(7f / 6f).Within(0.00001f));
-            Assert.That(first.Get(quality), Is.EqualTo(1.25f));
-        });
-    }
+            registry = new();
+            serializers = new();
+            handlers = new();
+            BuiltInSerializers.Register(serializers);
+            BuiltInTransferHandlers.Register(handlers);
+            transfers = new AttributeTransferService(registry, handlers);
+        }
 
-    [Test]
-    public void CopySkipsDefaultAndSupportsStrings()
-    {
-        AttributeDefinition<string> name = Define("test:name", "ordinary", AttributeTransferPolicy.Copy);
-        ItemStackAttributeStore first = Store();
-        ItemStackAttributeStore second = Store();
-        ItemStackAttributeStore output = Store();
-        second.Set(name, "prepared");
-        Assert.Multiple(() =>
+        private ItemStackAttributeStore Store() => new(registry, serializers, new ItemStack { Attributes = new TreeAttribute() });
+
+        private AttributeDefinition<T> Define<T>(string code, T value, AttributeTransferPolicy policy, System.Func<T, bool>? validator = null)
         {
-            Assert.That(transfers.Transfer(name, new([new(first), new(second)], output)), Is.True);
-            Assert.That(output.Get(name), Is.EqualTo("prepared"));
-        });
-    }
+            AttributeDefinition<T> definition = new(code, value, AttributeTarget.ItemStack, policy, validator);
+            registry.Register(definition);
+            return definition;
+        }
 
-    [Test]
-    public void AssemblyCanMapDifferentAttributes()
-    {
-        AttributeDefinition<float> brick = Define("test:brick", 1f, AttributeTransferPolicy.Copy);
-        AttributeDefinition<float> kiln = Define("test:kiln", 1f, AttributeTransferPolicy.Copy);
-        ItemStackAttributeStore component = Store();
-        ItemStackAttributeStore output = Store();
-        component.Set(brick, 1.25f);
-        Assert.Multiple(() =>
+        [Test]
+        public void MissingValuesContributeDefaultToWeightedAverage()
         {
-            Assert.That(transfers.Transfer(new AttributeTransferMapping<float>(brick, kiln, AttributeTransferPolicy.WeightedAverage), new([new(component, 2)], output, AttributeTransferKind.Assembly)), Is.True);
-            Assert.That(output.Get(kiln), Is.EqualTo(1.25f));
-            Assert.That(output.Contains(brick.Code), Is.False);
-        });
-    }
+            AttributeDefinition<float> quality = Define("test:quality", 1f, AttributeTransferPolicy.WeightedAverage);
+            ItemStackAttributeStore first = Store();
+            ItemStackAttributeStore ordinary = Store();
+            ItemStackAttributeStore output = Store();
+            first.Set(quality, 1.25f);
+            Assert.Multiple(() =>
+            {
+                Assert.That(transfers.Transfer(quality, new([new(first, 4), new(ordinary, 2)], output)), Is.True);
+                Assert.That(output.Get(quality), Is.EqualTo(7f / 6f).Within(0.00001f));
+                Assert.That(first.Get(quality), Is.EqualTo(1.25f));
+            });
+        }
 
-    [Test]
-    public void MissingAndDiscardedValuesLeaveDestinationUntouched()
-    {
-        AttributeDefinition<float> quality = Define("test:quality", 1f, AttributeTransferPolicy.Copy);
-        AttributeDefinition<int> ignored = Define("test:ignored", 0, AttributeTransferPolicy.Discard);
-        ItemStackAttributeStore input = Store();
-        ItemStackAttributeStore output = Store();
-        input.Set(ignored, 2);
-        Assert.Multiple(() =>
+        [Test]
+        public void CopySkipsDefaultAndSupportsStrings()
         {
-            Assert.That(transfers.Transfer(quality, new([new(input)], output)), Is.False);
-            Assert.That(transfers.Transfer(ignored, new([new(input)], output)), Is.False);
-            Assert.That(output.Contains(quality.Code), Is.False);
-            Assert.That(output.Contains(ignored.Code), Is.False);
-        });
-    }
+            AttributeDefinition<string> name = Define("test:name", "ordinary", AttributeTransferPolicy.Copy);
+            ItemStackAttributeStore first = Store();
+            ItemStackAttributeStore second = Store();
+            ItemStackAttributeStore output = Store();
+            second.Set(name, "prepared");
+            Assert.Multiple(() =>
+            {
+                Assert.That(transfers.Transfer(name, new([new(first), new(second)], output)), Is.True);
+                Assert.That(output.Get(name), Is.EqualTo("prepared"));
+            });
+        }
 
-    [Test]
-    public void CustomCallbackCanComputeWithoutExplicitValues()
-    {
-        AttributeDefinition<string> definition = new("test:custom", "default", AttributeTarget.ItemStack, AttributeTransferPolicy.Custom, customTransfer: context => context.Kind.ToString());
-        registry.Register(definition);
-        ItemStackAttributeStore output = Store();
-        AttributeTransferService serviceWithoutHandlers = new(registry, new AttributeTransferHandlerRegistry());
-        Assert.Multiple(() =>
+        [Test]
+        public void AssemblyCanMapDifferentAttributes()
         {
-            Assert.That(serviceWithoutHandlers.Transfer(definition, new([new(Store())], output, AttributeTransferKind.Processing)), Is.True);
-            Assert.That(output.Get(definition), Is.EqualTo("Processing"));
-        });
-    }
+            AttributeDefinition<float> brick = Define("test:brick", 1f, AttributeTransferPolicy.Copy);
+            AttributeDefinition<float> kiln = Define("test:kiln", 1f, AttributeTransferPolicy.Copy);
+            ItemStackAttributeStore component = Store();
+            ItemStackAttributeStore output = Store();
+            component.Set(brick, 1.25f);
+            Assert.Multiple(() =>
+            {
+                Assert.That(transfers.Transfer(new AttributeTransferMapping<float>(brick, kiln, AttributeTransferPolicy.WeightedAverage), new([new(component, 2)], output, AttributeTransferKind.Assembly)), Is.True);
+                Assert.That(output.Get(kiln), Is.EqualTo(1.25f));
+                Assert.That(output.Contains(brick.Code), Is.False);
+            });
+        }
 
-    [Test]
-    public void InvalidOutputAndInvalidWeightDoNotWrite()
-    {
-        AttributeDefinition<float> inputDefinition = Define("test:input", 1f, AttributeTransferPolicy.Copy);
-        AttributeDefinition<float> outputDefinition = Define("test:output", 1f, AttributeTransferPolicy.Copy, value => value <= 2f);
-        ItemStackAttributeStore input = Store();
-        ItemStackAttributeStore output = Store();
-        input.Set(inputDefinition, 3f);
-        Assert.That(transfers.Transfer(new AttributeTransferMapping<float>(inputDefinition, outputDefinition, AttributeTransferPolicy.Copy), new([new(input)], output)), Is.False);
-        Assert.Throws<ArgumentOutOfRangeException>(() => transfers.Transfer(inputDefinition, new([new(input, double.NaN)], output)));
-        Assert.That(output.Contains(outputDefinition.Code), Is.False);
-    }
-
-    [Test]
-    public void TransferAllUsesBaseValuesAndMultipleTypes()
-    {
-        AttributeDefinition<float> quality = Define("test:quality", 1f, AttributeTransferPolicy.Copy);
-        AttributeDefinition<bool> flag = Define("test:flag", false, AttributeTransferPolicy.Copy);
-        ItemStackAttributeStore input = Store();
-        ItemStackAttributeStore output = Store();
-        input.Set(quality, 1.25f);
-        input.SetModifier(quality, new("test:bonus", AttributeOperation.Multiply, 2f));
-        input.Set(flag, true);
-        transfers.TransferAll(new([new(input)], output));
-        Assert.Multiple(() =>
+        [Test]
+        public void MissingAndDiscardedValuesLeaveDestinationUntouched()
         {
-            Assert.That(output.Get(quality), Is.EqualTo(1.25f));
-            Assert.That(output.Get(flag), Is.True);
-            Assert.That(output.GetModifiers(quality), Is.Empty);
-        });
+            AttributeDefinition<float> quality = Define("test:quality", 1f, AttributeTransferPolicy.Copy);
+            AttributeDefinition<int> ignored = Define("test:ignored", 0, AttributeTransferPolicy.Discard);
+            ItemStackAttributeStore input = Store();
+            ItemStackAttributeStore output = Store();
+            input.Set(ignored, 2);
+            Assert.Multiple(() =>
+            {
+                Assert.That(transfers.Transfer(quality, new([new(input)], output)), Is.False);
+                Assert.That(transfers.Transfer(ignored, new([new(input)], output)), Is.False);
+                Assert.That(output.Contains(quality.Code), Is.False);
+                Assert.That(output.Contains(ignored.Code), Is.False);
+            });
+        }
+
+        [Test]
+        public void CustomCallbackCanComputeWithoutExplicitValues()
+        {
+            AttributeDefinition<string> definition = new("test:custom", "default", AttributeTarget.ItemStack, AttributeTransferPolicy.Custom, customTransfer: context => context.Kind.ToString());
+            registry.Register(definition);
+            ItemStackAttributeStore output = Store();
+            AttributeTransferService serviceWithoutHandlers = new(registry, new AttributeTransferHandlerRegistry());
+            Assert.Multiple(() =>
+            {
+                Assert.That(serviceWithoutHandlers.Transfer(definition, new([new(Store())], output, AttributeTransferKind.Processing)), Is.True);
+                Assert.That(output.Get(definition), Is.EqualTo("Processing"));
+            });
+        }
+
+        [Test]
+        public void InvalidOutputAndInvalidWeightDoNotWrite()
+        {
+            AttributeDefinition<float> inputDefinition = Define("test:input", 1f, AttributeTransferPolicy.Copy);
+            AttributeDefinition<float> outputDefinition = Define("test:output", 1f, AttributeTransferPolicy.Copy, value => value <= 2f);
+            ItemStackAttributeStore input = Store();
+            ItemStackAttributeStore output = Store();
+            input.Set(inputDefinition, 3f);
+            Assert.That(transfers.Transfer(new AttributeTransferMapping<float>(inputDefinition, outputDefinition, AttributeTransferPolicy.Copy), new([new(input)], output)), Is.False);
+            Assert.Throws<ArgumentOutOfRangeException>(() => transfers.Transfer(inputDefinition, new([new(input, double.NaN)], output)));
+            Assert.That(output.Contains(outputDefinition.Code), Is.False);
+        }
+
+        [Test]
+        public void TransferAllUsesBaseValuesAndMultipleTypes()
+        {
+            AttributeDefinition<float> quality = Define("test:quality", 1f, AttributeTransferPolicy.Copy);
+            AttributeDefinition<bool> flag = Define("test:flag", false, AttributeTransferPolicy.Copy);
+            ItemStackAttributeStore input = Store();
+            ItemStackAttributeStore output = Store();
+            input.Set(quality, 1.25f);
+            input.SetModifier(quality, new("test:bonus", AttributeOperation.Multiply, 2f));
+            input.Set(flag, true);
+            transfers.TransferAll(new([new(input)], output));
+            Assert.Multiple(() =>
+            {
+                Assert.That(output.Get(quality), Is.EqualTo(1.25f));
+                Assert.That(output.Get(flag), Is.True);
+                Assert.That(output.GetModifiers(quality), Is.Empty);
+            });
+        }
     }
+
 }
-

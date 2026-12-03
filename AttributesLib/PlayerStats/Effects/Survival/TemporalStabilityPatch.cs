@@ -33,15 +33,9 @@ namespace AttributesLib.PlayerStats.Effects
             public double StartStability;
         }
 
-        public static void ConfigureDiagnostics(ICoreAPI api, bool enabled)
-        {
-            Diagnostics.GetOrCreateValue(api).Enabled = enabled;
-        }
+        public static void ConfigureDiagnostics(ICoreAPI api, bool enabled) => Diagnostics.GetOrCreateValue(api).Enabled = enabled;
 
-        internal static double PerSecondChange(double rate, double elapsed)
-        {
-            return double.IsFinite(rate) && double.IsFinite(elapsed) && elapsed > 0d ? rate * elapsed : 0d;
-        }
+        internal static double PerSecondChange(double rate, double elapsed) => double.IsFinite(rate) && double.IsFinite(elapsed) && elapsed > 0d ? rate * elapsed : 0d;
 
         private static IEnumerable<CodeInstruction> Transpiler(IEnumerable<CodeInstruction> instructions)
         {

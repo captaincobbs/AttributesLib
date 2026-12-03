@@ -63,14 +63,8 @@ namespace AttributesLib.PlayerStats.Effects
             return ApplyFuelFloor((int)Math.Ceiling(GetOreSlot(bloomery).StackSize / (double)ratio));
         }
 
-        private static int ApplyFuelFloor(int neededFuel)
-        {
-            return Math.Max(DefaultFuelLimit, neededFuel);
-        }
+        private static int ApplyFuelFloor(int neededFuel) => Math.Max(DefaultFuelLimit, neededFuel);
 
-        private static int AdjustCapacity(int capacity, IPlayer player)
-        {
-            return (int)Math.Clamp(Math.Floor(capacity * (double)Multiplier(player.Entity, PlayerStatCodes.BloomeryAmountMul)), 0, int.MaxValue);
-        }
+        private static int AdjustCapacity(int capacity, IPlayer player) => (int)Math.Clamp(Math.Floor(capacity * (double)Multiplier(player.Entity, PlayerStatCodes.BloomeryAmountMul)), 0, int.MaxValue);
     }
 }

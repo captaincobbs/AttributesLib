@@ -56,12 +56,7 @@ namespace AttributesLib.Modifiers
                 }
             }
 
-            if (exceptions.Count > 0)
-            {
-                throw new AggregateException(exceptions);
-            }
-
-            return baseValue;
+            return exceptions.Count > 0 ? throw new AggregateException(exceptions) : baseValue;
         }
 
         public static bool CalculatorBoolean(bool baseValue, IEnumerable<AttributeModifier<bool>> modifiers)
@@ -96,12 +91,7 @@ namespace AttributesLib.Modifiers
                 }
             }
 
-            if (exceptions.Count > 0)
-            {
-                throw new AggregateException(exceptions);
-            }
-
-            return baseValue;
+            return exceptions.Count > 0 ? throw new AggregateException(exceptions) : baseValue;
         }
 
         public static T CalculateReplacement<T>(T baseValue, IEnumerable<AttributeModifier<T>> modifiers)
@@ -120,12 +110,7 @@ namespace AttributesLib.Modifiers
                 baseValue = modifier.Value;
             }
 
-            if (exceptions.Count > 0)
-            {
-                throw new AggregateException(exceptions);
-            }
-
-            return baseValue;
+            return exceptions.Count > 0 ? throw new AggregateException(exceptions) : baseValue;
         }
 
         private static T Min<T>(T baseValue, T value) where T : INumber<T> => baseValue < value ? baseValue : value;

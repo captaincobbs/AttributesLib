@@ -49,19 +49,16 @@ namespace AttributesLib.Requirements
             };
         }
 
-        public AttributeRequirementContext(EntityAgent? actor = null)
-        {
-            Actor = actor;
-        }
+        public AttributeRequirementContext(EntityAgent? actor = null) => Actor = actor;
 
-        private readonly Dictionary<string, IAttributeStore> stores = new(StringComparer.Ordinal);
-        private readonly Dictionary<string, ICharacterAttributeStore> characters = new(StringComparer.Ordinal);
+        private readonly Dictionary<string, IAttributeStore> _stores = new(StringComparer.Ordinal);
+        private readonly Dictionary<string, ICharacterAttributeStore> _characters = new(StringComparer.Ordinal);
 
         public AttributeRequirementContext AddStore(string target, IAttributeStore store)
         {
             ArgumentException.ThrowIfNullOrWhiteSpace(target);
             ArgumentNullException.ThrowIfNull(store);
-            stores.Add(target, store);
+            _stores.Add(target, store);
             return this;
         }
 
@@ -69,11 +66,11 @@ namespace AttributesLib.Requirements
         {
             ArgumentException.ThrowIfNullOrWhiteSpace(target);
             ArgumentNullException.ThrowIfNull(store);
-            characters.Add(target, store);
+            _characters.Add(target, store);
             return this;
         }
 
-        public bool TryGetStore(string target, out IAttributeStore? store) => stores.TryGetValue(target, out store);
-        public bool TryGetCharacter(string target, out ICharacterAttributeStore? store) => characters.TryGetValue(target, out store);
+        public bool TryGetStore(string target, out IAttributeStore? store) => _stores.TryGetValue(target, out store);
+        public bool TryGetCharacter(string target, out ICharacterAttributeStore? store) => _characters.TryGetValue(target, out store);
     }
 }

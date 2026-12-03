@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Diagnostics.CodeAnalysis;
 using System.Linq;
 using System.Reflection;
 using System.Reflection.Emit;
@@ -16,12 +17,9 @@ namespace AttributesLib.Lifecycle
 {
     internal static class LiquidMealHooks
     {
-        private const string Root = AttributeStackingPlan.RootKey;
+        private const string ROOT = AttributeStackingPlan.ROOT_KEY;
 
-        internal static bool SameMetadata(ItemStack first, ItemStack second)
-        {
-            return AttributeStackingService.SamePayload(first.Attributes[Root], second.Attributes[Root]);
-        }
+        internal static bool SameMetadata(ItemStack first, ItemStack second) => AttributeStackingService.SamePayload(first.Attributes[ROOT], second.Attributes[ROOT]);
 
         private static bool IsSameLiquid(ItemStack destination, IWorldAccessor world,
             ItemStack source, string[] ignored)
@@ -41,27 +39,16 @@ namespace AttributesLib.Lifecycle
             return destination.Equals(world, source, WithIgnoredRoot(ignored));
         }
 
-        private static string[] WithIgnoredRoot(string[] ignored)
-        {
-            return ignored.Contains(Root, StringComparer.Ordinal) ? ignored : [.. ignored, Root];
-        }
+        private static string[] WithIgnoredRoot(string[] ignored) => ignored.Contains(ROOT, StringComparer.Ordinal) ? ignored : [.. ignored, ROOT];
 
         private static bool CheckLiquid(ItemStack destination, IWorldAccessor world,
             ItemStack source, string[] ignored, int moved, out AttributeStackingPlan? plan)
         {
             plan = null;
-            if (SameMetadata(destination, source))
-            {
-                return destination.Equals(world, source, ignored);
-            }
-
-            if (moved <= 0 || !GameHooks.TryGet(world, out AttributesAPI? attributes) || attributes is null ||
-                !attributes.Stacking.TryPlan(destination, source, moved, out plan) || plan is null)
-            {
-                return false;
-            }
-
-            return destination.Equals(world, source, WithIgnoredRoot(ignored));
+            return SameMetadata(destination, source)
+                ? destination.Equals(world, source, ignored)
+                : moved > 0 && GameHooks.TryGet(world, out AttributesAPI? attributes) && attributes is not null &&
+                attributes.Stacking.TryPlan(destination, source, moved, out plan) && plan is not null && destination.Equals(world, source, WithIgnoredRoot(ignored));
         }
 
         private static bool CommitLiquid(ItemStack destination, int quantity, AttributeStackingPlan? plan)
@@ -125,10 +112,7 @@ namespace AttributesLib.Lifecycle
 
         // Meal ingredient stacks encode amounts per serving, not the total contents of the vessel. Keep differing profiles separate rather than using item counts.
         private static bool SameMealIngredient(ItemStack first, IWorldAccessor world,
-            ItemStack second, string[] ignored)
-        {
-            return SameMetadata(first, second) && first.Equals(world, second, ignored);
-        }
+            ItemStack second, string[] ignored) => SameMetadata(first, second) && first.Equals(world, second, ignored);
 
         [HarmonyPatch]
         internal static class MealServingPatch

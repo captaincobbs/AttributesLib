@@ -11,6 +11,7 @@ namespace AttributesLib.Transfers
     {
         public static T CalculateNumeric<T>(IReadOnlyList<(T Value, double Weight)> inputs, AttributeTransferPolicy policy) where T : INumber<T>
         {
+            ArgumentNullException.ThrowIfNull(inputs, nameof(inputs));
             if (inputs.Count == 0)
             {
                 throw new ArgumentException("At least one input is required.", nameof(inputs));
@@ -39,7 +40,7 @@ namespace AttributesLib.Transfers
         private static T CalculateSum<T>(IReadOnlyList<(T Value, double Weight)> inputs) where T : INumber<T>
         {
             T total = T.Zero;
-            foreach ((T Value, double Weight) in inputs)
+            foreach ((T Value, double weight) in inputs)
             {
                 total = checked(total + Value);
             }
@@ -47,19 +48,16 @@ namespace AttributesLib.Transfers
             return total;
         }
 
-        private static T CalculateAverage<T>(IReadOnlyList<(T Value, double Weight)> inputs) where T : INumber<T>
-        {
-            return CalculateSum(inputs) / T.CreateChecked(inputs.Count);
-        }
+        private static T CalculateAverage<T>(IReadOnlyList<(T Value, double Weight)> inputs) where T : INumber<T> => CalculateSum(inputs) / T.CreateChecked(inputs.Count);
 
         private static T CalculateWeightedAverage<T>(IReadOnlyList<(T Value, double Weight)> inputs) where T : INumber<T>
         {
             double total = 0;
             double totalWeight = 0;
-            foreach ((T Value, double Weight) in inputs)
+            foreach ((T value, double weight) in inputs)
             {
-                total += double.CreateChecked(Value) * Weight;
-                totalWeight += Weight;
+                total += double.CreateChecked(value) * weight;
+                totalWeight += weight;
             }
 
             if (!double.IsFinite(totalWeight) || totalWeight <= 0)
@@ -68,11 +66,7 @@ namespace AttributesLib.Transfers
             }
 
             double average = total / totalWeight;
-            if (!double.IsFinite(average))
-            {
-                throw new OverflowException("Weighted average is not finite.");
-            }
-            return T.CreateChecked(average);
+            return !double.IsFinite(average) ? throw new OverflowException("Weighted average is not finite.") : T.CreateChecked(average);
         }
     }
 }

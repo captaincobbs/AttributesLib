@@ -19,10 +19,10 @@ namespace AttributesLib.Lifecycle
     /// <summary>Client-only optional presentation hooks, independent of the processing patches.</summary>
     internal static class DisplayHooks
     {
-        private const string HarmonyId = "attributeslib.display";
-        private static readonly Lock gate = new();
-        private static readonly HashSet<ICoreAPI> clients = new(ReferenceEqualityComparer.Instance);
-        private static readonly HashSet<string> reported = new(StringComparer.Ordinal);
+        private const string HARMONY_ID = "attributeslib.display";
+        private static readonly Lock _gate = new();
+        private static readonly HashSet<ICoreAPI> _clients = new(ReferenceEqualityComparer.Instance);
+        private static readonly HashSet<string> _reported = new(StringComparer.Ordinal);
 
         internal static void Register(ICoreAPI api)
         {
@@ -31,9 +31,9 @@ namespace AttributesLib.Lifecycle
                 return;
             }
 
-            lock (gate)
+            lock (_gate)
             {
-                if (!clients.Add(api) || clients.Count != 1)
+                if (!_clients.Add(api) || _clients.Count != 1)
                 {
                     return;
                 }
@@ -45,7 +45,7 @@ namespace AttributesLib.Lifecycle
 
         private static void TryPatch(ICoreAPI api, Type patch)
         {
-            Harmony harmony = new(HarmonyId + "." + patch.Name);
+            Harmony harmony = new(HARMONY_ID + "." + patch.Name);
             try
             {
                 harmony.CreateClassProcessor(patch).Patch();
@@ -59,20 +59,20 @@ namespace AttributesLib.Lifecycle
 
         internal static void Unregister(ICoreAPI api)
         {
-            lock (gate)
+            lock (_gate)
             {
-                if (!clients.Remove(api) || clients.Count != 0)
+                if (!_clients.Remove(api) || _clients.Count != 0)
                 {
                     return;
                 }
 
                 foreach (Type patch in new[] { typeof(ItemDescriptionPatch), typeof(WorldOverlayPatch) })
                 {
-                    string id = HarmonyId + "." + patch.Name;
+                    string id = HARMONY_ID + "." + patch.Name;
                     new Harmony(id).UnpatchAll(id);
                 }
 
-                reported.Clear();
+                _reported.Clear();
             }
         }
 
@@ -84,9 +84,9 @@ namespace AttributesLib.Lifecycle
 
         private static void Report(IWorldAccessor world, string hook, Exception exception)
         {
-            lock (gate)
+            lock (_gate)
             {
-                if (reported.Add(hook))
+                if (_reported.Add(hook))
                 {
                     world.Logger.Warning($"AttributesLib: {hook} display failed: {exception.Message}");
                 }
@@ -95,12 +95,7 @@ namespace AttributesLib.Lifecycle
 
         internal static string Append(string? original, string? extra)
         {
-            if (string.IsNullOrEmpty(extra))
-            {
-                return original ?? "";
-            }
-
-            return string.IsNullOrEmpty(original) ? extra : original.TrimEnd() + "\n" + extra;
+            return string.IsNullOrEmpty(extra) ? original ?? "" : string.IsNullOrEmpty(original) ? extra : original.TrimEnd() + "\n" + extra;
         }
 
         [HarmonyPatch(typeof(ItemStack), nameof(ItemStack.GetDescription))]
@@ -162,12 +157,9 @@ namespace AttributesLib.Lifecycle
                     result.Add(instruction);
                 }
 
-                if (blockCalls != 1 || entityCalls != 1)
-                {
-                    throw new InvalidOperationException("Expected one block and one entity HUD information call.");
-                }
-
-                return result;
+                return blockCalls != 1 || entityCalls != 1
+                    ? throw new InvalidOperationException("Expected one block and one entity HUD information call.")
+                    : (IEnumerable<CodeInstruction>)result;
             }
         }
 

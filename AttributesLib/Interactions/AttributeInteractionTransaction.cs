@@ -2,7 +2,6 @@ using System;
 using System.Collections.Generic;
 
 using AttributesLib.API;
-using AttributesLib.Definitions;
 
 using Vintagestory.API.Common;
 
@@ -19,12 +18,12 @@ namespace AttributesLib.Interactions
             public bool Changed { get; set; }
         }
 
-        private readonly Dictionary<ItemSlot, Entry> entries = new(ReferenceEqualityComparer.Instance);
-        private readonly IAttributeRegistry registry;
-        private readonly System.Func<ItemStack, IAttributeStore> createStore;
-        private readonly Random random;
-        private bool committed;
-        private readonly List<Action> notifications = [];
+        private readonly Dictionary<ItemSlot, Entry> _entries = new(ReferenceEqualityComparer.Instance);
+        private readonly IAttributeRegistry _registry;
+        private readonly System.Func<ItemStack, IAttributeStore> _createStore;
+        private readonly Random _random;
+        private bool _committed;
+        private readonly List<Action> _notifications = [];
 
         public AttributeInteractionContext Context { get; }
 
@@ -32,14 +31,14 @@ namespace AttributesLib.Interactions
             System.Func<ItemStack, IAttributeStore> createStore, Random random)
         {
             Context = context;
-            this.registry = registry;
-            this.createStore = createStore;
-            this.random = random;
+            this._registry = registry;
+            this._createStore = createStore;
+            this._random = random;
         }
 
         private Entry EntryFor(string target)
         {
-            if (committed)
+            if (_committed)
             {
                 throw new InvalidOperationException("Transaction has already completed.");
             }
@@ -50,19 +49,16 @@ namespace AttributesLib.Interactions
                 "targetItem" => Context.TargetItem,
                 _ => null
             } ?? throw new InvalidOperationException($"'{target}' is not a live item slot.");
-            if (!entries.TryGetValue(slot, out Entry? entry))
+            if (!_entries.TryGetValue(slot, out Entry? entry))
             {
                 entry = new Entry(slot);
-                entries.Add(slot, entry);
+                _entries.Add(slot, entry);
             }
 
             return entry;
         }
 
-        public ItemStack? GetItem(string target)
-        {
-            return EntryFor(target).Working?.Clone();
-        }
+        public ItemStack? GetItem(string target) => EntryFor(target).Working?.Clone();
 
         public void SetItem(string target, ItemStack? stack)
         {
@@ -85,64 +81,56 @@ namespace AttributesLib.Interactions
             }
 
             entry.Changed = true;
-            return createStore(entry.Working);
+            return _createStore(entry.Working);
         }
 
         public decimal Evaluate(AttributeExpression expression)
         {
+            ArgumentNullException.ThrowIfNull(expression, nameof(expression));
             return expression.Evaluate((target, code, character, baseValue) =>
             {
                 if (!character && target is "heldItem" or "targetItem")
                 {
                     ItemStack stack = EntryFor(target).Working ?? throw new InvalidOperationException("Missing item.");
-                    IAttributeStore store = createStore(stack);
-                    if (!registry.TryGet(code, out IAttributeDefinition? definition) || definition is null || (definition.Targets & store.Target) == 0)
-                    {
-                        throw new ArgumentException($"Unknown or incompatible attribute '{code}'.");
-                    }
-
-                    return AttributeExpression.Number(definition.ReadRequirementValue(store, baseValue));
+                    IAttributeStore store = _createStore(stack);
+                    return !_registry.TryGet(code, out IAttributeDefinition? definition) || definition is null || (definition.Targets & store.Target) == 0
+                        ? throw new ArgumentException($"Unknown or incompatible attribute '{code}'.")
+                        : AttributeExpression.Number(definition.ReadRequirementValue(store, baseValue));
                 }
 
-                return AttributeExpression.Read(Context.Requirements, registry, target, code, character, baseValue);
-            }, random);
+                return AttributeExpression.Read(Context.Requirements, _registry, target, code, character, baseValue);
+            }, _random);
         }
 
         internal IAttributeStore ReadStore(string target)
         {
-            if (target is "heldItem" or "targetItem")
-            {
-                return createStore(EntryFor(target).Working ?? throw new InvalidOperationException("Missing item."));
-            }
-
-            if (Context.Requirements.TryGetStore(target, out IAttributeStore? store) && store is not null)
-            {
-                return store;
-            }
-
-            throw new InvalidOperationException($"Missing store '{target}'.");
+            return target is "heldItem" or "targetItem"
+                ? _createStore(EntryFor(target).Working ?? throw new InvalidOperationException("Missing item."))
+                : Context.Requirements.TryGetStore(target, out IAttributeStore? store) && store is not null
+                ? store
+                : throw new InvalidOperationException($"Missing store '{target}'.");
         }
 
         internal void AfterCommit(Action notification)
         {
-            if (committed)
+            if (_committed)
             {
                 throw new InvalidOperationException("Transaction has already completed.");
             }
 
-            notifications.Add(notification);
+            _notifications.Add(notification);
         }
 
         internal bool Commit()
         {
-            if (committed)
+            if (_committed)
             {
                 throw new InvalidOperationException("Transaction has already completed.");
             }
 
-            committed = true;
+            _committed = true;
             // Check every slot before changing any slot. Only item stacks participate in this transaction.
-            foreach (Entry entry in entries.Values)
+            foreach (Entry entry in _entries.Values)
             {
                 if (!ReferenceEquals(entry.Slot.Itemstack, entry.Original))
                 {
@@ -169,7 +157,7 @@ namespace AttributesLib.Interactions
             }
 
             // Clone once more before publishing so retained preparation stores cannot edit live data.
-            foreach (Entry entry in entries.Values)
+            foreach (Entry entry in _entries.Values)
             {
                 if (entry.Changed)
                 {
@@ -178,7 +166,7 @@ namespace AttributesLib.Interactions
             }
 
             // Publish all stacks before notifying observers. No callbacks run during preparation.
-            foreach (Entry entry in entries.Values)
+            foreach (Entry entry in _entries.Values)
             {
                 if (entry.Changed)
                 {
@@ -186,7 +174,7 @@ namespace AttributesLib.Interactions
                 }
             }
 
-            foreach (Entry entry in entries.Values)
+            foreach (Entry entry in _entries.Values)
             {
                 if (entry.Changed)
                 {
@@ -194,7 +182,7 @@ namespace AttributesLib.Interactions
                 }
             }
 
-            foreach (Action notification in notifications)
+            foreach (Action notification in _notifications)
             {
                 notification();
             }

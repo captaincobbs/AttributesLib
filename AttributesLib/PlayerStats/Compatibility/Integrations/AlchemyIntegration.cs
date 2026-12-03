@@ -44,25 +44,16 @@ namespace AttributesLib.PlayerStats.Compatibility.Integrations
             registrar.Patch(logic, "ApplyCoating", transpiler: new(typeof(AlchemyIntegration), nameof(Coating)));
         }
 
-        private static bool IsCauldron(BlockEntity instance)
-        {
-            return instance.GetType().FullName == "Alchemy.BlockEntityCauldronFirepit";
-        }
+        private static bool IsCauldron(BlockEntity instance) => instance.GetType().FullName == "Alchemy.BlockEntityCauldronFirepit";
 
         private static string? Ingredients(BlockEntityFirepit instance)
         {
-            if (!IsCauldron(instance) || instance.Inventory is not InventorySmelting inventory)
-            {
-                return null;
-            }
-
-            return string.Join("|", inventory.CookingSlots.Select(slot => slot?.Itemstack is ItemStack stack ? $"{stack.Collectible.Code}:{stack.StackSize}" : ""));
+            return !IsCauldron(instance) || instance.Inventory is not InventorySmelting inventory
+                ? null
+                : string.Join("|", inventory.CookingSlots.Select(slot => slot?.Itemstack is ItemStack stack ? $"{stack.Collectible.Code}:{stack.StackSize}" : ""));
         }
 
-        private static void BeforeIngredients(BlockEntityFirepit __instance, out string? __state)
-        {
-            __state = Ingredients(__instance);
-        }
+        private static void BeforeIngredients(BlockEntityFirepit __instance, out string? __state) => __state = Ingredients(__instance);
 
         private static void AfterIngredients(BlockEntityFirepit __instance, IPlayer __0, string? __state)
         {
@@ -73,10 +64,7 @@ namespace AttributesLib.PlayerStats.Compatibility.Integrations
             }
         }
 
-        private static void BeforeHeat(BlockEntityFirepit __instance, float ___inputStackCookingTime, out float __state)
-        {
-            __state = ___inputStackCookingTime;
-        }
+        private static void BeforeHeat(BlockEntityFirepit __instance, float ___inputStackCookingTime, out float __state) => __state = ___inputStackCookingTime;
 
         private static void AfterHeat(BlockEntityFirepit __instance, ref float ___inputStackCookingTime, float __state)
         {
@@ -103,15 +91,9 @@ namespace AttributesLib.PlayerStats.Compatibility.Integrations
             }
         }
 
-        private static List<CodeInstruction> Duration(IEnumerable<CodeInstruction> instructions)
-        {
-            return InsertAfter(instructions, "Build", nameof(AdjustDuration), 0);
-        }
+        private static List<CodeInstruction> Duration(IEnumerable<CodeInstruction> instructions) => InsertAfter(instructions, "Build", nameof(AdjustDuration), 0);
 
-        private static List<CodeInstruction> Penalty(IEnumerable<CodeInstruction> instructions)
-        {
-            return InsertAfter(instructions, "GetDrinkingSideEffectTotals", nameof(AdjustPenalty), 0);
-        }
+        private static List<CodeInstruction> Penalty(IEnumerable<CodeInstruction> instructions) => InsertAfter(instructions, "GetDrinkingSideEffectTotals", nameof(AdjustPenalty), 0);
 
         private static List<CodeInstruction> InsertAfter(IEnumerable<CodeInstruction> instructions, string target, string helper, int playerArgument)
         {
@@ -172,9 +154,6 @@ namespace AttributesLib.PlayerStats.Compatibility.Integrations
             return code;
         }
 
-        private static int AdjustCoating(int original, EntityAgent player)
-        {
-            return player is EntityPlayer ? (int)Math.Clamp(Math.Round(original * (double)player.Stats.GetBlended(PlayerStatCodes.CoatingDuration)), 1, int.MaxValue) : original;
-        }
+        private static int AdjustCoating(int original, EntityAgent player) => player is EntityPlayer ? (int)Math.Clamp(Math.Round(original * (double)player.Stats.GetBlended(PlayerStatCodes.CoatingDuration)), 1, int.MaxValue) : original;
     }
 }

@@ -7,11 +7,11 @@ namespace AttributesLib.Storage
 {
     internal sealed class ItemStackAttributeStore : TreeAttributeStore
     {
-        private readonly ItemStack stack;
-        protected override JsonObject? GetDefinitionAttributes() => stack.Collectible?.Attributes;
+        private readonly ItemStack _stack;
+        protected override JsonObject? GetDefinitionAttributes() => _stack.Collectible?.Attributes;
         public ItemStackAttributeStore(IAttributeRegistry registry, IAttributeSerializerRegistry serializers, ItemStack stack) : base(registry, serializers, stack.Attributes, Definitions.AttributeTarget.ItemStack)
         {
-            this.stack = stack;
+            this._stack = stack;
         }
     }
 }

@@ -30,9 +30,6 @@ namespace AttributesLib.PlayerStats.Effects
             }
         }
 
-        private static float Adjust(float speed, EntityAgent agent)
-        {
-            return speed > 1f ? 1f + (speed - 1f) * Multiplier(agent, PlayerStatCodes.RoadSpeedBonus) : speed;
-        }
+        private static float Adjust(float speed, EntityAgent agent) => speed > 1f ? 1f + (speed - 1f) * Multiplier(agent, PlayerStatCodes.RoadSpeedBonus) : speed;
     }
 }

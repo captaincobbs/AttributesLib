@@ -48,12 +48,9 @@ namespace AttributesLib.Requirements
             bool?[] all = [.. group.AllOf.Select(requirement => Evaluate(requirement, context))];
             bool?[]? any = group.AnyOf?.Select(requirement => Evaluate(requirement, context)).ToArray();
             bool?[] none = [.. group.NoneOf.Select(requirement => Evaluate(requirement, context))];
-            if (all.Any(result => result is null) || any?.Any(result => result is null) == true || none.Any(result => result is null))
-            {
-                return false;
-            }
-
-            return all.All(result => result == true) && (any is null || any.Any(result => result == true)) && none.All(result => result == false);
+            return all.Any(result => result is null) || any?.Any(result => result is null) == true || none.Any(result => result is null)
+                ? false
+                : all.All(result => result == true) && (any is null || any.Any(result => result == true)) && none.All(result => result == false);
         }
 
         public bool Matches(AttributeRequirement requirement, AttributeRequirementContext context)
@@ -78,12 +75,9 @@ namespace AttributesLib.Requirements
 
             if (requirement.Predicate is string predicateCode)
             {
-                if (BuiltInRequirementPredicates.TryEvaluate(predicateCode, requirement, context, out bool? result))
-                {
-                    return result;
-                }
-
-                return predicates.TryGetValue(predicateCode, out Func<AttributeRequirementContext, JToken?, bool>? predicate) ? predicate(context, requirement.Value) : null;
+                return BuiltInRequirementPredicates.TryEvaluate(predicateCode, requirement, context, out bool? result)
+                    ? result
+                    : predicates.TryGetValue(predicateCode, out Func<AttributeRequirementContext, JToken?, bool>? predicate) ? predicate(context, requirement.Value) : null;
             }
 
             if (string.IsNullOrWhiteSpace(requirement.Target))
@@ -93,13 +87,10 @@ namespace AttributesLib.Requirements
 
             if (requirement.CharacterStat is string stat)
             {
-                if (string.IsNullOrWhiteSpace(stat) || requirement.Comparison == AttributeComparison.Exists ||
-                    requirement.UseBaseValue || !context.TryGetCharacter(requirement.Target, out ICharacterAttributeStore? character) || character is null)
-                {
-                    return null;
-                }
-
-                return Compare(character.GetEffective(stat), requirement.Value, requirement.Comparison);
+                return string.IsNullOrWhiteSpace(stat) || requirement.Comparison == AttributeComparison.Exists ||
+                    requirement.UseBaseValue || !context.TryGetCharacter(requirement.Target, out ICharacterAttributeStore? character) || character is null
+                    ? null
+                    : Compare(character.GetEffective(stat), requirement.Value, requirement.Comparison);
             }
 
             if (requirement.Attribute is not string attribute || !registry.TryGet(attribute, out IAttributeDefinition? definition) || definition is null ||

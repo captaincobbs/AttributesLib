@@ -75,9 +75,6 @@ namespace AttributesLib.PlayerStats
 
         private static float GetConfiguredCapacity(EntityPlayer player) => player.World.Config.GetAsInt("lungCapacity", DefaultCapacity);
 
-        private static float ScaleCapacity(float baseline, float multiplier)
-        {
-            return (float)Math.Clamp((double)baseline * multiplier, 0d, float.MaxValue);
-        }
+        private static float ScaleCapacity(float baseline, float multiplier) => (float)Math.Clamp((double)baseline * multiplier, 0d, float.MaxValue);
     }
 }

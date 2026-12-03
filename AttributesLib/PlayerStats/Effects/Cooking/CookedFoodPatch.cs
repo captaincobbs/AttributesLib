@@ -45,10 +45,7 @@ namespace AttributesLib.PlayerStats.Effects
             slot.MarkDirty();
         }
 
-        private static bool Eligible(IWorldAccessor world, ItemStack stack)
-        {
-            return stack.Collectible is not IBlockMealContainer && stack.Collectible.GetNutritionProperties(world, stack, null)?.Satiety > 0f;
-        }
+        private static bool Eligible(IWorldAccessor world, ItemStack stack) => stack.Collectible is not IBlockMealContainer && stack.Collectible.GetNutritionProperties(world, stack, null)?.Satiety > 0f;
 
         internal static void Grant(IWorldAccessor world, ItemSlot slot, int produced, float servings, float decay, bool merged)
         {
@@ -111,10 +108,7 @@ namespace AttributesLib.PlayerStats.Effects
         [HarmonyPatch(typeof(ItemSlot), nameof(ItemSlot.ActivateSlot))]
         private static class FirepitInput
         {
-            private static void Prefix(ItemSlot __instance, out int __state)
-            {
-                __state = __instance.Inventory is InventorySmelting inventory && ReferenceEquals(inventory[1], __instance) ? __instance.StackSize : -1;
-            }
+            private static void Prefix(ItemSlot __instance, out int __state) => __state = __instance.Inventory is InventorySmelting inventory && ReferenceEquals(inventory[1], __instance) ? __instance.StackSize : -1;
 
             private static void Postfix(ItemSlot __instance, ItemStackMoveOperation __1, int __state)
             {
@@ -197,10 +191,7 @@ namespace AttributesLib.PlayerStats.Effects
         [HarmonyPatch(typeof(BlockEntityOven), "IncrementallyBake")]
         private static class OvenOutput
         {
-            private static void Prefix(BlockEntityOven __instance, int __1, out ItemStack? __state)
-            {
-                __state = __instance.Inventory[__1].Itemstack;
-            }
+            private static void Prefix(BlockEntityOven __instance, int __1, out ItemStack? __state) => __state = __instance.Inventory[__1].Itemstack;
 
             private static void Postfix(BlockEntityOven __instance, int __1, ItemStack? __state)
             {

@@ -80,17 +80,11 @@ namespace AttributesLib.Processing
         public bool TryCollect(BlockEntity controller, out IReadOnlyList<StructureComponent> components)
         {
             components = [];
-            if (controller is not BlockEntityBeeHiveKiln || !ReferenceEquals(controller.Api, api))
-            {
-                return false;
-            }
-
-            if (AccessTools.Field(typeof(BlockEntityBeeHiveKiln), "structure")?.GetValue(controller) is not MultiblockStructure structure)
-            {
-                return false;
-            }
-
-            return TryCollect(structure, controller.Pos, out components);
+            return controller is not BlockEntityBeeHiveKiln || !ReferenceEquals(controller.Api, api)
+                ? false
+                : AccessTools.Field(typeof(BlockEntityBeeHiveKiln), "structure")?.GetValue(controller) is not MultiblockStructure structure
+                ? false
+                : TryCollect(structure, controller.Pos, out components);
         }
 
         internal static bool ValidateComponents(IEnumerable<StructureComponent> components, out List<StructureComponent> validated)
@@ -137,7 +131,7 @@ namespace AttributesLib.Processing
                 if (component.Target == AttributeTarget.BlockEntity)
                 {
                     BlockEntity? entity = api.World.BlockAccessor.GetBlockEntity(position);
-                    if (entity?.GetBehavior<AttributesLib.Behaviors.BlockEntityAttributeBehavior>() is null)
+                    if (entity?.GetBehavior<Behaviors.BlockEntityAttributeBehavior>() is null)
                     {
                         inputs.Clear();
                         return false;

@@ -13,16 +13,16 @@ namespace AttributesLib.Interactions
 {
     internal sealed class JsonAttributeInteractionLoader
     {
-        private readonly IAttributeInteractionRegistry registry;
-        private readonly AttributeInteractionActionRegistry actions;
-        private readonly ModRequirementEvaluator mods;
-        private readonly JsonSerializer serializer = JsonSerializer.Create(new JsonSerializerSettings
+        private readonly IAttributeInteractionRegistry _registry;
+        private readonly AttributeInteractionActionRegistry _actions;
+        private readonly ModRequirementEvaluator _mods;
+        private readonly JsonSerializer _serializer = JsonSerializer.Create(new JsonSerializerSettings
         {
             MissingMemberHandling = MissingMemberHandling.Error,
             Converters = { new StringEnumConverter { AllowIntegerValues = false } }
         });
 
-        private static readonly HashSet<string> Fields = new(StringComparer.Ordinal)
+        private static readonly HashSet<string> _fields = new(StringComparer.Ordinal)
         {
             "code", "trigger", "action", "parameters", "priority", "requirements", "requiresMods"
         };
@@ -30,9 +30,9 @@ namespace AttributesLib.Interactions
         public JsonAttributeInteractionLoader(IAttributeInteractionRegistry registry,
             AttributeInteractionActionRegistry actions, ModRequirementEvaluator mods)
         {
-            this.registry = registry;
-            this.actions = actions;
-            this.mods = mods;
+            this._registry = registry;
+            this._actions = actions;
+            this._mods = mods;
         }
 
         public int Load(string json, string domain, Action<string> warning)
@@ -82,13 +82,13 @@ namespace AttributesLib.Interactions
 
             foreach (JProperty property in entry.Properties())
             {
-                if (!Fields.Contains(property.Name))
+                if (!_fields.Contains(property.Name))
                 {
                     throw new ArgumentException($"Unknown field '{property.Name}'.");
                 }
             }
 
-            if (entry["requiresMods"] is JToken dependencies && !mods.Matches(ReadMods(dependencies)))
+            if (entry["requiresMods"] is JToken dependencies && !_mods.Matches(ReadMods(dependencies)))
             {
                 return false;
             }
@@ -99,7 +99,7 @@ namespace AttributesLib.Interactions
                 throw new ArgumentException("Interaction code must belong to the asset domain.");
             }
 
-            if (registry.TryGet(code, out _))
+            if (_registry.TryGet(code, out _))
             {
                 throw new ArgumentException($"Duplicate interaction '{code}'.");
             }
@@ -122,11 +122,11 @@ namespace AttributesLib.Interactions
                 }
 
                 ValidateRequirementShape(requirementObject);
-                requirements = requirementObject.ToObject<AttributeRequirementGroup>(serializer) ?? throw new ArgumentException("Invalid requirements.");
+                requirements = requirementObject.ToObject<AttributeRequirementGroup>(_serializer) ?? throw new ArgumentException("Invalid requirements.");
             }
 
-            AttributeInteractionAction callbacks = actions.Bind(action, parameters);
-            registry.Register(new AttributeInteractionDefinition(code, trigger, callbacks.Execute, requirements, callbacks.IsApplicable, priority));
+            AttributeInteractionAction callbacks = _actions.Bind(action, parameters);
+            _registry.Register(new AttributeInteractionDefinition(code, trigger, callbacks.Execute, requirements, callbacks.IsApplicable, priority));
             return true;
         }
 
@@ -150,7 +150,7 @@ namespace AttributesLib.Interactions
                 }
             }
 
-            return dependency.ToObject<ModRequirement>(serializer)!;
+            return dependency.ToObject<ModRequirement>(_serializer)!;
         }
 
         private void ValidateRequirementShape(JObject group)
@@ -236,12 +236,9 @@ namespace AttributesLib.Interactions
 
         private static string ReadString(JToken? token)
         {
-            if (token?.Type != JTokenType.String || string.IsNullOrWhiteSpace(token.Value<string>()))
-            {
-                throw new ArgumentException("Expected a non-empty string.");
-            }
-
-            return token.Value<string>()!;
+            return token?.Type != JTokenType.String || string.IsNullOrWhiteSpace(token.Value<string>())
+                ? throw new ArgumentException("Expected a non-empty string.")
+                : token.Value<string>()!;
         }
     }
 }

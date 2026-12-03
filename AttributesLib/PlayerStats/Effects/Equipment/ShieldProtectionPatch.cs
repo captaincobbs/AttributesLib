@@ -30,9 +30,6 @@ namespace AttributesLib.PlayerStats.Effects
             return body;
         }
 
-        private static float Adjust(float amount, IPlayer player, int local)
-        {
-            return local == 9 ? Math.Clamp(amount * Multiplier(player.Entity, PlayerStatCodes.ShieldBlockChance), 0f, 1f) : Math.Max(0f, amount * Multiplier(player.Entity, PlayerStatCodes.ShieldProtection));
-        }
+        private static float Adjust(float amount, IPlayer player, int local) => local == 9 ? Math.Clamp(amount * Multiplier(player.Entity, PlayerStatCodes.ShieldBlockChance), 0f, 1f) : Math.Max(0f, amount * Multiplier(player.Entity, PlayerStatCodes.ShieldProtection));
     }
 }

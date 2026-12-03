@@ -27,10 +27,7 @@ namespace AttributesLib.PlayerStats.Compatibility.Integrations
             registrar.Patch("components.Footprints.Footprint", "get_RemainingLifeFraction", transpiler: patch);
         }
 
-        private static double Lifetime(int original, ICoreClientAPI? client)
-        {
-            return original * (double)Math.Max(0.01f, client?.World?.Player?.Entity?.Stats?.GetBlended("trackdecay") ?? 1f);
-        }
+        private static double Lifetime(int original, ICoreClientAPI? client) => original * (double)Math.Max(0.01f, client?.World?.Player?.Entity?.Stats?.GetBlended("trackdecay") ?? 1f);
 
         private static List<CodeInstruction> AdjustLifetime(IEnumerable<CodeInstruction> instructions)
         {
@@ -49,9 +46,6 @@ namespace AttributesLib.PlayerStats.Compatibility.Integrations
             return code;
         }
 
-        private static int RoundedLifetime(int original, ICoreClientAPI? client)
-        {
-            return (int)Math.Clamp(Math.Round(Lifetime(original, client)), 0, int.MaxValue);
-        }
+        private static int RoundedLifetime(int original, ICoreClientAPI? client) => (int)Math.Clamp(Math.Round(Lifetime(original, client)), 0, int.MaxValue);
     }
 }

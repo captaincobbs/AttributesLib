@@ -12,10 +12,7 @@ namespace AttributesLib.PlayerStats.Effects
 {
     internal static class HoneycombYieldPatch
     {
-        internal static void Register(Harmony harmony)
-        {
-            harmony.CreateClassProcessor(typeof(Skep)).Patch();
-        }
+        internal static void Register(Harmony harmony) => harmony.CreateClassProcessor(typeof(Skep)).Patch();
 
         internal static void Adjust(ItemStack stack, IPlayer? player)
         {

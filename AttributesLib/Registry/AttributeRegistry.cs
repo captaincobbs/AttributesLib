@@ -11,10 +11,10 @@ namespace AttributesLib.Registry
     {
         private bool _locked = false;
 
-        private readonly Dictionary<string, IAttributeDefinition> definitions = new(StringComparer.Ordinal);
-        public IReadOnlyCollection<IAttributeDefinition> Definitions => definitions.Values;
+        private readonly Dictionary<string, IAttributeDefinition> _definitions = new(StringComparer.Ordinal);
+        public IReadOnlyCollection<IAttributeDefinition> Definitions => _definitions.Values;
 
-        public bool Contains(string code) => definitions.ContainsKey(code);
+        public bool Contains(string code) => _definitions.ContainsKey(code);
 
         public void Register<T>(AttributeDefinition<T> definition)
         {
@@ -28,15 +28,15 @@ namespace AttributesLib.Registry
 
             // Check for duplicates
 
-            definitions.Add(definition.Code, definition);
+            _definitions.Add(definition.Code, definition);
         }
 
-        public bool TryGet(string code, out IAttributeDefinition? definition) => definitions.TryGetValue(code, out definition);
+        public bool TryGet(string code, out IAttributeDefinition? definition) => _definitions.TryGetValue(code, out definition);
 
         public bool TryGet<T>(string code, out AttributeDefinition<T>? definition)
         {
             definition = null;
-            if (definitions.TryGetValue(code, out IAttributeDefinition? untyped) && untyped is AttributeDefinition<T> typed)
+            if (_definitions.TryGetValue(code, out IAttributeDefinition? untyped) && untyped is AttributeDefinition<T> typed)
             {
                 definition = typed;
                 return true;
@@ -45,9 +45,6 @@ namespace AttributesLib.Registry
             return false;
         }
 
-        internal void Lock()
-        {
-            _locked = true;
-        }
+        internal void Lock() => _locked = true;
     }
 }

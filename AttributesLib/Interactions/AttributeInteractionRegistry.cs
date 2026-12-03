@@ -9,19 +9,19 @@ namespace AttributesLib.Interactions
 {
     internal sealed class AttributeInteractionRegistry : IAttributeInteractionRegistry
     {
-        private readonly Dictionary<string, AttributeInteractionDefinition> definitions = new(StringComparer.Ordinal);
-        internal IEnumerable<AttributeInteractionDefinition> Definitions => definitions.Values;
-        private bool locked;
+        private readonly Dictionary<string, AttributeInteractionDefinition> _definitions = new(StringComparer.Ordinal);
+        internal IEnumerable<AttributeInteractionDefinition> Definitions => _definitions.Values;
+        private bool _locked;
 
         public void Register(AttributeInteractionDefinition definition)
         {
             ArgumentNullException.ThrowIfNull(definition);
-            if (locked)
+            if (_locked)
             {
                 throw new RegistryLockedException("Interaction registration has closed.");
             }
 
-            if (!definitions.TryAdd(definition.Code, definition))
+            if (!_definitions.TryAdd(definition.Code, definition))
             {
                 throw new InvalidOperationException($"Interaction '{definition.Code}' is already registered.");
             }
@@ -30,20 +30,17 @@ namespace AttributesLib.Interactions
         public bool TryGet(string code, out AttributeInteractionDefinition? definition)
         {
             ArgumentException.ThrowIfNullOrWhiteSpace(code);
-            return definitions.TryGetValue(code, out definition);
+            return _definitions.TryGetValue(code, out definition);
         }
 
         public IReadOnlyList<AttributeInteractionDefinition> GetForTrigger(string trigger)
         {
             ArgumentException.ThrowIfNullOrWhiteSpace(trigger);
-            return [.. definitions.Values.Where(definition => definition.Trigger == trigger)
+            return [.. _definitions.Values.Where(definition => definition.Trigger == trigger)
                 .OrderByDescending(definition => definition.Priority)
                 .ThenBy(definition => definition.Code, StringComparer.Ordinal)];
         }
 
-        internal void Lock()
-        {
-            locked = true;
-        }
+        internal void Lock() => _locked = true;
     }
 }

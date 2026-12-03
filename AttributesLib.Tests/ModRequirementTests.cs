@@ -1,31 +1,26 @@
 using AttributesLib.Requirements;
 
-namespace AttributesLib.Tests;
-
-public sealed class ModRequirementTests
+namespace AttributesLib.Tests
 {
-    private readonly ModRequirementEvaluator evaluator = new(code => code == "present");
-
-    [Test]
-    public void OmittedAnyOfAllowsOtherwiseSatisfiedRequirements()
+    internal sealed class ModRequirementTests
     {
-        Assert.That(evaluator.Matches(new ModRequirement { AllOf = ["present"], NoneOf = ["absent"] }), Is.True);
-    }
+        private readonly ModRequirementEvaluator evaluator = new(code => code == "present");
 
-    [Test]
-    public void EmptyAnyOfNeverMatches()
-    {
-        Assert.That(evaluator.Matches(new ModRequirement { AnyOf = [] }), Is.False);
-    }
+        [Test]
+        public void OmittedAnyOfAllowsOtherwiseSatisfiedRequirements() => Assert.That(evaluator.Matches(new ModRequirement { AllOf = ["present"], NoneOf = ["absent"] }), Is.True);
 
-    [Test]
-    public void AllConditionsMustPass()
-    {
-        Assert.Multiple(() =>
+        [Test]
+        public void EmptyAnyOfNeverMatches() => Assert.That(evaluator.Matches(new ModRequirement { AnyOf = [] }), Is.False);
+
+        [Test]
+        public void AllConditionsMustPass()
         {
-            Assert.That(evaluator.Matches(new ModRequirement { AllOf = ["absent"], AnyOf = ["present"] }), Is.False);
-            Assert.That(evaluator.Matches(new ModRequirement { NoneOf = ["present"] }), Is.False);
-            Assert.That(evaluator.Matches(new ModRequirement { AnyOf = ["absent", "present"] }), Is.True);
-        });
+            Assert.Multiple(() =>
+            {
+                Assert.That(evaluator.Matches(new ModRequirement { AllOf = ["absent"], AnyOf = ["present"] }), Is.False);
+                Assert.That(evaluator.Matches(new ModRequirement { NoneOf = ["present"] }), Is.False);
+                Assert.That(evaluator.Matches(new ModRequirement { AnyOf = ["absent", "present"] }), Is.True);
+            });
+        }
     }
 }

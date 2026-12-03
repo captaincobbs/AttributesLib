@@ -146,10 +146,7 @@ namespace AttributesLib.Requirements
             return expectedCollectible.IsEmpty ? null : collectible.GetTags(stack.Clone()).Overlaps(expectedCollectible);
         }
 
-        private static string? ReadTool(ItemSlot? slot)
-        {
-            return slot?.Itemstack?.Collectible?.GetTool(new DummySlot(slot.Itemstack.Clone()))?.ToString();
-        }
+        private static string? ReadTool(ItemSlot? slot) => slot?.Itemstack?.Collectible?.GetTool(new DummySlot(slot.Itemstack.Clone()))?.ToString();
 
         private static int? ReadDurability(ItemStack? stack)
         {
@@ -183,20 +180,14 @@ namespace AttributesLib.Requirements
                 return null;
             }
 
-            if (stack.Attributes.GetTreeAttribute("transitionstate") is not { } state)
-            {
-                return 1;
-            }
-
-            if (state["freshHours"] is not FloatArrayAttribute { value: { } fresh } ||
+            return stack.Attributes.GetTreeAttribute("transitionstate") is not { } state
+                ? 1
+                : state["freshHours"] is not FloatArrayAttribute { value: { } fresh } ||
                 state["transitionedHours"] is not FloatArrayAttribute { value: { } elapsed } ||
                 index >= fresh.Length || index >= elapsed.Length ||
-                !float.IsFinite(fresh[index]) || !float.IsFinite(elapsed[index]))
-            {
-                return null;
-            }
-
-            return fresh[index] <= 0 ? 0 : Math.Clamp(1 - elapsed[index] / fresh[index], 0, 1);
+                !float.IsFinite(fresh[index]) || !float.IsFinite(elapsed[index])
+                ? null
+                : fresh[index] <= 0 ? 0 : Math.Clamp(1 - elapsed[index] / fresh[index], 0, 1);
         }
 
         private static string? ReadFoodCategory(AttributeRequirementContext context, string target)
@@ -216,12 +207,9 @@ namespace AttributesLib.Requirements
         private static bool? ReadUnderground(AttributeRequirementContext context, string target)
         {
             Entity? entity = context.GetEntity(target);
-            if (entity?.World is not { } world || world.BlockAccessor.GetChunkAtBlockPos(entity.Pos.AsBlockPos) is null)
-            {
-                return null;
-            }
-
-            return entity.Pos.Y < world.SeaLevel && world.BlockAccessor.GetLightLevel(entity.Pos.AsBlockPos, EnumLightLevelType.OnlySunLight) == 0;
+            return entity?.World is not { } world || world.BlockAccessor.GetChunkAtBlockPos(entity.Pos.AsBlockPos) is null
+                ? null
+                : entity.Pos.Y < world.SeaLevel && world.BlockAccessor.GetLightLevel(entity.Pos.AsBlockPos, EnumLightLevelType.OnlySunLight) == 0;
         }
 
         private static bool? ReadIndoors(AttributeRequirementContext context, string target)

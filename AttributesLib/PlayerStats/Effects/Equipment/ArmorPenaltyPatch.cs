@@ -35,12 +35,9 @@ namespace AttributesLib.PlayerStats.Effects
             float aimAccuracy = AdjustPenalty(modifiers.rangedWeaponsAcc, rangedFactor, positivePenalty: false);
             float aimSpeed = AdjustPenalty(modifiers.rangedWeaponsSpeed, rangedFactor, positivePenalty: false);
 
-            if (healing == modifiers.healingeffectivness && hunger == modifiers.hungerrate && aimAccuracy == modifiers.rangedWeaponsAcc && aimSpeed == modifiers.rangedWeaponsSpeed)
-            {
-                return modifiers;
-            }
-
-            return new StatModifiers
+            return healing == modifiers.healingeffectivness && hunger == modifiers.hungerrate && aimAccuracy == modifiers.rangedWeaponsAcc && aimSpeed == modifiers.rangedWeaponsSpeed
+                ? modifiers
+                : new StatModifiers
             {
                 canEat = modifiers.canEat,
                 walkSpeed = modifiers.walkSpeed,

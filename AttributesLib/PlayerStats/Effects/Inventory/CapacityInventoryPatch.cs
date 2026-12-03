@@ -228,10 +228,7 @@ namespace AttributesLib.PlayerStats.Effects
                 }
             }
 
-            private static void Finalizer(Interaction __state)
-            {
-                actingPlayer = __state.Player;
-            }
+            private static void Finalizer(Interaction __state) => actingPlayer = __state.Player;
         }
 
         [HarmonyPatch(typeof(ItemSlot), nameof(ItemSlot.TryPutInto), [typeof(ItemSlot), typeof(ItemStackMoveOperation)], [ArgumentType.Normal, ArgumentType.Ref])]
@@ -244,10 +241,7 @@ namespace AttributesLib.PlayerStats.Effects
                 return MayDeposit(__0, __instance);
             }
 
-            private static void Finalizer(IPlayer? __state)
-            {
-                actingPlayer = __state;
-            }
+            private static void Finalizer(IPlayer? __state) => actingPlayer = __state;
         }
 
         [HarmonyPatch(typeof(ItemSlot), nameof(ItemSlot.CanTakeFrom))]
@@ -271,10 +265,7 @@ namespace AttributesLib.PlayerStats.Effects
                 actingPlayer = __0 ?? actingPlayer;
             }
 
-            private static void Finalizer(IPlayer? __state)
-            {
-                actingPlayer = __state;
-            }
+            private static void Finalizer(IPlayer? __state) => actingPlayer = __state;
         }
 
         private sealed record Overflow(string Stat, int Normal, int Index);

@@ -9,33 +9,30 @@ namespace AttributesLib.Interactions
 {
     internal sealed class AttributeInteractionService : IAttributeInteractionService
     {
-        private readonly IAttributeInteractionRegistry registry;
-        private readonly AttributeRequirementEvaluator requirements;
-        private readonly EnumAppSide side;
+        private readonly IAttributeInteractionRegistry _registry;
+        private readonly AttributeRequirementEvaluator _requirements;
+        private readonly EnumAppSide _side;
 
         internal AttributeInteractionService(IAttributeInteractionRegistry registry,
             AttributeRequirementEvaluator requirements, EnumAppSide side)
         {
-            this.registry = registry ?? throw new ArgumentNullException(nameof(registry));
-            this.requirements = requirements ?? throw new ArgumentNullException(nameof(requirements));
-            this.side = side;
+            this._registry = registry ?? throw new ArgumentNullException(nameof(registry));
+            this._requirements = requirements ?? throw new ArgumentNullException(nameof(requirements));
+            this._side = side;
         }
 
         public AttributeInteractionResult Check(string code, AttributeInteractionContext context)
         {
             ArgumentNullException.ThrowIfNull(context);
-            return registry.TryGet(code, out AttributeInteractionDefinition? definition) && definition is not null ? CheckDefinition(definition, context) : AttributeInteractionResult.NotFound;
+            return _registry.TryGet(code, out AttributeInteractionDefinition? definition) && definition is not null ? CheckDefinition(definition, context) : AttributeInteractionResult.NotFound;
         }
 
         public AttributeInteractionResult TryExecute(string code, AttributeInteractionContext context)
         {
             ArgumentNullException.ThrowIfNull(context);
-            if (!IsAuthoritative(context))
-            {
-                return AttributeInteractionResult.NotAuthoritative;
-            }
-
-            return registry.TryGet(code, out AttributeInteractionDefinition? definition) && definition is not null ? ExecuteDefinition(definition, context) : AttributeInteractionResult.NotFound;
+            return !IsAuthoritative(context)
+                ? AttributeInteractionResult.NotAuthoritative
+                : _registry.TryGet(code, out AttributeInteractionDefinition? definition) && definition is not null ? ExecuteDefinition(definition, context) : AttributeInteractionResult.NotFound;
         }
 
         public AttributeInteractionResult TryExecuteFirst(string trigger, AttributeInteractionContext context)
@@ -47,7 +44,7 @@ namespace AttributesLib.Interactions
             }
 
             AttributeInteractionResult outcome = AttributeInteractionResult.NotFound;
-            foreach (AttributeInteractionDefinition definition in registry.GetForTrigger(trigger))
+            foreach (AttributeInteractionDefinition definition in _registry.GetForTrigger(trigger))
             {
                 AttributeInteractionResult result = ExecuteDefinition(definition, context);
                 if (result == AttributeInteractionResult.Executed)
@@ -65,19 +62,13 @@ namespace AttributesLib.Interactions
             return outcome;
         }
 
-        private bool IsAuthoritative(AttributeInteractionContext context)
-        {
-            return side == EnumAppSide.Server && (context.Actor is null || context.Actor.World?.Side == EnumAppSide.Server);
-        }
+        private bool IsAuthoritative(AttributeInteractionContext context) => _side == EnumAppSide.Server && (context.Actor is null || context.Actor.World?.Side == EnumAppSide.Server);
 
         private AttributeInteractionResult CheckDefinition(AttributeInteractionDefinition definition, AttributeInteractionContext context)
         {
-            if (!definition.IsApplicable(context))
-            {
-                return AttributeInteractionResult.NotApplicable;
-            }
-
-            return requirements.Matches(definition.Requirements, context.Requirements) ? AttributeInteractionResult.Ready : AttributeInteractionResult.RequirementsNotMet;
+            return !definition.IsApplicable(context)
+                ? AttributeInteractionResult.NotApplicable
+                : _requirements.Matches(definition.Requirements, context.Requirements) ? AttributeInteractionResult.Ready : AttributeInteractionResult.RequirementsNotMet;
         }
 
         private AttributeInteractionResult ExecuteDefinition(AttributeInteractionDefinition definition, AttributeInteractionContext context)

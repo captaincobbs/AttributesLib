@@ -17,12 +17,7 @@ namespace AttributesLib.Processing
             }
 
             double litres = portions / itemsPerLitre;
-            if (!double.IsFinite(litres))
-            {
-                throw new ArgumentOutOfRangeException(nameof(itemsPerLitre));
-            }
-
-            return litres;
+            return !double.IsFinite(litres) ? throw new ArgumentOutOfRangeException(nameof(itemsPerLitre)) : litres;
         }
 
         public static bool TryGetLitres(ItemStack stack, out double litres)

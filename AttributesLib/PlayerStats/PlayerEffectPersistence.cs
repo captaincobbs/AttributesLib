@@ -42,10 +42,7 @@ namespace AttributesLib.PlayerStats
             return adjusted;
         }
 
-        private static float Scale(float baseline, float addition, float multiplier)
-        {
-            return (float)System.Math.Clamp((double)baseline * multiplier + addition, 0d, float.MaxValue);
-        }
+        private static float Scale(float baseline, float addition, float multiplier) => (float)System.Math.Clamp((double)baseline * multiplier + addition, 0d, float.MaxValue);
 
         public static void WriteVersionedFloat(ITreeAttribute tree, string key, float value, float fallback, float minimum, float maximum)
         {
@@ -55,12 +52,9 @@ namespace AttributesLib.PlayerStats
 
         public static float ReadVersionedFloat(ITreeAttribute tree, string key, float fallback, float minimum, float maximum)
         {
-            if (tree.GetInt(key + ":version", 0) is not (0 or 1))
-            {
-                return fallback;
-            }
-
-            return PlayerStatMath.ClampFinite(tree.GetFloat(key, fallback), minimum, maximum, fallback);
+            return tree.GetInt(key + ":version", 0) is not (0 or 1)
+                ? fallback
+                : PlayerStatMath.ClampFinite(tree.GetFloat(key, fallback), minimum, maximum, fallback);
         }
     }
 }

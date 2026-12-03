@@ -45,12 +45,9 @@ namespace AttributesLib.Diagnostics
             }
 
             T value = token.ToObject<T>()!;
-            if (value is float single && !float.IsFinite(single) || value is double floating && !double.IsFinite(floating))
-            {
-                throw new ArgumentException("Expected a finite number.");
-            }
-
-            return value;
+            return value is float single && !float.IsFinite(single) || value is double floating && !double.IsFinite(floating)
+                ? throw new ArgumentException("Expected a finite number.")
+                : value;
         }
 
         internal static IEnumerable<string> DescribeModifiers<T>(AttributeDefinition<T> definition, IAttributeModifierStore store)

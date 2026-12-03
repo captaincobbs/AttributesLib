@@ -1,8 +1,6 @@
 using System;
-using System.Collections.Generic;
 
 using AttributesLib.API;
-using AttributesLib.Definitions;
 using AttributesLib.Requirements;
 
 using Newtonsoft.Json.Linq;
@@ -12,11 +10,11 @@ namespace AttributesLib.Interactions
     /// <summary>A validated numeric expression. Evaluation never writes attribute data.</summary>
     public sealed class AttributeExpression
     {
-        private readonly Func<Func<string, string, bool, bool, decimal>, Random, decimal> evaluate;
+        private readonly Func<Func<string, string, bool, bool, decimal>, Random, decimal> _evaluate;
 
         private AttributeExpression(Func<Func<string, string, bool, bool, decimal>, Random, decimal> evaluate)
         {
-            this.evaluate = evaluate;
+            this._evaluate = evaluate;
         }
 
         public static AttributeExpression Parse(JToken expression)
@@ -32,10 +30,7 @@ namespace AttributesLib.Interactions
             return Evaluate((target, code, character, baseValue) => Read(context, registry, target, code, character, baseValue), random ?? Random.Shared);
         }
 
-        internal decimal Evaluate(Func<string, string, bool, bool, decimal> read, Random random)
-        {
-            return evaluate(read, random);
-        }
+        internal decimal Evaluate(Func<string, string, bool, bool, decimal> read, Random random) => _evaluate(read, random);
 
         internal static decimal Read(AttributeRequirementContext context, IAttributeRegistry registry, string target, string code, bool character, bool baseValue)
         {
@@ -137,12 +132,9 @@ namespace AttributesLib.Interactions
     {
         internal static string String(JObject parameters, string name)
         {
-            if (parameters[name]?.Type != JTokenType.String || string.IsNullOrWhiteSpace(parameters.Value<string>(name)))
-            {
-                throw new ArgumentException($"Expected a nonempty '{name}' string.");
-            }
-
-            return parameters.Value<string>(name)!;
+            return parameters[name]?.Type != JTokenType.String || string.IsNullOrWhiteSpace(parameters.Value<string>(name))
+                ? throw new ArgumentException($"Expected a nonempty '{name}' string.")
+                : parameters.Value<string>(name)!;
         }
 
         internal static void Fields(JObject parameters, params string[] allowed)
@@ -156,9 +148,6 @@ namespace AttributesLib.Interactions
             }
         }
 
-        internal static JToken Required(JObject parameters, string name)
-        {
-            return parameters[name] ?? throw new ArgumentException($"Missing '{name}'.");
-        }
+        internal static JToken Required(JObject parameters, string name) => parameters[name] ?? throw new ArgumentException($"Missing '{name}'.");
     }
 }

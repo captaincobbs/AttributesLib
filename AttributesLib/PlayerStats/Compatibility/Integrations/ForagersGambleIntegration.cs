@@ -21,10 +21,7 @@ namespace AttributesLib.PlayerStats.Compatibility.Integrations
             registrar.Patch("Patch_BlockMeal_GetContentNutritionFacts_Postfix", "Postfix", prefix: new(typeof(ForagersGambleIntegration), nameof(MealSafety)));
         }
 
-        private static bool Reveals(EntityAgent? player, string stat)
-        {
-            return player is EntityPlayer && player.Stats.GetBlended(stat) < 1f;
-        }
+        private static bool Reveals(EntityAgent? player, string stat) => player is EntityPlayer && player.Stats.GetBlended(stat) < 1f;
 
         private static void Nutrition(EntityAgent __0, ref bool __result)
         {
@@ -42,9 +39,6 @@ namespace AttributesLib.PlayerStats.Compatibility.Integrations
             }
         }
 
-        private static bool MealSafety(EntityAgent __3)
-        {
-            return !Reveals(__3, PlayerStatCodes.HideMealSafety);
-        }
+        private static bool MealSafety(EntityAgent __3) => !Reveals(__3, PlayerStatCodes.HideMealSafety);
     }
 }

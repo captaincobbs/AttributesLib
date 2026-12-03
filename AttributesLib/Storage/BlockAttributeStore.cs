@@ -10,39 +10,36 @@ namespace AttributesLib.Storage
 {
     internal sealed class BlockAttributeStore : TreeAttributeStore
     {
-        private const string OwnerKey = "blockCode";
-        private readonly IWorldChunk chunk;
-        private readonly ChunkAttributeStorage storage;
-        private readonly string positionKey;
-        private readonly Func<Block?> currentBlock;
-        private readonly string blockCode;
+        private const string OWNER_KEY = "blockCode";
+        private readonly IWorldChunk _chunk;
+        private readonly ChunkAttributeStorage _storage;
+        private readonly string _positionKey;
+        private readonly Func<Block?> _currentBlock;
+        private readonly string _blockCode;
 
         internal BlockAttributeStore(IAttributeRegistry registry, IAttributeSerializerRegistry serializers, ChunkAttributeStorage storage, IWorldChunk chunk, string positionKey, string blockCode, Func<Block?> currentBlock)
             : base(registry, serializers, () => Read(storage, chunk, positionKey, blockCode, currentBlock), () => Create(storage, chunk, positionKey, blockCode, currentBlock), AttributeTarget.Block)
         {
-            this.storage = storage;
-            this.chunk = chunk;
-            this.positionKey = positionKey;
-            this.blockCode = blockCode;
-            this.currentBlock = currentBlock;
+            this._storage = storage;
+            this._chunk = chunk;
+            this._positionKey = positionKey;
+            this._blockCode = blockCode;
+            this._currentBlock = currentBlock;
         }
 
         private static Block RequireCurrent(string blockCode, Func<Block?> currentBlock)
         {
             Block? block = currentBlock();
-            if (block?.Code?.ToString() != blockCode)
-            {
-                throw new InvalidOperationException("Block store is stale or the chunk is no longer loaded. Reacquire the store.");
-            }
-
-            return block!;
+            return block?.Code?.ToString() != blockCode
+                ? throw new InvalidOperationException("Block store is stale or the chunk is no longer loaded. Reacquire the store.")
+                : block!;
         }
 
         private static ITreeAttribute? Read(ChunkAttributeStorage storage, IWorldChunk chunk, string positionKey, string blockCode, Func<Block?> currentBlock)
         {
             RequireCurrent(blockCode, currentBlock);
             ITreeAttribute? tree = storage.GetData(chunk).GetBlockAttributes(positionKey);
-            return tree?.GetString(OwnerKey) == blockCode ? tree : null;
+            return tree?.GetString(OWNER_KEY) == blockCode ? tree : null;
         }
 
         private static ITreeAttribute Create(ChunkAttributeStorage storage, IWorldChunk chunk, string positionKey, string blockCode, Func<Block?> currentBlock)
@@ -54,26 +51,23 @@ namespace AttributesLib.Storage
             }
 
             TreeAttribute tree = new();
-            tree.SetString(OwnerKey, blockCode);
+            tree.SetString(OWNER_KEY, blockCode);
             storage.GetData(chunk).Attributes[positionKey] = tree;
             return tree;
         }
 
-        protected override JsonObject? GetDefinitionAttributes()
-        {
-            return RequireCurrent(blockCode, currentBlock).Attributes;
-        }
+        protected override JsonObject? GetDefinitionAttributes() => RequireCurrent(_blockCode, _currentBlock).Attributes;
 
         protected override void OnChanged(string code)
         {
-            RequireCurrent(blockCode, currentBlock);
-            TreeAttribute tree = storage.GetData(chunk).Attributes;
-            if (tree.GetTreeAttribute(positionKey) is { Count: 1 } entry && entry.HasAttribute(OwnerKey))
+            RequireCurrent(_blockCode, _currentBlock);
+            TreeAttribute tree = _storage.GetData(_chunk).Attributes;
+            if (tree.GetTreeAttribute(_positionKey) is { Count: 1 } entry && entry.HasAttribute(OWNER_KEY))
             {
-                tree.RemoveAttribute(positionKey);
+                tree.RemoveAttribute(_positionKey);
             }
 
-            storage.Save(chunk, tree);
+            ChunkAttributeStorage.Save(_chunk, tree);
         }
     }
 }

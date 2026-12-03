@@ -1,4 +1,3 @@
-using System;
 using System.Collections.Generic;
 
 namespace AttributesLib.Processing
@@ -17,14 +16,13 @@ namespace AttributesLib.Processing
             bool retained = false;
             for (int index = 0; index < ingredients.Count; index++)
             {
-                (int Quantity, int? ConsumeQuantity) ingredient = ingredients[index];
-                if (ingredient.Quantity < 0 || ingredient.ConsumeQuantity is < 0)
+                (int quantity, int? consumeQuantity) = ingredients[index];
+                if (quantity < 0 || consumeQuantity is < 0)
                 {
                     return [];
                 }
 
-                int quantity = ingredient.Quantity;
-                if (!retained && ingredient.ConsumeQuantity is int amount && quantity > 0)
+                if (!retained && consumeQuantity is int amount && quantity > 0)
                 {
                     long requested = (long)amount * (outputQuantity / batchOutput);
                     if (requested < quantity)

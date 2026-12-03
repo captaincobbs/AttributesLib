@@ -22,15 +22,9 @@ namespace AttributesLib.Serialization
         private static void Register<T, TAttribute>(IAttributeSerializerRegistry registry, Func<T, TAttribute> serialize, Func<TAttribute, T> deserialize) where TAttribute : IAttribute
         {
             registry.Register(new AttributeSerializer<T>(value => serialize(value),
-                attribute =>
-                {
-                    if (attribute is not TAttribute typed)
-                    {
-                        throw new AttributeFormatException($"Expected {typeof(TAttribute).Name}, found {attribute.GetType().Name}.");
-                    }
-
-                    return deserialize(typed);
-                }));
+                attribute => attribute is not TAttribute typed
+                        ? throw new AttributeFormatException($"Expected {typeof(TAttribute).Name}, found {attribute.GetType().Name}.")
+                        : deserialize(typed)));
         }
     }
 }

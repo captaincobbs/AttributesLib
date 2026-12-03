@@ -3,11 +3,12 @@ using System.Collections.Generic;
 using System.Collections.ObjectModel;
 
 using AttributesLib.API;
-using AttributesLib.Extensions;
 using AttributesLib.Diagnostics;
-using Newtonsoft.Json.Linq;
+using AttributesLib.Extensions;
 using AttributesLib.Stacking;
 using AttributesLib.Transfers;
+
+using Newtonsoft.Json.Linq;
 
 namespace AttributesLib.Definitions
 {
@@ -20,19 +21,13 @@ namespace AttributesLib.Definitions
         public AttributeTarget Targets { get; }
         public AttributeTransferPolicy TransferPolicy { get; }
         public IReadOnlyDictionary<AttributeTransferKind, AttributeTransferPolicy> TransferPolicies { get; }
-        public AttributeTransferPolicy GetTransferPolicy(AttributeTransferKind kind)
-        {
-            return TransferPolicies.TryGetValue(kind, out AttributeTransferPolicy policy) ? policy : TransferPolicy;
-        }
+        public AttributeTransferPolicy GetTransferPolicy(AttributeTransferKind kind) => TransferPolicies.TryGetValue(kind, out AttributeTransferPolicy policy) ? policy : TransferPolicy;
         public AttributeStackingPolicy StackingPolicy { get; }
         public Func<AttributeStackingContext<T>, T>? CustomStacking { get; }
         public Func<T, bool>? Validator { get; }
         public Func<AttributeTransferContext, T>? CustomTransfer { get; }
 
-        public bool IsValid(object? value)
-        {
-            return value is T typed && (Validator?.Invoke(typed) ?? true);
-        }
+        public bool IsValid(object? value) => value is T typed && (Validator?.Invoke(typed) ?? true);
 
         bool IAttributeDiagnostics.TryGetStoredValue(IAttributeStore store, out object? value)
         {
@@ -41,46 +36,31 @@ namespace AttributesLib.Definitions
             return found;
         }
 
-        IEnumerable<string> IAttributeDiagnostics.DescribeModifiers(IAttributeModifierStore store)
-        {
-            return DiagnosticValue.DescribeModifiers(this, store);
-        }
+        IEnumerable<string> IAttributeDiagnostics.DescribeModifiers(IAttributeModifierStore store) => DiagnosticValue.DescribeModifiers(this, store);
 
-        void IAttributeDiagnostics.SetFromJson(IAttributeStore store, JToken token)
-        {
-            store.Set(this, DiagnosticValue.Parse<T>(token));
-        }
+        void IAttributeDiagnostics.SetFromJson(IAttributeStore store, JToken token) => store.Set(this, DiagnosticValue.Parse<T>(token));
 
         bool IAttributeDefinition.HasValue(IAttributeStore store) => store.TryGet(this, out _);
 
         object? IAttributeDefinition.ReadRequirementValue(IAttributeStore store, bool useBaseValue)
         {
-            if (useBaseValue)
-            {
-                return store.Get(this);
-            }
-
-            return (object)this switch
-            {
-                AttributeDefinition<int> definition => store.GetEffective(definition),
-                AttributeDefinition<long> definition => store.GetEffective(definition),
-                AttributeDefinition<float> definition => store.GetEffective(definition),
-                AttributeDefinition<double> definition => store.GetEffective(definition),
-                AttributeDefinition<decimal> definition => store.GetEffective(definition),
-                AttributeDefinition<bool> definition => store.GetEffectiveBoolean(definition),
-                _ => store.GetEffectiveReplacement(this)
-            };
+            return useBaseValue
+                ? store.Get(this)
+                : (object)this switch
+                {
+                    AttributeDefinition<int> definition => store.GetEffective(definition),
+                    AttributeDefinition<long> definition => store.GetEffective(definition),
+                    AttributeDefinition<float> definition => store.GetEffective(definition),
+                    AttributeDefinition<double> definition => store.GetEffective(definition),
+                    AttributeDefinition<decimal> definition => store.GetEffective(definition),
+                    AttributeDefinition<bool> definition => store.GetEffectiveBoolean(definition),
+                    _ => store.GetEffectiveReplacement(this)
+                };
         }
 
-        bool IAttributeDefinition.TransferTo(IAttributeTransferService transfers, AttributeTransferContext context)
-        {
-            return transfers.Transfer(this, context);
-        }
+        bool IAttributeDefinition.TransferTo(IAttributeTransferService transfers, AttributeTransferContext context) => transfers.Transfer(this, context);
 
-        bool IAttributeDefinition.TryMergeStackValue(IAttributeStore destination, IAttributeStore source, IAttributeStore result, int destinationQuantity, int movedQuantity)
-        {
-            return AttributeStackingCalculator.TryMerge(this, destination, source, result, destinationQuantity, movedQuantity);
-        }
+        bool IAttributeDefinition.TryMergeStackValue(IAttributeStore destination, IAttributeStore source, IAttributeStore result, int destinationQuantity, int movedQuantity) => AttributeStackingCalculator.TryMerge(this, destination, source, result, destinationQuantity, movedQuantity);
 
         public AttributeDefinition(string code, T defaultValue, AttributeTarget targets, AttributeTransferPolicy transferPolicy, Func<T, bool>? validator, Func<AttributeTransferContext, T>? customTransfer)
             : this(code, defaultValue, targets, transferPolicy, validator, customTransfer, AttributeStackingPolicy.RequireEqual)

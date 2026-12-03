@@ -62,10 +62,7 @@ namespace AttributesLib.PlayerStats.Effects
             ]);
         }
 
-        private static float AdjustFlatProtection(float protection, IPlayer player)
-        {
-            return protection > 0f ? protection * Multiplier(player.Entity, PlayerStatCodes.ArmorFlatProtection) : protection;
-        }
+        private static float AdjustFlatProtection(float protection, IPlayer player) => protection > 0f ? protection * Multiplier(player.Entity, PlayerStatCodes.ArmorFlatProtection) : protection;
 
         private static float AdjustProtection(float protection, IPlayer player)
         {

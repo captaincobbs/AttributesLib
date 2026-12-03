@@ -22,15 +22,9 @@ namespace AttributesLib.PlayerStats.Compatibility.Integrations
             registrar.Patch("ImmersiveWoodworking.BlockEntityChoppingBlock", "BeginChopHold", transpiler: new(typeof(WoodworkingIntegration), nameof(ChopSpeed)));
         }
 
-        private static float Speed(IPlayer? player, string stat)
-        {
-            return Math.Max(0.05f, player?.Entity?.Stats?.GetBlended(stat) ?? 1f);
-        }
+        private static float Speed(IPlayer? player, string stat) => Math.Max(0.05f, player?.Entity?.Stats?.GetBlended(stat) ?? 1f);
 
-        private static void Debark(ref float __0, IPlayer __1)
-        {
-            __0 *= Speed(__1, PlayerStatCodes.DebarkingSpeedMul);
-        }
+        private static void Debark(ref float __0, IPlayer __1) => __0 *= Speed(__1, PlayerStatCodes.DebarkingSpeedMul);
 
         private static void BoardYield(ItemStack __0, ref int __1, ref int __2, IPlayer __3)
         {
@@ -63,9 +57,6 @@ namespace AttributesLib.PlayerStats.Compatibility.Integrations
             return code;
         }
 
-        private static float ChopFactor(float original, IPlayer player)
-        {
-            return original * Speed(player, PlayerStatCodes.WoodChopSpeedMul);
-        }
+        private static float ChopFactor(float original, IPlayer player) => original * Speed(player, PlayerStatCodes.WoodChopSpeedMul);
     }
 }

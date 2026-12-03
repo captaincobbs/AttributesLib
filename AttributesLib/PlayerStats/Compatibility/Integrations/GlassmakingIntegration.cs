@@ -21,9 +21,6 @@ namespace AttributesLib.PlayerStats.Compatibility.Integrations
             }
         }
 
-        private static void AdjustTime(ref float __0, EntityAgent __2)
-        {
-            __0 *= Math.Max(0.05f, __2?.Stats?.GetBlended(PlayerStatCodes.GlassworkingSpeedMul) ?? 1f);
-        }
+        private static void AdjustTime(ref float __0, EntityAgent __2) => __0 *= Math.Max(0.05f, __2?.Stats?.GetBlended(PlayerStatCodes.GlassworkingSpeedMul) ?? 1f);
     }
 }

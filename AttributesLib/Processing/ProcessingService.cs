@@ -50,9 +50,9 @@ namespace AttributesLib.Processing
             {
                 ProcessingCode = context.Code
             });
-            if (product.Attributes[AttributeStackingPlan.RootKey] is { } root)
+            if (product.Attributes[AttributeStackingPlan.ROOT_KEY] is { } root)
             {
-                context.Output.Attributes[AttributeStackingPlan.RootKey] = root.Clone();
+                context.Output.Attributes[AttributeStackingPlan.ROOT_KEY] = root.Clone();
             }
         }
     }

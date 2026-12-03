@@ -1,4 +1,5 @@
 using System;
+using System.Diagnostics.CodeAnalysis;
 using System.Linq;
 
 using AttributesLib.Interactions;
@@ -16,27 +17,18 @@ namespace AttributesLib.Lifecycle
 {
     internal static class VanillaInteractionHooks
     {
-        internal const string BlockTrigger = "attributeslib:block-interact";
-        internal const string ItemBlockTrigger = "attributeslib:item-on-block";
-        internal const string ItemTrigger = "attributeslib:item-interact";
-        internal const string EntityTrigger = "attributeslib:entity-interact";
-        internal const string ItemEntityTrigger = "attributeslib:item-on-entity";
-        internal const string ItemItemTrigger = "attributeslib:item-on-item";
+        internal const string BLOCK_TRIGGER = "attributeslib:block-interact";
+        internal const string ITEM_BLOCK_TRIGGER = "attributeslib:item-on-block";
+        internal const string ITEM_TRIGGER = "attributeslib:item-interact";
+        internal const string ENTITY_TRIGGER = "attributeslib:entity-interact";
+        internal const string ITEM_ENTITY_TRIGGER = "attributeslib:item-on-entity";
+        internal const string ITEM_ITEM_TRIGGER = "attributeslib:item-on-item";
 
-        internal static bool IsEnabled(CollectibleObject? collectible, string trigger)
-        {
-            return HasMarker(collectible?.Attributes?.Token, trigger);
-        }
+        internal static bool IsEnabled(CollectibleObject? collectible, string trigger) => HasMarker(collectible?.Attributes?.Token, trigger);
 
-        internal static bool HasMarker(JToken? attributes, string trigger)
-        {
-            return attributes is JObject properties && properties["attributeslibInteractions"] is JArray triggers && triggers.Any(entry => entry.Type == JTokenType.String && string.Equals(entry.Value<string>(), trigger, StringComparison.Ordinal));
-        }
+        internal static bool HasMarker(JToken? attributes, string trigger) => attributes is JObject properties && properties["attributeslibInteractions"] is JArray triggers && triggers.Any(entry => entry.Type == JTokenType.String && string.Equals(entry.Value<string>(), trigger, StringComparison.Ordinal));
 
-        private static bool HasClientTrigger(IWorldAccessor? world, CollectibleObject collectible, string trigger)
-        {
-            return world?.Side == EnumAppSide.Client && IsEnabled(collectible, trigger) && GameHooks.TryGet(world, out AttributesAPI? attributes) && attributes is not null && attributes.InteractionRegistry.GetForTrigger(trigger).Count > 0;
-        }
+        private static bool HasClientTrigger(IWorldAccessor? world, CollectibleObject collectible, string trigger) => world?.Side == EnumAppSide.Client && IsEnabled(collectible, trigger) && GameHooks.TryGet(world, out AttributesAPI? attributes) && attributes is not null && attributes.InteractionRegistry.GetForTrigger(trigger).Count > 0;
 
         private static bool Dispatch(IWorldAccessor world, IPlayer player, ItemSlot? held,
             BlockSelection? selection, string trigger, EntitySelection? entitySelection = null, ItemSlot? targetItem = null)
@@ -92,7 +84,7 @@ namespace AttributesLib.Lifecycle
                 {
                     requirements.AddStore("block", attributes.GetStore(position));
                     BlockEntity blockEntity = world.BlockAccessor.GetBlockEntity(position);
-                    if (blockEntity?.GetBehavior<AttributesLib.Behaviors.BlockEntityAttributeBehavior>() is not null)
+                    if (blockEntity?.GetBehavior<Behaviors.BlockEntityAttributeBehavior>() is not null)
                     {
                         requirements.AddStore("blockEntity", attributes.GetStore(blockEntity));
                     }
@@ -141,9 +133,10 @@ namespace AttributesLib.Lifecycle
         [HarmonyPatch(typeof(Block), nameof(Block.OnBlockInteractStart))]
         internal static class BlockPatch
         {
+            [SuppressMessage("Style", "IDE1006:Naming Styles")]
             private static bool Prefix(Block __instance, IWorldAccessor __0, IPlayer __1, BlockSelection __2, ref bool __result)
             {
-                if (__1 is null || __2?.Position is null || !IsEnabled(__instance, BlockTrigger) || __0.BlockAccessor.GetBlock(__2.Position).BlockId != __instance.BlockId || !Dispatch(__0, __1, __1.InventoryManager?.ActiveHotbarSlot, __2, BlockTrigger))
+                if (__1 is null || __2?.Position is null || !IsEnabled(__instance, BLOCK_TRIGGER) || __0.BlockAccessor.GetBlock(__2.Position).BlockId != __instance.BlockId || !Dispatch(__0, __1, __1.InventoryManager?.ActiveHotbarSlot, __2, BLOCK_TRIGGER))
                 {
                     return true;
                 }
@@ -152,9 +145,10 @@ namespace AttributesLib.Lifecycle
                 return false;
             }
 
+            [SuppressMessage("Style", "IDE1006:Naming Styles")]
             private static void Postfix(Block __instance, IWorldAccessor __0, IPlayer __1, BlockSelection __2, ref bool __result)
             {
-                if (!__result && __1 is not null && __2 is not null && HasClientTrigger(__0, __instance, BlockTrigger))
+                if (!__result && __1 is not null && __2 is not null && HasClientTrigger(__0, __instance, BLOCK_TRIGGER))
                 {
                     __result = true;
                 }
@@ -164,6 +158,7 @@ namespace AttributesLib.Lifecycle
         [HarmonyPatch(typeof(CollectibleObject), nameof(CollectibleObject.OnHeldInteractStart))]
         internal static class HeldPatch
         {
+            [SuppressMessage("Style", "IDE1006:Naming Styles")]
             private static bool Prefix(CollectibleObject __instance, ItemSlot __0, EntityAgent __1, BlockSelection? __2, EntitySelection? __3, bool __4, ref EnumHandHandling __5)
             {
                 if (__1 is not EntityPlayer actor || actor.Player is not IPlayer player || __0?.Itemstack is null || !ReferenceEquals(__0.Itemstack.Collectible, __instance) || __5 != EnumHandHandling.NotHandled || !__4 || !ReferenceEquals(__0, player.InventoryManager?.ActiveHotbarSlot))
@@ -181,6 +176,7 @@ namespace AttributesLib.Lifecycle
                 return false;
             }
 
+            [SuppressMessage("Style", "IDE1006:Naming Styles")]
             private static void Postfix(CollectibleObject __instance, ItemSlot __0, EntityAgent __1, BlockSelection? __2, EntitySelection? __3, bool __4, ref EnumHandHandling __5)
             {
                 if (__1 is EntityPlayer actor && actor.Player is IPlayer player && __4 && __0?.Itemstack is not null && ReferenceEquals(__0, player.InventoryManager?.ActiveHotbarSlot) && __5 == EnumHandHandling.NotHandled && HasClientTrigger(actor.World, __instance, SelectHeldTrigger(__2, __3)))
@@ -190,70 +186,46 @@ namespace AttributesLib.Lifecycle
                 }
             }
         }
-        internal static string SelectHeldTrigger(BlockSelection? block, EntitySelection? entity)
-        {
-            return entity is not null ? ItemEntityTrigger : block is not null ? ItemBlockTrigger : ItemTrigger;
-        }
+        internal static string SelectHeldTrigger(BlockSelection? block, EntitySelection? entity) => entity is not null ? ITEM_ENTITY_TRIGGER : block is not null ? ITEM_BLOCK_TRIGGER : ITEM_TRIGGER;
 
         private static bool DispatchEntity(Entity target, EntityAgent actor, ItemSlot held, Vec3d hitPosition, EnumInteractMode mode)
         {
-            if (mode != EnumInteractMode.Interact || actor is not EntityPlayer playerEntity ||
-                playerEntity.Player is not IPlayer player || !HasMarker(target.Properties?.Attributes?.Token, EntityTrigger))
-            {
-                return false;
-            }
-
-            if (held is not null && !ReferenceEquals(held, player.InventoryManager?.ActiveHotbarSlot))
-            {
-                return false;
-            }
-
-            return Dispatch(actor.World, player, held, null, EntityTrigger, new EntitySelection { Entity = target, HitPosition = hitPosition });
+            return mode == EnumInteractMode.Interact && actor is EntityPlayer playerEntity &&
+                playerEntity.Player is IPlayer player && HasMarker(target.Properties?.Attributes?.Token, ENTITY_TRIGGER) && ((held is null || ReferenceEquals(held, player.InventoryManager?.ActiveHotbarSlot)) && Dispatch(actor.World, player, held, null, ENTITY_TRIGGER, new EntitySelection { Entity = target, HitPosition = hitPosition }));
         }
 
         [HarmonyPatch(typeof(Entity), nameof(Entity.OnInteract))]
         internal static class EntityPatch
         {
-            private static bool Prefix(Entity __instance, EntityAgent __0, ItemSlot __1, Vec3d __2, EnumInteractMode __3)
-            {
-                return !DispatchEntity(__instance, __0, __1, __2, __3);
-            }
+            [SuppressMessage("Style", "IDE1006:Naming Styles")]
+            private static bool Prefix(Entity __instance, EntityAgent __0, ItemSlot __1, Vec3d __2, EnumInteractMode __3) => !DispatchEntity(__instance, __0, __1, __2, __3);
         }
 
         [HarmonyPatch(typeof(EntityAgent), nameof(EntityAgent.OnInteract))]
         internal static class EntityAgentPatch
         {
-            private static bool Prefix(EntityAgent __instance, EntityAgent __0, ItemSlot __1, Vec3d __2, EnumInteractMode __3)
-            {
-                return !DispatchEntity(__instance, __0, __1, __2, __3);
-            }
+            [SuppressMessage("Style", "IDE1006:Naming Styles")]
+            private static bool Prefix(EntityAgent __instance, EntityAgent __0, ItemSlot __1, Vec3d __2, EnumInteractMode __3) => !DispatchEntity(__instance, __0, __1, __2, __3);
         }
 
-        internal static bool IsInventoryGesture(EnumMouseButton button, EnumModifierKey modifiers)
-        {
-            return button == EnumMouseButton.Right && modifiers == EnumModifierKey.CTRL;
-        }
+        internal static bool IsInventoryGesture(EnumMouseButton button, EnumModifierKey modifiers) => button == EnumMouseButton.Right && modifiers == EnumModifierKey.CTRL;
 
         internal static bool IsInventoryInteraction(ItemSlot target, ItemSlot source, ItemStackMoveOperation operation)
         {
-            if (operation?.ActingPlayer is not IPlayer player || !IsInventoryGesture(operation.MouseButton, operation.Modifiers) || target?.Itemstack is null || source?.Itemstack is null || ReferenceEquals(target, source) || !IsEnabled(source.Itemstack.Collectible, ItemItemTrigger))
+            if (operation?.ActingPlayer is not IPlayer player || !IsInventoryGesture(operation.MouseButton, operation.Modifiers) || target?.Itemstack is null || source?.Itemstack is null || ReferenceEquals(target, source) || !IsEnabled(source.Itemstack.Collectible, ITEM_ITEM_TRIGGER))
             {
                 return false;
             }
 
             IPlayerInventoryManager? manager = player.InventoryManager;
             InventoryBase? inventory = target.Inventory;
-            if (manager is null || inventory is null || !ReferenceEquals(source, manager.MouseItemSlot) || (!ReferenceEquals(inventory, manager.GetOwnInventory("hotbar")) && !ReferenceEquals(inventory, manager.GetOwnInventory("backpack"))) || inventory.TakeLocked || inventory.PutLocked || !target.CanTake() || !source.CanTake() || inventory.GetSlotId(target) < 0)
-            {
-                return false;
-            }
-
-            return true;
+            return manager is not null && inventory is not null && ReferenceEquals(source, manager.MouseItemSlot) && (ReferenceEquals(inventory, manager.GetOwnInventory("hotbar")) || ReferenceEquals(inventory, manager.GetOwnInventory("backpack"))) && !inventory.TakeLocked && !inventory.PutLocked && target.CanTake() && source.CanTake() && inventory.GetSlotId(target) >= 0;
         }
 
         [HarmonyPatch(typeof(ItemSlot), nameof(ItemSlot.ActivateSlot))]
         internal static class InventoryPatch
         {
+            [SuppressMessage("Style", "IDE1006:Naming Styles")]
             private static bool Prefix(ItemSlot __instance, ItemSlot __0, ref ItemStackMoveOperation __1, out bool __state)
             {
                 __state = false;
@@ -269,7 +241,7 @@ namespace AttributesLib.Lifecycle
                 }
 
                 __state = true;
-                if (!Dispatch(__1.World, __1.ActingPlayer, __0, null, ItemItemTrigger, targetItem: __instance))
+                if (!Dispatch(__1.World, __1.ActingPlayer, __0, null, ITEM_ITEM_TRIGGER, targetItem: __instance))
                 {
                     return true;
                 }
@@ -278,6 +250,7 @@ namespace AttributesLib.Lifecycle
                 return false;
             }
 
+            [SuppressMessage("Style", "IDE1006:Naming Styles")]
             private static void Postfix(ItemSlot __instance, ItemSlot __0, bool __state)
             {
                 if (__state)

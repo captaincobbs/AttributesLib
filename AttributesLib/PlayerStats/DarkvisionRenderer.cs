@@ -53,9 +53,6 @@ namespace AttributesLib.PlayerStats
             }
         }
 
-        public void Dispose()
-        {
-            clientAPI.Event.UnregisterRenderer(this, EnumRenderStage.Before);
-        }
+        public void Dispose() => clientAPI.Event.UnregisterRenderer(this, EnumRenderStage.Before);
     }
 }

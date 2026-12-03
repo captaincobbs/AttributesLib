@@ -2,47 +2,47 @@ using AttributesLib.Definitions;
 using AttributesLib.Registry;
 using AttributesLib.Requirements;
 
-namespace AttributesLib.Tests;
-
-public sealed class JsonAttributeDefinitionTests
+namespace AttributesLib.Tests
 {
-    private AttributeRegistry registry = null!;
-    private JsonAttributeDefinitionLoader loader = null!;
-    private List<string> warnings = null!;
-
-    [SetUp]
-    public void Setup()
+    internal sealed class JsonAttributeDefinitionTests
     {
-        registry = new();
-        loader = new(registry, new ModRequirementEvaluator(code => code == "installed"));
-        warnings = [];
-    }
+        private AttributeRegistry registry = null!;
+        private JsonAttributeDefinitionLoader loader = null!;
+        private List<string> warnings = null!;
 
-    [Test]
-    public void RegistersTypedDefinitionWithBounds()
-    {
-        Assert.Multiple(() =>
+        [SetUp]
+        public void Setup()
         {
-            Assert.That(Load("""
+            registry = new();
+            loader = new(registry, new ModRequirementEvaluator(code => code == "installed"));
+            warnings = [];
+        }
+
+        [Test]
+        public void RegistersTypedDefinitionWithBounds()
+        {
+            Assert.Multiple(() =>
+            {
+                Assert.That(Load("""
             [{"code":"quality","type":"float","defaultValue":1.0,"minimum":0,"maximum":2,
               "targets":["ItemStack","BlockEntity"],"transferPolicy":"WeightedAverage"}]
             """), Is.EqualTo(1));
-            Assert.That(registry.TryGet("test:quality", out AttributeDefinition<float>? definition), Is.True);
-            Assert.That(definition!.Targets, Is.EqualTo(AttributeTarget.ItemStack | AttributeTarget.BlockEntity));
-            Assert.That(definition.TransferPolicy, Is.EqualTo(AttributeTransferPolicy.WeightedAverage));
-            Assert.That(definition.IsValid(2f), Is.True);
-            Assert.That(definition.IsValid(2.1f), Is.False);
-            Assert.That(definition.IsValid(float.NaN), Is.False);
-            Assert.That(warnings, Is.Empty);
-        });
-    }
+                Assert.That(registry.TryGet("test:quality", out AttributeDefinition<float>? definition), Is.True);
+                Assert.That(definition!.Targets, Is.EqualTo(AttributeTarget.ItemStack | AttributeTarget.BlockEntity));
+                Assert.That(definition.TransferPolicy, Is.EqualTo(AttributeTransferPolicy.WeightedAverage));
+                Assert.That(definition.IsValid(2f), Is.True);
+                Assert.That(definition.IsValid(2.1f), Is.False);
+                Assert.That(definition.IsValid(float.NaN), Is.False);
+                Assert.That(warnings, Is.Empty);
+            });
+        }
 
-    [Test]
-    public void SupportsBuiltInSerializableTypes()
-    {
-        Assert.Multiple(() =>
+        [Test]
+        public void SupportsBuiltInSerializableTypes()
         {
-            Assert.That(Load("""
+            Assert.Multiple(() =>
+            {
+                Assert.That(Load("""
             [
               {"code":"i","type":"int","defaultValue":3,"targets":["Entity"]},
               {"code":"l","type":"long","defaultValue":9223372036854775807,"targets":["Entity"]},
@@ -51,41 +51,41 @@ public sealed class JsonAttributeDefinitionTests
               {"code":"s","type":"string","defaultValue":"2026-01-01T00:00:00Z","targets":["Entity"]}
             ]
             """), Is.EqualTo(5));
-            Assert.That(registry.TryGet<int>("test:i", out _), Is.True);
-            Assert.That(registry.TryGet("test:l", out AttributeDefinition<long>? large), Is.True);
-            Assert.That(large!.DefaultValue, Is.EqualTo(long.MaxValue));
-            Assert.That(registry.TryGet<double>("test:d", out _), Is.True);
-            Assert.That(registry.TryGet<bool>("test:b", out _), Is.True);
-            Assert.That(registry.TryGet("test:s", out AttributeDefinition<string>? label), Is.True);
-            Assert.That(label!.DefaultValue, Is.EqualTo("2026-01-01T00:00:00Z"));
-        });
-    }
+                Assert.That(registry.TryGet<int>("test:i", out _), Is.True);
+                Assert.That(registry.TryGet("test:l", out AttributeDefinition<long>? large), Is.True);
+                Assert.That(large!.DefaultValue, Is.EqualTo(long.MaxValue));
+                Assert.That(registry.TryGet<double>("test:d", out _), Is.True);
+                Assert.That(registry.TryGet<bool>("test:b", out _), Is.True);
+                Assert.That(registry.TryGet("test:s", out AttributeDefinition<string>? label), Is.True);
+                Assert.That(label!.DefaultValue, Is.EqualTo("2026-01-01T00:00:00Z"));
+            });
+        }
 
-    [Test]
-    public void DependenciesCanIncludeAndExcludeDefinitions()
-    {
-        Assert.Multiple(() =>
+        [Test]
+        public void DependenciesCanIncludeAndExcludeDefinitions()
         {
-            Assert.That(Load("""
+            Assert.Multiple(() =>
+            {
+                Assert.That(Load("""
             [
               {"code":"a","type":"int","defaultValue":3,"targets":["Entity"],"requiresMods":{"allOf":["installed"]}},
               {"code":"b","type":"int","defaultValue":3,"targets":["Entity"],"requiresMods":{"noneOf":["installed"]}},
               {"code":"c","type":"int","defaultValue":3,"targets":["Entity"],"requiresMods":{"noneOf":["absent"]}}
             ]
             """), Is.EqualTo(2));
-            Assert.That(registry.Contains("test:a"), Is.True);
-            Assert.That(registry.Contains("test:b"), Is.False);
-            Assert.That(registry.Contains("test:c"), Is.True);
-            Assert.That(warnings, Is.Empty);
-        });
-    }
+                Assert.That(registry.Contains("test:a"), Is.True);
+                Assert.That(registry.Contains("test:b"), Is.False);
+                Assert.That(registry.Contains("test:c"), Is.True);
+                Assert.That(warnings, Is.Empty);
+            });
+        }
 
-    [Test]
-    public void BadEntriesCannotPreventValidSiblingsFromRegistering()
-    {
-        Assert.Multiple(() =>
+        [Test]
+        public void BadEntriesCannotPreventValidSiblingsFromRegistering()
         {
-            Assert.That(Load("""
+            Assert.Multiple(() =>
+            {
+                Assert.That(Load("""
             [
               {"code":"bad","type":"int","defaultValue":9223372036854775808,"targets":["Entity"]},
               {"code":"bad","type":"float","defaultValue":3,"maximum":2,"targets":["Entity"]},
@@ -99,41 +99,39 @@ public sealed class JsonAttributeDefinitionTests
               {"code":"good","type":"int","defaultValue":3,"targets":["Entity"]}
             ]
             """), Is.EqualTo(1));
-            Assert.That(warnings, Has.Count.EqualTo(9));
-            Assert.That(registry.Contains("test:good"), Is.True);
-        });
-    }
+                Assert.That(warnings, Has.Count.EqualTo(9));
+                Assert.That(registry.Contains("test:good"), Is.True);
+            });
+        }
 
-    [Test]
-    public void DuplicateDefinitionsDoNotOverwriteExistingValues()
-    {
-        const string json = """[{"code":"x","type":"int","defaultValue":1,"targets":["Entity"]}]""";
-        Assert.Multiple(() =>
+        [Test]
+        public void DuplicateDefinitionsDoNotOverwriteExistingValues()
         {
-            Assert.That(Load(json), Is.EqualTo(1));
-            Assert.That(Load(json.Replace(":1", ":2")), Is.Zero);
-            Assert.That(registry.TryGet("test:x", out AttributeDefinition<int>? definition), Is.True);
-            Assert.That(definition!.DefaultValue, Is.EqualTo(1));
-            Assert.That(warnings, Has.Count.EqualTo(1));
-        });
-    }
+            const string json = """[{"code":"x","type":"int","defaultValue":1,"targets":["Entity"]}]""";
+            Assert.Multiple(() =>
+            {
+                Assert.That(Load(json), Is.EqualTo(1));
+                Assert.That(Load(json.Replace(":1", ":2")), Is.Zero);
+                Assert.That(registry.TryGet("test:x", out AttributeDefinition<int>? definition), Is.True);
+                Assert.That(definition!.DefaultValue, Is.EqualTo(1));
+                Assert.That(warnings, Has.Count.EqualTo(1));
+            });
+        }
 
-    [TestCase("[")]
-    [TestCase("{}")]
-    [TestCase("[] []")]
-    [TestCase("[{\"code\":\"a\",\"code\":\"b\"}]")]
-    public void InvalidDocumentsAreRejected(string json)
-    {
-        Assert.Multiple(() =>
+        [TestCase("[")]
+        [TestCase("{}")]
+        [TestCase("[] []")]
+        [TestCase("[{\"code\":\"a\",\"code\":\"b\"}]")]
+        public void InvalidDocumentsAreRejected(string json)
         {
-            Assert.That(Load(json), Is.Zero);
-            Assert.That(warnings, Has.Count.EqualTo(1));
-            Assert.That(registry.Definitions, Is.Empty);
-        });
-    }
+            Assert.Multiple(() =>
+            {
+                Assert.That(Load(json), Is.Zero);
+                Assert.That(warnings, Has.Count.EqualTo(1));
+                Assert.That(registry.Definitions, Is.Empty);
+            });
+        }
 
-    private int Load(string json)
-    {
-        return loader.Load(json, "test", warnings.Add);
+        private int Load(string json) => loader.Load(json, "test", warnings.Add);
     }
 }

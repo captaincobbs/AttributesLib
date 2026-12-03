@@ -71,10 +71,7 @@ namespace AttributesLib.PlayerStats.Effects
                 return body;
             }
 
-            private static float AddCredit(float count, BlockEntityBloomery bloomery)
-            {
-                return Credits.TryGetValue(bloomery, out FuelCredit? credit) ? (float)(count + credit.Amount) : count;
-            }
+            private static float AddCredit(float count, BlockEntityBloomery bloomery) => Credits.TryGetValue(bloomery, out FuelCredit? credit) ? (float)(count + credit.Amount) : count;
         }
 
         [HarmonyPatch(typeof(BlockEntityBloomery), nameof(BlockEntityBloomery.ToTreeAttributes))]

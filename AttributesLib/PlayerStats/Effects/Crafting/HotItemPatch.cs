@@ -12,17 +12,11 @@ namespace AttributesLib.PlayerStats.Effects
         internal static bool IsCookedMeat(CollectibleObject collectible)
         {
             string? path = collectible.Code?.Path;
-            if (path is null || !path.EndsWith("-cooked", StringComparison.Ordinal))
-            {
-                return false;
-            }
-
-            if (collectible.Code?.Domain == "game" && path is "redmeat-cooked" or "bushmeat-cooked" or "poultry-cooked" or "fish-cooked" or "fishchunk-cooked")
-            {
-                return true;
-            }
-
-            return Array.Exists(collectible.Attributes?["foodTags"].AsArray<string>() ?? [], tag => tag == "meat");
+            return path is null || !path.EndsWith("-cooked", StringComparison.Ordinal)
+                ? false
+                : collectible.Code?.Domain == "game" && path is "redmeat-cooked" or "bushmeat-cooked" or "poultry-cooked" or "fish-cooked" or "fishchunk-cooked"
+                ? true
+                : Array.Exists(collectible.Attributes?["foodTags"].AsArray<string>() ?? [], tag => tag == "meat");
         }
 
         private static bool Prefix(ItemSlot __0, IPlayer? __1)

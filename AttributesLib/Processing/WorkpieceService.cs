@@ -26,10 +26,7 @@ namespace AttributesLib.Processing
             this.processing = processing;
         }
 
-        public bool HasContributions(ItemStack workpiece)
-        {
-            return workpiece.Attributes.HasAttribute(StorageKey);
-        }
+        public bool HasContributions(ItemStack workpiece) => workpiece.Attributes.HasAttribute(StorageKey);
 
         public void Record(string process, ItemStack workpiece, ItemStack material, int quantity, bool resumeExisting = false)
         {
@@ -88,7 +85,7 @@ namespace AttributesLib.Processing
                 entry.SetString("code", code.ToString());
                 entry.SetInt("class", (int)material.Class);
                 entry.SetInt("quantity", quantity);
-                if (material.Attributes[AttributeStackingPlan.RootKey] is IAttribute root)
+                if (material.Attributes[AttributeStackingPlan.ROOT_KEY] is IAttribute root)
                 {
                     NativeAttributePayload.Validate(root);
                     entry["attributes"] = root.Clone();
@@ -128,17 +125,11 @@ namespace AttributesLib.Processing
 
         private static TreeAttribute? Read(ItemStack stack, string process)
         {
-            if (!stack.Attributes.HasAttribute(StorageKey))
-            {
-                return null;
-            }
-
-            if (stack.Attributes[StorageKey] is not TreeAttribute tree || tree.GetInt("version") != 1 || tree.GetString("process") != process || tree.GetTreeAttribute("materials") is not TreeAttribute entries || entries.Count == 0 || entries.Count > Limit)
-            {
-                throw new ArgumentException("Unknown or incompatible workpiece data.");
-            }
-
-            return tree;
+            return !stack.Attributes.HasAttribute(StorageKey)
+                ? null
+                : stack.Attributes[StorageKey] is not TreeAttribute tree || tree.GetInt("version") != 1 || tree.GetString("process") != process || tree.GetTreeAttribute("materials") is not TreeAttribute entries || entries.Count == 0 || entries.Count > Limit
+                ? throw new ArgumentException("Unknown or incompatible workpiece data.")
+                : tree;
         }
 
         public bool Complete(string process, IWorldAccessor world, ItemStack workpiece, ItemStack product)
@@ -179,7 +170,7 @@ namespace AttributesLib.Processing
                     if (entry["attributes"] is IAttribute root)
                     {
                         NativeAttributePayload.Validate(root);
-                        material.Attributes[AttributeStackingPlan.RootKey] = root.Clone();
+                        material.Attributes[AttributeStackingPlan.ROOT_KEY] = root.Clone();
                     }
 
                     inputs.Add(new(material, material.StackSize));
@@ -203,9 +194,9 @@ namespace AttributesLib.Processing
                 processing.Apply(new(process, inputs, result));
             }
 
-            if (result.Attributes[AttributeStackingPlan.RootKey] is IAttribute resultRoot)
+            if (result.Attributes[AttributeStackingPlan.ROOT_KEY] is IAttribute resultRoot)
             {
-                product.Attributes[AttributeStackingPlan.RootKey] = resultRoot.Clone();
+                product.Attributes[AttributeStackingPlan.ROOT_KEY] = resultRoot.Clone();
             }
             product.Attributes.RemoveAttribute(StorageKey);
             return true;

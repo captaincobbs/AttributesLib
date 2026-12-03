@@ -7,10 +7,7 @@ namespace AttributesLib.PlayerStats
 {
     internal static class PlayerStatMath
     {
-        public static float GetMultiplier(EntityStats? stats, string attribute, float minimum = 0f, float maximum = float.MaxValue)
-        {
-            return ClampFinite(stats?.GetBlended(attribute) ?? 1f, minimum, maximum, 1f);
-        }
+        public static float GetMultiplier(EntityStats? stats, string attribute, float minimum = 0f, float maximum = float.MaxValue) => ClampFinite(stats?.GetBlended(attribute) ?? 1f, minimum, maximum, 1f);
 
         public static float GetAdditive(EntityStats? stats, string attribute)
         {
@@ -18,24 +15,15 @@ namespace AttributesLib.PlayerStats
             return float.IsFinite(value) ? value - 1f : 0f;
         }
 
-        public static float GetProbability(EntityStats? stats, string attribute)
-        {
-            return Math.Clamp(GetAdditive(stats, attribute), 0f, 1f);
-        }
+        public static float GetProbability(EntityStats? stats, string attribute) => Math.Clamp(GetAdditive(stats, attribute), 0f, 1f);
 
-        public static bool GetBoolean(EntityStats? stats, string attribute)
-        {
-            return GetAdditive(stats, attribute) > 0f;
-        }
+        public static bool GetBoolean(EntityStats? stats, string attribute) => GetAdditive(stats, attribute) > 0f;
 
         public static float ClampFinite(float value, float minimum, float maximum, float fallback)
         {
-            if (!float.IsFinite(minimum) || !float.IsFinite(maximum) || minimum > maximum)
-            {
-                throw new ArgumentOutOfRangeException(nameof(minimum));
-            }
-
-            return Math.Clamp(float.IsFinite(value) ? value : float.IsFinite(fallback) ? fallback : 0f, minimum, maximum);
+            return !float.IsFinite(minimum) || !float.IsFinite(maximum) || minimum > maximum
+                ? throw new ArgumentOutOfRangeException(nameof(minimum))
+                : Math.Clamp(float.IsFinite(value) ? value : float.IsFinite(fallback) ? fallback : 0f, minimum, maximum);
         }
 
         public static int ScaleQuantity(Random random, int quantity, double multiplier, int maximum = int.MaxValue)

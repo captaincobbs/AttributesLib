@@ -145,16 +145,10 @@ namespace AttributesLib.Lifecycle
             }
         }
 
-        private static readonly System.Reflection.FieldInfo collectibleApi = AccessTools.Field(typeof(CollectibleObject), "api");
-        private static ICoreAPI? GetApi(BlockCookingContainer pot)
-        {
-            return collectibleApi.GetValue(pot) as ICoreAPI;
-        }
+        private static readonly FieldInfo _collectibleApi = AccessTools.Field(typeof(CollectibleObject), "api");
+        private static ICoreAPI? GetApi(BlockCookingContainer pot) => _collectibleApi.GetValue(pot) as ICoreAPI;
 
-        private static void PrepareCookedProduct(ItemStack output, BlockCookingContainer pot, ItemStack[] inputs)
-        {
-            Apply(GetApi(pot), "game:cooking-pot", [.. inputs.Where(stack => stack is not null && stack.StackSize > 0).Select(stack => new ProcessingInput(stack, stack.StackSize))], output);
-        }
+        private static void PrepareCookedProduct(ItemStack output, BlockCookingContainer pot, ItemStack[] inputs) => Apply(GetApi(pot), "game:cooking-pot", [.. inputs.Where(stack => stack is not null && stack.StackSize > 0).Select(stack => new ProcessingInput(stack, stack.StackSize))], output);
 
         private static void PrepareMealIngredient(ItemStack output, BlockCookingContainer pot, ItemStack[] inputs, int index)
         {

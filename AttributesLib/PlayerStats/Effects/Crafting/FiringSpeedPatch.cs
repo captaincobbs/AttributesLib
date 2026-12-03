@@ -63,10 +63,7 @@ namespace AttributesLib.PlayerStats.Effects
         [HarmonyPatch(typeof(BlockBloomery), nameof(BlockBloomery.OnTryIgniteBlockOver))]
         private static class BloomeryIgnition
         {
-            private static void Prefix(EntityAgent __0, BlockPos __1, out BlockEntityBloomery? __state)
-            {
-                __state = __0.World.Side == EnumAppSide.Server && At(__0, __1) is BlockEntityBloomery { IsBurning: false } bloomery ? bloomery : null;
-            }
+            private static void Prefix(EntityAgent __0, BlockPos __1, out BlockEntityBloomery? __state) => __state = __0.World.Side == EnumAppSide.Server && At(__0, __1) is BlockEntityBloomery { IsBurning: false } bloomery ? bloomery : null;
 
             private static void Postfix(EntityAgent __0, BlockEntityBloomery? __state)
             {
@@ -113,10 +110,7 @@ namespace AttributesLib.PlayerStats.Effects
         [HarmonyPatch(typeof(BlockEntityPitKiln), nameof(BlockEntityPitKiln.TryIgnite))]
         private static class PitIgnition
         {
-            private static void Prefix(BlockEntityPitKiln __instance, IPlayer? __0, out bool __state)
-            {
-                __state = __instance.Api?.Side == EnumAppSide.Server && __0?.Entity is not null && !__instance.Lit;
-            }
+            private static void Prefix(BlockEntityPitKiln __instance, IPlayer? __0, out bool __state) => __state = __instance.Api?.Side == EnumAppSide.Server && __0?.Entity is not null && !__instance.Lit;
 
             private static void Postfix(BlockEntityPitKiln __instance, IPlayer? __0, bool __state)
             {
@@ -138,10 +132,7 @@ namespace AttributesLib.PlayerStats.Effects
         [HarmonyPatch(typeof(BlockEntityPitKiln), nameof(BlockEntityPitKiln.Initialize))]
         private static class PitInitialize
         {
-            private static void Prefix(BlockEntityPitKiln __instance, out double __state)
-            {
-                __state = __instance.Lit ? PitDeadline(__instance) : 0d;
-            }
+            private static void Prefix(BlockEntityPitKiln __instance, out double __state) => __state = __instance.Lit ? PitDeadline(__instance) : 0d;
 
             private static void Postfix(BlockEntityPitKiln __instance, ICoreAPI __0, double __state)
             {

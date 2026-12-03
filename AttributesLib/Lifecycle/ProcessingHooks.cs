@@ -1,11 +1,11 @@
 using System;
 using System.Collections.Generic;
+using System.Diagnostics.CodeAnalysis;
 using System.Linq;
 using System.Reflection;
 using System.Reflection.Emit;
 
 using AttributesLib.Definitions;
-using AttributesLib.Processing;
 using AttributesLib.Stacking;
 using AttributesLib.Transfers;
 
@@ -75,7 +75,7 @@ namespace AttributesLib.Lifecycle
 
                 ItemStack product = template.Clone();
                 attributes.Processing.Apply(new("game:smelting", [new(input, properties.SmeltedRatio)], product));
-                return !AttributeStackingService.SamePayload(product.Attributes[AttributeStackingPlan.RootKey], template.Attributes[AttributeStackingPlan.RootKey]) || !AttributeStackingService.SamePayload(output.Attributes[AttributeStackingPlan.RootKey], product.Attributes[AttributeStackingPlan.RootKey]);
+                return !AttributeStackingService.SamePayload(product.Attributes[AttributeStackingPlan.ROOT_KEY], template.Attributes[AttributeStackingPlan.ROOT_KEY]) || !AttributeStackingService.SamePayload(output.Attributes[AttributeStackingPlan.ROOT_KEY], product.Attributes[AttributeStackingPlan.ROOT_KEY]);
             }
             catch (Exception exception)
             {
@@ -87,8 +87,8 @@ namespace AttributesLib.Lifecycle
         [HarmonyPatch(typeof(CollectibleObject), nameof(CollectibleObject.CanSmelt))]
         internal static class SmeltCompatibilityPatch
         {
-            private static void Postfix(CollectibleObject __instance, IWorldAccessor __0,
-                ItemStack __2, ItemStack? __3, ref bool __result)
+            [SuppressMessage("Style", "IDE1006:Naming Styles")]
+            private static void Postfix(CollectibleObject __instance, IWorldAccessor __0, ItemStack __2, ItemStack? __3, ref bool __result)
             {
                 if (__result && RequiresEmptyOutput(__instance, __0, __2, __3))
                 {
@@ -100,10 +100,8 @@ namespace AttributesLib.Lifecycle
         [HarmonyPatch(typeof(CollectibleObject), nameof(CollectibleObject.DoSmelt))]
         internal static class SmeltingPatch
         {
-            private static bool Prefix(CollectibleObject __instance, IWorldAccessor __0, ItemSlot __2, ItemSlot __3)
-            {
-                return !RequiresEmptyOutput(__instance, __0, __2?.Itemstack, __3?.Itemstack);
-            }
+            [SuppressMessage("Style", "IDE1006:Naming Styles")]
+            private static bool Prefix(CollectibleObject __instance, IWorldAccessor __0, ItemSlot __2, ItemSlot __3) => !RequiresEmptyOutput(__instance, __0, __2?.Itemstack, __3?.Itemstack);
 
             private static IEnumerable<CodeInstruction> Transpiler(IEnumerable<CodeInstruction> instructions)
             {
@@ -123,10 +121,7 @@ namespace AttributesLib.Lifecycle
         }
 
         private static void PrepareSmelted(ItemStack product, IWorldAccessor world, ItemSlot input,
-            CombustibleProperties properties)
-        {
-            Apply(world, "game:smelting", input.Itemstack, properties.SmeltedRatio, product);
-        }
+            CombustibleProperties properties) => Apply(world, "game:smelting", input.Itemstack, properties.SmeltedRatio, product);
 
         [HarmonyPatch(typeof(BlockEntityQuern), "grindInput")]
         internal static class QuernPatch
@@ -151,10 +146,7 @@ namespace AttributesLib.Lifecycle
             }
         }
 
-        private static void PrepareGround(ItemStack product, BlockEntityQuern quern)
-        {
-            Apply(quern.Api?.World, "game:quern", quern.InputSlot?.Itemstack, 1, product);
-        }
+        private static void PrepareGround(ItemStack product, BlockEntityQuern quern) => Apply(quern.Api?.World, "game:quern", quern.InputSlot?.Itemstack, 1, product);
 
         private static int CheckQuernQuantity(CollectibleObject collectible, ItemStack destination,
             ItemStack product, EnumMergePriority priority)
@@ -162,8 +154,8 @@ namespace AttributesLib.Lifecycle
             int quantity = collectible.GetMergableQuantity(destination, product, priority);
             if (AttributeStackingService.HasData(destination) || AttributeStackingService.HasData(product))
             {
-                if (!AttributeStackingService.SamePayload(destination.Attributes[AttributeStackingPlan.RootKey],
-                    product.Attributes[AttributeStackingPlan.RootKey]) || quantity < product.StackSize)
+                if (!AttributeStackingService.SamePayload(destination.Attributes[AttributeStackingPlan.ROOT_KEY],
+                    product.Attributes[AttributeStackingPlan.ROOT_KEY]) || quantity < product.StackSize)
                 {
                     return 0;
                 }
@@ -175,6 +167,7 @@ namespace AttributesLib.Lifecycle
         [HarmonyPatch(typeof(BlockEntityOven), "IncrementallyBake")]
         internal static class OvenPatch
         {
+            [SuppressMessage("CodeQuality", "IDE0051")]
             private static IEnumerable<CodeInstruction> Transpiler(IEnumerable<CodeInstruction> instructions)
             {
                 List<CodeInstruction> code = [.. instructions];
@@ -210,12 +203,7 @@ namespace AttributesLib.Lifecycle
         {
             int[] matches = [.. code.Select((instruction, index) => (instruction, index))
                 .Where(pair => predicate(pair.instruction)).Select(pair => pair.index)];
-            if (matches.Length != 1)
-            {
-                throw new InvalidOperationException("Processing hook signature changed.");
-            }
-
-            return matches[0];
+            return matches.Length != 1 ? throw new InvalidOperationException("Processing hook signature changed.") : matches[0];
         }
     }
 }

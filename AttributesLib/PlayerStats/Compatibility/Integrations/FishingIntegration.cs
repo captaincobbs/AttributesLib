@@ -48,12 +48,7 @@ namespace AttributesLib.PlayerStats.Compatibility.Integrations
                 }
             }
 
-            if (matches != 2)
-            {
-                throw new InvalidOperationException("Expected two baiting timestamp writes.");
-            }
-
-            return code;
+            return matches != 2 ? throw new InvalidOperationException("Expected two baiting timestamp writes.") : code;
         }
 
         private static void RecordBait(BlockEntity trap, IPlayer player)
@@ -77,10 +72,7 @@ namespace AttributesLib.PlayerStats.Compatibility.Integrations
             return code;
         }
 
-        private static float TrapInterval(float original, BlockEntity trap)
-        {
-            return Traps.TryGetValue(trap, out TrapState? state) ? original / Math.Max(0.05f, state.Speed) : original;
-        }
+        private static float TrapInterval(float original, BlockEntity trap) => Traps.TryGetValue(trap, out TrapState? state) ? original / Math.Max(0.05f, state.Speed) : original;
 
         private static void SaveTrap(BlockEntity __instance, ITreeAttribute __0)
         {
@@ -90,10 +82,7 @@ namespace AttributesLib.PlayerStats.Compatibility.Integrations
             }
         }
 
-        private static void LoadTrap(BlockEntity __instance, ITreeAttribute __0)
-        {
-            Traps.GetOrCreateValue(__instance).Speed = PlayerEffectPersistence.ReadVersionedFloat(__0, TrapSpeedKey, 1f, 0.05f, float.MaxValue);
-        }
+        private static void LoadTrap(BlockEntity __instance, ITreeAttribute __0) => Traps.GetOrCreateValue(__instance).Speed = PlayerEffectPersistence.ReadVersionedFloat(__0, TrapSpeedKey, 1f, 0.05f, float.MaxValue);
 
         private static List<CodeInstruction> NetWear(IEnumerable<CodeInstruction> instructions)
         {

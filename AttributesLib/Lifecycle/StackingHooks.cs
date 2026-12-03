@@ -1,6 +1,7 @@
 ﻿using System;
 using System.Collections.Concurrent;
 using System.Collections.Generic;
+using System.Diagnostics.CodeAnalysis;
 using System.Reflection;
 
 using AttributesLib.Stacking;
@@ -15,15 +16,12 @@ namespace AttributesLib.Lifecycle
     internal static class StackingHooks
     {
         // Only active during vanilla's merge-quantity query, not arbitrary stack equality.
-        [ThreadStatic] private static Comparison? comparison;
-        private const int MaximumPlannedQuantity = 256;
-        [ThreadStatic] private static int queryDepth;
-        private static readonly ConcurrentDictionary<Type, bool> vanillaMerge = new();
+        [ThreadStatic] private static Comparison? _comparison;
+        private const int MAXIMUM_PLANNED_QUANTITY = 256;
+        [ThreadStatic] private static int _queryDepth;
+        private static readonly ConcurrentDictionary<Type, bool> _vanillaMerge = new();
 
-        private static bool UsesVanillaMerge(CollectibleObject collectible)
-        {
-            return vanillaMerge.GetOrAdd(collectible.GetType(), type => type.GetMethod(nameof(CollectibleObject.TryMergeStacks), [typeof(ItemStackMergeOperation)])?.DeclaringType == typeof(CollectibleObject));
-        }
+        private static bool UsesVanillaMerge(CollectibleObject collectible) => _vanillaMerge.GetOrAdd(collectible.GetType(), type => type.GetMethod(nameof(CollectibleObject.TryMergeStacks), [typeof(ItemStackMergeOperation)])?.DeclaringType == typeof(CollectibleObject));
 
         [HarmonyPatch]
         internal static class QueryScopePatch
@@ -34,17 +32,19 @@ namespace AttributesLib.Lifecycle
                 yield return AccessTools.Method(typeof(ItemSlot), "ActivateSlotLeftClick");
             }
 
+            [SuppressMessage("Style", "IDE1006:Naming Styles")]
             private static void Prefix(out int? __state)
             {
-                __state = queryDepth;
-                queryDepth++;
+                __state = _queryDepth;
+                _queryDepth++;
             }
 
+            [SuppressMessage("Style", "IDE1006:Naming Styles")]
             private static Exception? Finalizer(Exception? __exception, int? __state)
             {
                 if (__state.HasValue)
                 {
-                    queryDepth = __state.Value;
+                    _queryDepth = __state.Value;
                 }
                 return __exception;
             }
@@ -55,11 +55,12 @@ namespace AttributesLib.Lifecycle
         [HarmonyPatch(typeof(CollectibleObject), nameof(CollectibleObject.GetMergableQuantity))]
         internal static class QuantityPatch
         {
+            [SuppressMessage("Style", "IDE1006:Naming Styles")]
             private static bool Prefix(CollectibleObject __instance, ItemStack __0, ItemStack __1, ICoreAPI ___api, ref int __result, out Comparison? __state)
             {
-                __state = comparison;
-                comparison = null;
-                if (queryDepth == 0 || !AttributeStackingService.HasData(__0) && !AttributeStackingService.HasData(__1) || !UsesVanillaMerge(__instance) || !GameHooks.TryGet(___api, out AttributesAPI? attributes) || attributes is null)
+                __state = _comparison;
+                _comparison = null;
+                if (_queryDepth == 0 || !AttributeStackingService.HasData(__0) && !AttributeStackingService.HasData(__1) || !UsesVanillaMerge(__instance) || !GameHooks.TryGet(___api, out AttributesAPI? attributes) || attributes is null)
                 {
                     return true;
                 }
@@ -71,13 +72,14 @@ namespace AttributesLib.Lifecycle
                     return false;
                 }
 
-                comparison = new(__0!, __1!);
+                _comparison = new(__0!, __1!);
                 return true;
             }
 
+            [SuppressMessage("Style", "IDE1006:Naming Styles")]
             private static Exception? Finalizer(Exception? __exception, Comparison? __state)
             {
-                comparison = __state;
+                _comparison = __state;
                 return __exception;
             }
         }
@@ -85,15 +87,16 @@ namespace AttributesLib.Lifecycle
         [HarmonyPatch(typeof(CollectibleObject), nameof(CollectibleObject.Equals), [typeof(ItemStack), typeof(ItemStack), typeof(string[])])]
         internal static class EqualityPatch
         {
+            [SuppressMessage("Style", "IDE1006:Naming Styles")]
             private static void Prefix(ItemStack __0, ItemStack __1, ref string[] __2)
             {
-                if (comparison is not { } scope || !ReferenceEquals(scope.Sink, __0) || !ReferenceEquals(scope.Source, __1))
+                if (_comparison is not { } scope || !ReferenceEquals(scope.Sink, __0) || !ReferenceEquals(scope.Source, __1))
                 {
                     return;
                 }
 
                 string[] existing = __2 ?? [];
-                if (Array.IndexOf(existing, AttributeStackingPlan.RootKey) >= 0)
+                if (Array.IndexOf(existing, AttributeStackingPlan.ROOT_KEY) >= 0)
                 {
                     return;
                 }
@@ -101,7 +104,7 @@ namespace AttributesLib.Lifecycle
                 // Do not change GlobalConstants.IgnoredStackAttributes or any actual stack.
                 string[] ignored = new string[existing.Length + 1];
                 Array.Copy(existing, ignored, existing.Length);
-                ignored[^1] = AttributeStackingPlan.RootKey;
+                ignored[^1] = AttributeStackingPlan.ROOT_KEY;
                 __2 = ignored;
             }
         }
@@ -109,17 +112,19 @@ namespace AttributesLib.Lifecycle
         [HarmonyPatch(typeof(CollectibleObject), nameof(CollectibleObject.TryMergeStacks))]
         internal static class MergeQueryScopePatch
         {
+            [SuppressMessage("Style", "IDE1006:Naming Styles")]
             private static void Prefix(out int? __state)
             {
-                __state = queryDepth;
-                queryDepth++;
+                __state = _queryDepth;
+                _queryDepth++;
             }
 
+            [SuppressMessage("Style", "IDE1006:Naming Styles")]
             private static Exception? Finalizer(Exception? __exception, int? __state)
             {
                 if (__state.HasValue)
                 {
-                    queryDepth = __state.Value;
+                    _queryDepth = __state.Value;
                 }
                 return __exception;
             }
@@ -130,6 +135,7 @@ namespace AttributesLib.Lifecycle
         [HarmonyPatch(typeof(CollectibleObject), nameof(CollectibleObject.TryMergeStacks))]
         internal static class MergePatch
         {
+            [SuppressMessage("Style", "IDE1006:Naming Styles")]
             private static bool Prefix(CollectibleObject __instance, ItemStackMergeOperation __0, ICoreAPI ___api, out MergeState? __state)
             {
                 __state = null;
@@ -140,8 +146,8 @@ namespace AttributesLib.Lifecycle
                     return true;
                 }
 
-                IAttribute sinkRoot = sink!.Attributes[AttributeStackingPlan.RootKey];
-                IAttribute sourceRoot = source!.Attributes[AttributeStackingPlan.RootKey];
+                IAttribute sinkRoot = sink!.Attributes[AttributeStackingPlan.ROOT_KEY];
+                IAttribute sourceRoot = source!.Attributes[AttributeStackingPlan.ROOT_KEY];
                 if (AttributeStackingService.SamePayload(sinkRoot, sourceRoot))
                 {
                     return true;
@@ -149,7 +155,7 @@ namespace AttributesLib.Lifecycle
 
                 int maximum = Math.Min(__0!.RequestedQuantity,
                     Math.Min(source.StackSize, __instance.MaxStackSize - sink.StackSize));
-                if (maximum <= 0 || maximum > MaximumPlannedQuantity)
+                if (maximum is <= 0 or > MAXIMUM_PLANNED_QUANTITY)
                 {
                     __0.MovedQuantity = 0;
                     __0.MovableQuantity = 0;
@@ -175,6 +181,7 @@ namespace AttributesLib.Lifecycle
                 return true;
             }
 
+            [SuppressMessage("Style", "IDE1006:Naming Styles")]
             private static void Postfix(ItemStackMergeOperation __0, MergeState? __state)
             {
                 if (__state is null || __0.MovedQuantity <= 0 ||
@@ -185,7 +192,7 @@ namespace AttributesLib.Lifecycle
 
                 ItemStack? sink = __0.SinkSlot?.Itemstack;
                 ItemStack? source = __0.SourceSlot?.Itemstack;
-                if (!ReferenceEquals(sink, __state.Destination) || sink is null || sink.StackSize != __state.DestinationQuantity + __0.MovedQuantity || (source?.StackSize ?? 0) != __state.SourceQuantity - __0.MovedQuantity || source is not null && (source.Class != __state.SourceClass || source.Id != __state.SourceId) || !AttributeStackingService.SamePayload(sink.Attributes[AttributeStackingPlan.RootKey], __state.OriginalRoot))
+                if (!ReferenceEquals(sink, __state.Destination) || sink is null || sink.StackSize != __state.DestinationQuantity + __0.MovedQuantity || (source?.StackSize ?? 0) != __state.SourceQuantity - __0.MovedQuantity || source is not null && (source.Class != __state.SourceClass || source.Id != __state.SourceId) || !AttributeStackingService.SamePayload(sink.Attributes[AttributeStackingPlan.ROOT_KEY], __state.OriginalRoot))
                 {
                     return; // A custom merge must have changed the state, do not overwrite its metadata
                 }

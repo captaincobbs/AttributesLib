@@ -26,9 +26,6 @@ namespace AttributesLib.Interactions
             return new AttributeInteractionAction(_ => throw new InvalidOperationException("Staged action must be bound through the action registry."), null, prepare);
         }
 
-        internal AttributeInteractionAction BindExecution(Func<AttributeInteractionContext, Func<AttributeInteractionTransaction, bool>, bool> execute)
-        {
-            return Prepare is { } prepare ? new AttributeInteractionAction(context => execute(context, prepare), null, prepare) : this;
-        }
+        internal AttributeInteractionAction BindExecution(Func<AttributeInteractionContext, Func<AttributeInteractionTransaction, bool>, bool> execute) => Prepare is { } prepare ? new AttributeInteractionAction(context => execute(context, prepare), null, prepare) : this;
     }
 }

@@ -110,17 +110,9 @@ namespace AttributesLib.PlayerStats.Combat
                 return PlayerStatCodes.MechanicalResistance;
             }
 
-            if (tags is not null && attacker.Tags.Overlaps(tags.RustCreature))
-            {
-                return PlayerStatCodes.RustedResistance;
-            }
-
-            if (tags is not null && attacker.Tags.Overlaps(tags.Animal))
-            {
-                return PlayerStatCodes.AnimalResistance;
-            }
-
-            return null;
+            return tags is not null && attacker.Tags.Overlaps(tags.RustCreature)
+                ? PlayerStatCodes.RustedResistance
+                : tags is not null && attacker.Tags.Overlaps(tags.Animal) ? PlayerStatCodes.AnimalResistance : null;
         }
 
         internal static string? GetTypeResistance(EnumDamageType damageType)
@@ -147,12 +139,9 @@ namespace AttributesLib.PlayerStats.Combat
 
         private static float RemainingDamage(EntityPlayer player, string? stat)
         {
-            if (stat is null)
-            {
-                return 1f;
-            }
-
-            return 1f - Math.Clamp(PlayerStatHooks.ReadStat(player.Stats, stat) - 1f, MinimumResistance - 1f, MaximumResistance - 1f);
+            return stat is null
+                ? 1f
+                : 1f - Math.Clamp(PlayerStatHooks.ReadStat(player.Stats, stat) - 1f, MinimumResistance - 1f, MaximumResistance - 1f);
         }
     }
 }

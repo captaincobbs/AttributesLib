@@ -43,9 +43,6 @@ namespace AttributesLib.PlayerStats.Effects
             return body;
         }
 
-        private static float Adjust(float amount, EntityAgent eater)
-        {
-            return amount > 0f ? amount * Multiplier(eater, PlayerStatCodes.IntoxicationPenalty) : amount;
-        }
+        private static float Adjust(float amount, EntityAgent eater) => amount > 0f ? amount * Multiplier(eater, PlayerStatCodes.IntoxicationPenalty) : amount;
     }
 }

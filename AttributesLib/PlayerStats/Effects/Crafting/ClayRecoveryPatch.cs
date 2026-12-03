@@ -41,15 +41,9 @@ namespace AttributesLib.PlayerStats.Effects
         [HarmonyPatch(typeof(BlockEntityClayForm), nameof(BlockEntityClayForm.PutClay))]
         private static class InitialClay
         {
-            private static void Prefix(ItemSlot slot, out int __state)
-            {
-                __state = slot.StackSize;
-            }
+            private static void Prefix(ItemSlot slot, out int __state) => __state = slot.StackSize;
 
-            private static void Postfix(BlockEntityClayForm __instance, ItemSlot slot, int __state)
-            {
-                Record(__instance, __state - slot.StackSize);
-            }
+            private static void Postfix(BlockEntityClayForm __instance, ItemSlot slot, int __state) => Record(__instance, __state - slot.StackSize);
         }
 
         [HarmonyPatch(typeof(ItemClay), nameof(ItemClay.OnHeldInteractStop))]
@@ -131,12 +125,7 @@ namespace AttributesLib.PlayerStats.Effects
 
         internal static int WholePiecesToRefund(int piecesSpent, float fraction)
         {
-            if (piecesSpent <= 0 || !float.IsFinite(fraction))
-            {
-                return 0;
-            }
-
-            return (int)Math.Floor(piecesSpent * Math.Clamp((double)fraction, 0d, 1d));
+            return piecesSpent <= 0 || !float.IsFinite(fraction) ? 0 : (int)Math.Floor(piecesSpent * Math.Clamp((double)fraction, 0d, 1d));
         }
 
         private sealed class ClayCost

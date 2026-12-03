@@ -11,9 +11,6 @@ namespace AttributesLib.Transfers.Handlers
     {
         public Type ValueType => typeof(T);
 
-        public T Calculate(IReadOnlyList<(T Value, double Weight)> inputs, AttributeTransferPolicy policy)
-        {
-            return AttributeTransferCalculator.CalculateNumeric(inputs, policy);
-        }
+        public T Calculate(IReadOnlyList<(T Value, double Weight)> inputs, AttributeTransferPolicy policy) => AttributeTransferCalculator.CalculateNumeric(inputs, policy);
     }
 }
