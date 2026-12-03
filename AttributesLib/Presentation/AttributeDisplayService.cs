@@ -97,12 +97,19 @@ namespace AttributesLib.Presentation
             }
         }
 
-        public IReadOnlyList<AttributeDisplayLine> GetLines(params IAttributeStore[] stores)
+        public IReadOnlyList<AttributeDisplayLine> GetLines(params IAttributeStore[] stores) => GetLines(false, stores);
+
+        private IReadOnlyList<AttributeDisplayLine> GetLines(bool extraInfo, IAttributeStore[] stores)
         {
             ArgumentNullException.ThrowIfNull(stores);
             List<AttributeDisplayLine> lines = [];
             foreach (AttributeDisplayDefinition display in ordered ?? Sort())
             {
+                if (display.ExtraInfoOnly && !extraInfo)
+                {
+                    continue;
+                }
+
                 if (!registry.TryGet(display.Attribute, out IAttributeDefinition? definition) || definition is null)
                 {
                     Report(display.Attribute, "No registered attribute definition.");
@@ -132,7 +139,47 @@ namespace AttributesLib.Presentation
                 }
             }
 
+            if (extraInfo)
+            {
+                AppendStoredAttributes(lines, stores);
+            }
+
             return lines;
+        }
+
+        private void AppendStoredAttributes(List<AttributeDisplayLine> lines, IAttributeStore[] stores)
+        {
+            foreach (IAttributeDefinition definition in registry.Definitions.OrderBy(definition => definition.Code, StringComparer.Ordinal))
+            {
+                if (displays.ContainsKey(definition.Code))
+                {
+                    continue;
+                }
+
+                foreach (IAttributeStore store in stores)
+                {
+                    if (store is null || (definition.Targets & store.Target) == 0)
+                    {
+                        continue;
+                    }
+
+                    try
+                    {
+                        object? value = definition.ReadRequirementValue(store, false);
+                        if (value is not null && definition.IsValid(value) &&
+                            (definition.HasValue(store) || !Equals(value, definition.DefaultValue)))
+                        {
+                            string text = Convert.ToString(value, CultureInfo.CurrentCulture) ?? "";
+                            lines.Add(new(definition.Code, Localize("attributeslib:display-attributes", "Attributes"), definition.Code, text, null, null, false));
+                            break;
+                        }
+                    }
+                    catch (Exception exception)
+                    {
+                        Report(definition.Code, exception.Message);
+                    }
+                }
+            }
         }
 
         private void Report(string code, string message)
@@ -193,7 +240,20 @@ namespace AttributesLib.Presentation
                 }
             }
 
-            return new AttributeDisplayLine(display.Attribute, display.Category is null ? null : Localize(display.Category), Localize(display.Name), formatted, display.Description is null ? null : Localize(display.Description), color, display.ValueOnly);
+            string? source = display.Source;
+            if (display.SourceAttribute is { } sourceCode && registry.TryGet(sourceCode, out IAttributeDefinition? sourceDefinition) &&
+                sourceDefinition is not null && (sourceDefinition.Targets & store.Target) != 0 &&
+                sourceDefinition.ReadRequirementValue(store, false) is string { Length: > 0 } storedSource)
+            {
+                source = storedSource;
+            }
+
+            return new AttributeDisplayLine(display.Attribute, display.Category is null ? null : Localize(display.Category),
+                Localize(display.Name), formatted, display.Description is null ? null : Localize(display.Description), color, display.ValueOnly)
+            {
+                ValueFirst = display.ValueFirst,
+                Source = source is null ? null : Localize(source)
+            };
         }
 
         private static decimal? Numeric(object value)
@@ -252,11 +312,13 @@ namespace AttributesLib.Presentation
             return formatted is not null && display.Unit is { } unit ? formatted + " " + Localize(unit) : formatted;
         }
 
-        public string GetText(bool includeDescriptions, params IAttributeStore[] stores)
+        public string GetText(bool includeDescriptions, params IAttributeStore[] stores) => GetHoverText(includeDescriptions, false, stores);
+
+        internal string GetHoverText(bool includeDescriptions, bool extraInfo, params IAttributeStore[] stores)
         {
             StringBuilder text = new();
             string? category = null;
-            foreach (AttributeDisplayLine line in GetLines(stores))
+            foreach (AttributeDisplayLine line in GetLines(extraInfo, stores))
             {
                 if (line.Category != category)
                 {
@@ -273,12 +335,25 @@ namespace AttributesLib.Presentation
                     value = $"<font color=\"{line.Color}\">{value}</font>";
                 }
 
-                if (!line.ValueOnly)
+                if (line.ValueOnly)
                 {
-                    text.Append(Escape(line.Name)).Append(": ");
+                    text.Append(value);
+                }
+                else if (line.ValueFirst)
+                {
+                    text.Append(value).Append(' ').Append(Escape(line.Name));
+                }
+                else
+                {
+                    text.Append(Escape(line.Name)).Append(": ").Append(value);
                 }
 
-                text.AppendLine(value);
+                if (line.Source is { } source)
+                {
+                    text.Append(' ').Append(Escape(Localize("attributeslib:display-from", "from"))).Append(' ').Append(Escape(source));
+                }
+
+                text.AppendLine();
                 if (includeDescriptions && !string.IsNullOrEmpty(line.Description))
                 {
                     text.AppendLine(Escape(line.Description));

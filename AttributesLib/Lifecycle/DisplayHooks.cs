@@ -106,7 +106,7 @@ namespace AttributesLib.Lifecycle
         [HarmonyPatch(typeof(ItemStack), nameof(ItemStack.GetDescription))]
         internal static class ItemDescriptionPatch
         {
-            private static void Postfix(ItemStack __instance, IWorldAccessor __0, ref string __result)
+            private static void Postfix(ItemStack __instance, IWorldAccessor __0, bool __2, ref string __result)
             {
                 if (!TryGet(__0, out AttributesAPI? attributes) || attributes is null || __instance?.Collectible is null)
                 {
@@ -115,7 +115,7 @@ namespace AttributesLib.Lifecycle
 
                 try
                 {
-                    __result = Append(__result, attributes.Displays.GetText(true, attributes.GetStore(__instance)));
+                    __result = Append(__result, attributes.HoverDisplays.GetHoverText(true, __2 || attributes.ShowExtraInfo, attributes.GetStore(__instance)));
                 }
                 catch (Exception exception)
                 {
@@ -184,8 +184,8 @@ namespace AttributesLib.Lifecycle
                 IAttributeStore intrinsic = attributes.GetBlockDefinitionDisplayStore(block, position);
                 BlockEntity? blockEntity = world.BlockAccessor.GetBlockEntity(position);
                 string extra = blockEntity?.GetBehavior<BlockEntityAttributeBehavior>() is not null
-                    ? attributes.Displays.GetText(false, attributes.GetStore(blockEntity), intrinsic)
-                    : attributes.Displays.GetText(false, intrinsic);
+                    ? attributes.HoverDisplays.GetHoverText(false, attributes.ShowExtraInfo, attributes.GetStore(blockEntity), intrinsic)
+                    : attributes.HoverDisplays.GetHoverText(false, attributes.ShowExtraInfo, intrinsic);
                 return Append(original, extra);
             }
             catch (Exception exception)
@@ -205,7 +205,8 @@ namespace AttributesLib.Lifecycle
 
             try
             {
-                return Append(original, attributes.Displays.GetText(false, attributes.GetStore(entity, AttributeSynchronization.Synchronized)));
+                return Append(original, attributes.HoverDisplays.GetHoverText(false, attributes.ShowExtraInfo,
+                    attributes.GetStore(entity, AttributeSynchronization.Synchronized)));
             }
             catch (Exception exception)
             {

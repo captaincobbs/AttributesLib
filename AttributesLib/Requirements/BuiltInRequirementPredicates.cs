@@ -128,7 +128,7 @@ namespace AttributesLib.Requirements
                     return null;
                 }
 
-                registry.TryCreateTagSet(out TagSetFast expected, new[] { tag }.AsSpan());
+                registry.TryCreateTagSet(out TagSetFast expected, [tag]);
                 return expected.IsEmpty ? null : entity.Tags.Overlaps(expected);
             }
 
@@ -142,7 +142,7 @@ namespace AttributesLib.Requirements
                 return null;
             }
 
-            collectibleRegistry.TryCreateTagSet(out TagSet expectedCollectible, new[] { tag }.AsSpan());
+            collectibleRegistry.TryCreateTagSet(out TagSet expectedCollectible, [tag]);
             return expectedCollectible.IsEmpty ? null : collectible.GetTags(stack.Clone()).Overlaps(expectedCollectible);
         }
 

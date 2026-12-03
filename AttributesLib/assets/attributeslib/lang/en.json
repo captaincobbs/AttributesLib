@@ -3,5 +3,7 @@
   "display-no": "No",
   "display-hours": "h",
   "display-minutes": "min",
-  "display-seconds": "s"
+  "display-seconds": "s",
+  "display-attributes": "Attributes",
+  "display-from": "from"
 }

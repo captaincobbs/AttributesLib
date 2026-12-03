@@ -14,6 +14,7 @@ using AttributesLib.Storage;
 using AttributesLib.Transfers;
 using AttributesLib.Transfers.Handlers;
 
+using Vintagestory.API.Client;
 using Vintagestory.API.Common;
 using Vintagestory.API.Common.Entities;
 using Vintagestory.API.Config;
@@ -42,6 +43,8 @@ namespace AttributesLib
 
         private readonly AttributeDisplayService displays;
         public IAttributeDisplayService Displays => displays;
+        internal AttributeDisplayService HoverDisplays => displays;
+        internal bool ShowExtraInfo => api is ICoreClientAPI client && client.Settings.Bool.Get("extendedDebugInfo", false);
         public IAttributeInteractionService Interactions { get; }
         public IAttributeInteractionRegistry InteractionRegistry => interactionRegistry;
         public IAttributeRegistry Registry => registry;

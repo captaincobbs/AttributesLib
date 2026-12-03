@@ -101,7 +101,8 @@ namespace AttributesLib.Presentation
 
             Fields(options, "name", "description", "category", "categoryOrder", "order", "format", "precision", "unit",
                 "color", "colorRules", "hideDefault", "hideAbsent", "useBaseValue", "valueOnly", "localizeValue",
-                "trueText", "falseText", "minimumVisible", "maximumVisible", "targets");
+                "trueText", "falseText", "minimumVisible", "maximumVisible", "targets",
+                "valueFirst", "extraInfoOnly", "source", "sourceAttribute");
             List<AttributeDisplayColorRule> colors = [];
             if (options["colorRules"] is JToken rules)
             {
@@ -152,6 +153,10 @@ namespace AttributesLib.Presentation
                 HideAbsent = Boolean(options, "hideAbsent", true),
                 UseBaseValue = Boolean(options, "useBaseValue", false),
                 ValueOnly = Boolean(options, "valueOnly", false),
+                ValueFirst = Boolean(options, "valueFirst", false),
+                ExtraInfoOnly = Boolean(options, "extraInfoOnly", false),
+                Source = String(options, "source"),
+                SourceAttribute = String(options, "sourceAttribute"),
                 LocalizeValue = Boolean(options, "localizeValue", false),
                 TrueText = String(options, "trueText"),
                 FalseText = String(options, "falseText"),

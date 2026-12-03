@@ -39,6 +39,10 @@ namespace AttributesLib.Presentation
         public bool HideAbsent { get; init; } = true;
         public bool UseBaseValue { get; init; }
         public bool ValueOnly { get; init; }
+        public bool ValueFirst { get; init; }
+        public bool ExtraInfoOnly { get; init; }
+        public string? Source { get; init; }
+        public string? SourceAttribute { get; init; }
         public bool LocalizeValue { get; init; }
         public string? TrueText { get; init; }
         public string? FalseText { get; init; }
@@ -51,5 +55,9 @@ namespace AttributesLib.Presentation
         public Func<AttributeDisplayContext, string>? Formatter { get; init; }
     }
 
-    public sealed record AttributeDisplayLine(string Attribute, string? Category, string Name, string Value, string? Description, string? Color, bool ValueOnly);
+    public sealed record AttributeDisplayLine(string Attribute, string? Category, string Name, string Value, string? Description, string? Color, bool ValueOnly)
+    {
+        public bool ValueFirst { get; init; }
+        public string? Source { get; init; }
+    }
 }

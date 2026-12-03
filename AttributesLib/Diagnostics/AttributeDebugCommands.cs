@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Globalization;
 using System.IO;
 using System.Linq;
 
@@ -7,6 +8,7 @@ using AttributesLib.API;
 using AttributesLib.Behaviors;
 using AttributesLib.Definitions;
 using AttributesLib.Interactions;
+using AttributesLib.PlayerStats.Combat;
 using AttributesLib.Presentation;
 using AttributesLib.Requirements;
 
@@ -27,15 +29,16 @@ namespace AttributesLib.Diagnostics
         {
             CommandArgumentParsers parsers = server.ChatCommands.Parsers;
             IChatCommand command = server.ChatCommands.Create("attributes")
-                .WithDescription("Inspect and edit AttributesLib data.")
+                .WithDescription("Inspect and edit AttributesLib data as a server administrator.")
                 .RequiresPrivilege(Privilege.controlserver)
-                .HandleWith(_ => TextCommandResult.Success("Use /attributes list, inspect, modifiers, set, remove, evaluate, interactions, or validate."));
+                .HandleWith(arguments => Run(_ => TextCommandResult.Success("Use /attributes list, inspect, modifiers, set, remove, playerstat, evaluate, interactions, or validate."), arguments));
 
             Add("list", "List registered attributes.", List, false, parsers.OptionalWord("prefix"));
             Add("inspect", "Show stored, base, and effective values.", Inspect, true, parsers.WordRange("target", Targets), parsers.OptionalWord("attribute"));
             Add("modifiers", "Show the active modifiers for an attribute.", Modifiers, true, parsers.WordRange("target", Targets), parsers.Word("attribute"));
             Add("set", "Set the base value from a JSON literal.", Set, true, parsers.WordRange("target", Targets), parsers.Word("attribute"), parsers.All("value"));
             Add("remove", "Remove a stored base value.", Remove, true, parsers.WordRange("target", Targets), parsers.Word("attribute"));
+            Add("playerstat", "Show your stats or temporarily set [player] <stat> <value or clear>.", PlayerStat, false, parsers.OptionalWord("player or stat"), parsers.OptionalWord("stat or value"), parsers.OptionalWord("value or clear"));
             Add("evaluate", "Evaluate a JSON expression against the selected store.", Evaluate, true, parsers.WordRange("target", Targets), parsers.All("expression"));
             Add("interactions", "List registered interactions.", ListInteractions, false, parsers.OptionalWord("trigger"));
             Add("validate", "Check attribute serializers and display targets.", Validate, false);
@@ -54,6 +57,12 @@ namespace AttributesLib.Diagnostics
 
         private static TextCommandResult Run(OnCommandDelegate handler, TextCommandCallingArgs arguments)
         {
+            Caller caller = arguments.Caller;
+            if (caller.Type != EnumCallerType.Console && (caller.Type != EnumCallerType.Player || caller.Player?.HasPrivilege(Privilege.controlserver) != true))
+            {
+                return TextCommandResult.Error("This command requires a server administrator or the server console.");
+            }
+
             try
             {
                 return handler(arguments);
@@ -130,6 +139,93 @@ namespace AttributesLib.Diagnostics
             IAttributeStore store = GetStore(arguments);
             IAttributeDefinition definition = FindDefinition((string)arguments[1], store);
             return TextCommandResult.Success(store.Remove(definition.Code) ? "Removed the stored value." : "No stored value to remove.");
+        }
+
+        private TextCommandResult PlayerStat(TextCommandCallingArgs arguments)
+        {
+            const string source = "attributeslib:debug";
+            string? first = arguments[0] as string;
+            string? second = arguments[1] as string;
+            string? third = arguments[2] as string;
+            IPlayer? player = arguments.Caller.Player;
+            string? code = first;
+            string? input = second;
+            if (!string.IsNullOrEmpty(third))
+            {
+                player = server.World.AllOnlinePlayers.FirstOrDefault(candidate =>
+                    string.Equals(candidate.PlayerName, first, StringComparison.OrdinalIgnoreCase));
+                if (player is null)
+                {
+                    return TextCommandResult.Error($"No player named {DiagnosticValue.Format(first)}.");
+                }
+
+                code = second;
+                input = third;
+            }
+
+            if (player?.Entity is not { Stats: not null } entity)
+            {
+                return TextCommandResult.Error("Can only be used on a loaded player. Use [player] <stat> <value or clear> from the server console.");
+            }
+
+            ICharacterAttributeStore store = attributes.GetCharacterStore(entity);
+            string playerName = DiagnosticValue.Format(player.PlayerName);
+            if (string.IsNullOrEmpty(code))
+            {
+                string stats = string.Join("\n", entity.Stats.OrderBy(entry => entry.Key, StringComparer.Ordinal)
+                    .Select(entry => $"{DiagnosticValue.Format(entry.Key)} = {DiagnosticValue.Format(entry.Value.GetBlended())}"));
+                return TextCommandResult.Success($"{playerName}:\n{(stats.Length == 0 ? "No active player stats." : stats)}");
+            }
+
+            if (string.Equals(input, "clear", StringComparison.OrdinalIgnoreCase))
+            {
+                store.RemoveModifier(code, source);
+            }
+            else if (!string.IsNullOrEmpty(input))
+            {
+                if (!double.TryParse(input, NumberStyles.Float, CultureInfo.InvariantCulture, out double value))
+                {
+                    return TextCommandResult.Error("Enter a numeric value or clear.");
+                }
+
+                bool isResistance = DamageResistancePatch.IsResistanceStat(code);
+                float minimum = isResistance ? DamageResistancePatch.MinimumResistance : -float.MaxValue;
+                float maximum = isResistance ? DamageResistancePatch.MaximumResistance : float.MaxValue;
+                if (!double.IsFinite(value) || value < minimum || value > maximum)
+                {
+                    return TextCommandResult.Error($"{DiagnosticValue.Format(code)} is out of range. Enter a value from {DiagnosticValue.Format(minimum)} to {DiagnosticValue.Format(maximum)}.");
+                }
+
+                float unmodified = 1f;
+                EntityFloatStats? category = entity.Stats.FirstOrDefault(stat => stat.Key == code).Value;
+                if (category is not null)
+                {
+                    if (category.BlendType is not (EnumStatBlendType.FlatSum or EnumStatBlendType.WeightedSum))
+                    {
+                        return TextCommandResult.Error($"An absolute value cannot be set for the {category.BlendType} blend type.");
+                    }
+
+                    unmodified = 0f;
+                    foreach ((string key, EntityStat<float> stat) in category.ValuesByKey)
+                    {
+                        if (key != source)
+                        {
+                            unmodified += category.BlendType == EnumStatBlendType.WeightedSum ? stat.Value * stat.Weight : stat.Value;
+                        }
+                    }
+                }
+
+                float offset = (float)value - unmodified;
+                if (!float.IsFinite(offset))
+                {
+                    return TextCommandResult.Error($"The requested value is out of range for the current {DiagnosticValue.Format(code)} modifiers.");
+                }
+
+                store.SetModifier(code, source, offset, persistent: false);
+                return TextCommandResult.Success($"{playerName}: {DiagnosticValue.Format(code)} was set to {DiagnosticValue.Format(store.GetEffective(code))}");
+            }
+
+            return TextCommandResult.Success($"{playerName}: {DiagnosticValue.Format(code)} = {DiagnosticValue.Format(store.GetEffective(code))}");
         }
 
         private TextCommandResult Evaluate(TextCommandCallingArgs arguments)
