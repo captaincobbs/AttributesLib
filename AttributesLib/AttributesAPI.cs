@@ -18,6 +18,7 @@ using Vintagestory.API.Client;
 using Vintagestory.API.Common;
 using Vintagestory.API.Common.Entities;
 using Vintagestory.API.Config;
+using Vintagestory.API.Datastructures;
 using Vintagestory.API.MathTools;
 using Vintagestory.API.Server;
 
@@ -120,6 +121,13 @@ namespace AttributesLib
 
             _chunkStorage.ObserveBlock(chunk, PositionKey(captured), block.Code.ToString());
             return new BlockAttributeStore(_registry, _serializers, _chunkStorage, chunk, PositionKey(captured), block.Code.ToString(), () => ReferenceEquals(accessor.GetChunkAtBlockPos(captured), chunk) ? accessor.GetBlock(captured) : null);
+        }
+
+        internal IAttributeStore? GetSavedBlockEntityStore(ITreeAttribute tree)
+        {
+            return tree[BlockEntityAttributeBehavior.STORAGE_KEY] is ITreeAttribute saved
+                ? new TreeAttributeStore(_registry, _serializers, saved, AttributeTarget.BlockEntity)
+                : null;
         }
 
         public IAttributeStore GetStore(ItemSlot slot)

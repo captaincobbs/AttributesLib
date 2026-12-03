@@ -61,5 +61,7 @@
   <PropertyGroup Condition="'$(Configuration)' == 'Release'">
 	<TreatWarningsAsErrors>true</TreatWarningsAsErrors>
 	<EnforceCodeStyleInBuild>true</EnforceCodeStyleInBuild>
+	<GenerateDocumentationFile>true</GenerateDocumentationFile>
+	<NoWarn>$(NoWarn);CS1591</NoWarn>
   </PropertyGroup>
 </Project>

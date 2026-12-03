@@ -1,6 +1,5 @@
 using System;
 using System.Collections.Generic;
-using System.Diagnostics.CodeAnalysis;
 using System.Linq;
 using System.Reflection;
 
@@ -35,7 +34,6 @@ namespace AttributesLib.Lifecycle
         [HarmonyPatch(typeof(Block), nameof(Block.OnBlockPlaced))]
         internal static class PlacementPatch
         {
-            [SuppressMessage("Style", "IDE1006:Naming Styles")]
             private static void Postfix(Block __instance, IWorldAccessor __0, BlockPos __1, ItemStack? __2)
             {
                 if (__0.Side != EnumAppSide.Server || __2 is null || __1 is null || !GameHooks.TryGet(__0, out AttributesAPI? attributes) || attributes is null || __0.BlockAccessor.GetBlock(__1).BlockId != __instance.BlockId || !HasPolicy(attributes, AttributeTarget.ItemStack, AttributeTarget.Block | AttributeTarget.BlockEntity, AttributeTransferKind.Placement))
@@ -83,7 +81,6 @@ namespace AttributesLib.Lifecycle
         [HarmonyPatch(typeof(Block), nameof(Block.OnBlockRemoved))]
         internal static class RemovalPatch
         {
-            [SuppressMessage("Style", "IDE1006:Naming Styles")]
             private static void Postfix(IWorldAccessor __0, BlockPos __1)
             {
                 if (__0.Side != EnumAppSide.Server || __1 is null || !GameHooks.TryGet(__0, out AttributesAPI? attributes) || attributes is null)
@@ -113,11 +110,8 @@ namespace AttributesLib.Lifecycle
         [HarmonyPatch]
         internal static class BreakScopePatch
         {
-            [SuppressMessage("CodeQuality", "IDE0051")]
             private static MethodBase TargetMethod() => AccessTools.Method(typeof(Block), "SpawnDropsAndRemoveBlock");
 
-            [SuppressMessage("CodeQuality", "IDE0051")]
-            [SuppressMessage("Style", "IDE1006:Naming Styles")]
             private static void Prefix(Block __instance, IWorldAccessor __0, BlockPos __1, out BreakScope? __state)
             {
                 __state = _breaking;
@@ -149,8 +143,6 @@ namespace AttributesLib.Lifecycle
                 }
             }
 
-            [SuppressMessage("CodeQuality", "IDE0051")]
-            [SuppressMessage("Style", "IDE1006:Naming Styles")]
             private static Exception? Finalizer(Exception? __exception, BreakScope? __state)
             {
                 _breaking = __state;
@@ -161,7 +153,6 @@ namespace AttributesLib.Lifecycle
         [HarmonyPatch(typeof(Block), nameof(Block.GetDrops))]
         internal static class DropsPatch
         {
-            [SuppressMessage("Style", "IDE1006:Naming Styles")]
             private static void Postfix(Block __instance, IWorldAccessor __0, BlockPos __1, ItemStack[]? __result)
             {
                 if (_breaking is not { } scope || !ReferenceEquals(scope.World, __0) || __1 is null || !scope.Position.Equals(__1) || scope.BlockId != __instance.BlockId || __result is null || scope.Inputs.Count == 0)
@@ -221,7 +212,6 @@ namespace AttributesLib.Lifecycle
                 yield return AccessTools.Method(typeof(Block), nameof(Block.OnCreatedByCrafting));
             }
 
-            [SuppressMessage("Style", "IDE1006:Naming Styles")]
             private static void Postfix(ICoreAPI ___api, ItemSlot[] __0, ItemSlot __1, IRecipeBase __2)
             {
                 if (__1?.Itemstack is not ItemStack output || __2 is not GridRecipe recipe || __0 is null || !GameHooks.TryGet(___api, out AttributesAPI? attributes) || attributes is null || !HasPolicy(attributes, AttributeTarget.ItemStack, AttributeTarget.ItemStack, AttributeTransferKind.Crafting))

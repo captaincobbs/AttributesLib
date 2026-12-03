@@ -18,6 +18,7 @@ namespace AttributesLib.Presentation
         private readonly Action<string>? _warning;
         private readonly Dictionary<string, AttributeDisplayDefinition> _displays = new(StringComparer.Ordinal);
         private readonly HashSet<string> _reported = new(StringComparer.Ordinal);
+        private readonly HashSet<string> _sourceAttributes = new(StringComparer.Ordinal);
         private AttributeDisplayDefinition[]? _ordered;
 
         internal AttributeDisplayService(IAttributeRegistry registry, Func<string, string?> translate, Action<string>? warning = null)
@@ -42,6 +43,11 @@ namespace AttributesLib.Presentation
             if (!_displays.TryAdd(copy.Attribute, copy))
             {
                 throw new ArgumentException($"Display for '{copy.Attribute}' is already registered.");
+            }
+
+            if (copy.SourceAttribute is { } sourceAttribute)
+            {
+                _sourceAttributes.Add(sourceAttribute);
             }
         }
 
@@ -145,7 +151,7 @@ namespace AttributesLib.Presentation
         {
             foreach (IAttributeDefinition definition in _registry.Definitions.OrderBy(definition => definition.Code, StringComparer.Ordinal))
             {
-                if (_displays.ContainsKey(definition.Code))
+                if (_displays.ContainsKey(definition.Code) || _sourceAttributes.Contains(definition.Code))
                 {
                     continue;
                 }
@@ -292,6 +298,7 @@ namespace AttributesLib.Presentation
             string? formatted = display.Format switch
             {
                 AttributeDisplayFormat.Number => FormatNumber(number),
+                AttributeDisplayFormat.SignedNumber => Signed(number),
                 AttributeDisplayFormat.Percentage => FormatNumber(number * 100) + "%",
                 AttributeDisplayFormat.SignedPercentage => Signed(number * 100) + "%",
                 AttributeDisplayFormat.Multiplier => "×" + FormatNumber(number),
@@ -357,10 +364,8 @@ namespace AttributesLib.Presentation
             return text.ToString().TrimEnd();
         }
 
+        // Treat localization, custom formatters and saved strings as plain text.
         private static string Escape(string value) =>
-            // Treat localization, custom formatters and saved strings as plain text.
             new string([.. value.Select(character => char.IsControl(character) ? ' ' : character)]).Replace("<", "&lt;").Replace(">", "&gt;");
     }
 }
-
-

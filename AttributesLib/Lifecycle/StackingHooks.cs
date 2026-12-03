@@ -1,7 +1,6 @@
-﻿using System;
+using System;
 using System.Collections.Concurrent;
 using System.Collections.Generic;
-using System.Diagnostics.CodeAnalysis;
 using System.Reflection;
 
 using AttributesLib.Stacking;
@@ -32,14 +31,12 @@ namespace AttributesLib.Lifecycle
                 yield return AccessTools.Method(typeof(ItemSlot), "ActivateSlotLeftClick");
             }
 
-            [SuppressMessage("Style", "IDE1006:Naming Styles")]
             private static void Prefix(out int? __state)
             {
                 __state = _queryDepth;
                 _queryDepth++;
             }
 
-            [SuppressMessage("Style", "IDE1006:Naming Styles")]
             private static Exception? Finalizer(Exception? __exception, int? __state)
             {
                 if (__state.HasValue)
@@ -55,7 +52,6 @@ namespace AttributesLib.Lifecycle
         [HarmonyPatch(typeof(CollectibleObject), nameof(CollectibleObject.GetMergableQuantity))]
         internal static class QuantityPatch
         {
-            [SuppressMessage("Style", "IDE1006:Naming Styles")]
             private static bool Prefix(CollectibleObject __instance, ItemStack __0, ItemStack __1, ICoreAPI ___api, ref int __result, out Comparison? __state)
             {
                 __state = _comparison;
@@ -76,7 +72,6 @@ namespace AttributesLib.Lifecycle
                 return true;
             }
 
-            [SuppressMessage("Style", "IDE1006:Naming Styles")]
             private static Exception? Finalizer(Exception? __exception, Comparison? __state)
             {
                 _comparison = __state;
@@ -87,7 +82,6 @@ namespace AttributesLib.Lifecycle
         [HarmonyPatch(typeof(CollectibleObject), nameof(CollectibleObject.Equals), [typeof(ItemStack), typeof(ItemStack), typeof(string[])])]
         internal static class EqualityPatch
         {
-            [SuppressMessage("Style", "IDE1006:Naming Styles")]
             private static void Prefix(ItemStack __0, ItemStack __1, ref string[] __2)
             {
                 if (_comparison is not { } scope || !ReferenceEquals(scope.Sink, __0) || !ReferenceEquals(scope.Source, __1))
@@ -112,14 +106,12 @@ namespace AttributesLib.Lifecycle
         [HarmonyPatch(typeof(CollectibleObject), nameof(CollectibleObject.TryMergeStacks))]
         internal static class MergeQueryScopePatch
         {
-            [SuppressMessage("Style", "IDE1006:Naming Styles")]
             private static void Prefix(out int? __state)
             {
                 __state = _queryDepth;
                 _queryDepth++;
             }
 
-            [SuppressMessage("Style", "IDE1006:Naming Styles")]
             private static Exception? Finalizer(Exception? __exception, int? __state)
             {
                 if (__state.HasValue)
@@ -135,7 +127,6 @@ namespace AttributesLib.Lifecycle
         [HarmonyPatch(typeof(CollectibleObject), nameof(CollectibleObject.TryMergeStacks))]
         internal static class MergePatch
         {
-            [SuppressMessage("Style", "IDE1006:Naming Styles")]
             private static bool Prefix(CollectibleObject __instance, ItemStackMergeOperation __0, ICoreAPI ___api, out MergeState? __state)
             {
                 __state = null;
@@ -181,7 +172,6 @@ namespace AttributesLib.Lifecycle
                 return true;
             }
 
-            [SuppressMessage("Style", "IDE1006:Naming Styles")]
             private static void Postfix(ItemStackMergeOperation __0, MergeState? __state)
             {
                 if (__state is null || __0.MovedQuantity <= 0 ||

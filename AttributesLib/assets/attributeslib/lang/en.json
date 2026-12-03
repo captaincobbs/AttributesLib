@@ -1,9 +1,13 @@
 {
+  "claybrush-name": "{0} x {0} Clayforming brush",
   "display-yes": "Yes",
   "display-no": "No",
   "display-hours": "h",
   "display-minutes": "min",
   "display-seconds": "s",
   "display-attributes": "Attributes",
-  "display-from": "from"
+  "display-from": "from",
+  "display-extra-storage-slots": "storage slots",
+  "display-pottery-food-preservation": "shelf life",
+  "display-pottery-heat-rate": "heating rate"
 }

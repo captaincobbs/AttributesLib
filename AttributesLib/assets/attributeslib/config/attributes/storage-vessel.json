@@ -1,0 +1,33 @@
+[
+  {
+    "code": "storage-vessel-extra-slots",
+    "type": "int",
+    "defaultValue": 0,
+    "minimum": 0,
+    "maximum": 64,
+    "targets": ["ItemStack", "BlockEntity"],
+    "transferPolicies": {
+      "Processing": "Copy",
+      "Placement": "Copy",
+      "Breaking": "Copy"
+    },
+    "display": {
+      "name": "attributeslib:display-extra-storage-slots",
+      "format": "SignedNumber",
+      "precision": 0,
+      "valueFirst": true,
+      "sourceAttribute": "attributeslib:storage-vessel-source"
+    }
+  },
+  {
+    "code": "storage-vessel-source",
+    "type": "string",
+    "defaultValue": "",
+    "targets": ["ItemStack", "BlockEntity"],
+    "transferPolicies": {
+      "Processing": "Copy",
+      "Placement": "Copy",
+      "Breaking": "Copy"
+    }
+  }
+]

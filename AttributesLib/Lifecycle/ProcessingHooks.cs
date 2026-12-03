@@ -86,7 +86,6 @@ namespace AttributesLib.Lifecycle
         [HarmonyPatch(typeof(CollectibleObject), nameof(CollectibleObject.CanSmelt))]
         internal static class SmeltCompatibilityPatch
         {
-            [SuppressMessage("Style", "IDE1006:Naming Styles")]
             private static void Postfix(CollectibleObject __instance, IWorldAccessor __0, ItemStack __2, ItemStack? __3, ref bool __result)
             {
                 if (__result && RequiresEmptyOutput(__instance, __0, __2, __3))
@@ -99,7 +98,6 @@ namespace AttributesLib.Lifecycle
         [HarmonyPatch(typeof(CollectibleObject), nameof(CollectibleObject.DoSmelt))]
         internal static class SmeltingPatch
         {
-            [SuppressMessage("Style", "IDE1006:Naming Styles")]
             private static bool Prefix(CollectibleObject __instance, IWorldAccessor __0, ItemSlot __2, ItemSlot __3) => !RequiresEmptyOutput(__instance, __0, __2?.Itemstack, __3?.Itemstack);
 
             private static IEnumerable<CodeInstruction> Transpiler(IEnumerable<CodeInstruction> instructions)
@@ -166,7 +164,6 @@ namespace AttributesLib.Lifecycle
         [HarmonyPatch(typeof(BlockEntityOven), "IncrementallyBake")]
         internal static class OvenPatch
         {
-            [SuppressMessage("CodeQuality", "IDE0051")]
             private static IEnumerable<CodeInstruction> Transpiler(IEnumerable<CodeInstruction> instructions)
             {
                 List<CodeInstruction> code = [.. instructions];

@@ -10,6 +10,9 @@ namespace AttributesLib.PlayerStats
         public const string LANDING_DAMAGE_RESISTANCE = "fallDamageResistance";
         public const string FALLING_BLOCK_RESISTANCE = "fallingBlockResistance";
         public const string BREATH_CAPACITY = "breathCapacity";
+        public const string STORAGE_VESSEL_EXTRA_SLOTS = "storageVesselExtraSlots";
+        public const string POTTERY_FOOD_PRESERVATION = "potteryFoodPreservation";
+        public const string POTTERY_HEAT_RATE = "potteryHeatRate";
         public const string GLOBAL_DURABILITY_LOSS = "globalDurabilityLoss";
         public const string TOOL_DURABILITY_LOSS = "toolDurabilityLoss";
         public const string WEAPON_DURABILITY_LOSS = "weaponDurabilityLoss";
@@ -76,6 +79,8 @@ namespace AttributesLib.PlayerStats
         public const string CHISEL_EXTRA_VOXELS = "chiselExtraVoxels";
         public const string CLAY_RECOVERY = "clayRecovery";
         public const string CLAYFORMING_POINTS = "clayformingPoints";
+        public const string CLAY_BRUSH_SIZE = "clayBrushSize";
+        public const string CLAY_FORMING_SPEED_MUL = "clayFormingSpeedMul";
         public const string CLOTHING_DURABILITY_LOSS = "clothingDurabilityLoss";
         public const string CLOTHING_REPAIR_EFFICIENCY = "clothingRepairEfficiency";
         public const string COATING_DURATION = "coatingDuration";
@@ -147,6 +152,7 @@ namespace AttributesLib.PlayerStats
         public const string RESIN_YIELD_MUL = "resinYieldMul";
         public const string ROAD_SPEED_BONUS = "roadSpeedBonus";
         public const string RUSTED_DAMAGE = "rustedDamage";
+        public const string RUSTED_PASSIVE = "rustedPassive";
         public const string RUSTED_SALVAGE_YIELD = "rustedSalvageYield";
         public const string RUSTED_SALVAGE_YIELD_MUL = "rustedSalvageYieldMul";
         public const string SEED_YIELD_MUL = "seedYieldMul";
@@ -162,7 +168,12 @@ namespace AttributesLib.PlayerStats
         public const string SPINDLE_SPEED_MUL = "spindleSpeedMul";
         public const string SPINNING_WHEEL_SPEED_MUL = "spinningWheelSpeedMul";
         public const string SPOILT_FOOD_PENALTY = "spoiltFoodPenalty";
+        public const string STABILITY_FROM_GEARS = "stabilityFromGears";
         public const string STABILITY_LOSS_RESISTANCE = "stabilityLossResistance";
+        public const string STABILITY_PASSIVE_RECOVERY = "stabilityPassiveRecovery";
+        public const string STABILITY_RESIST_DURING_STORM = "stabilityResistDuringStorm";
+        public const string STABILITY_DAMAGE_RESISTANCE = "stabilityDamageResistance";
+        public const string STABILITY_WARPING_RESISTANCE = "stabilityWarpingResist";
         public const string STONE_YIELD_MUL = "stoneYieldMul";
         public const string VEHICLE_INVENTORY_MULTIPLIER = "vehicleInventoryMultiplier";
         public const string VEHICLE_MOVESPEED = "vehicleMovespeed";

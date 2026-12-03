@@ -16,7 +16,8 @@ namespace AttributesLib.Presentation
         Boolean,
         Duration,
         Temperature,
-        Text
+        Text,
+        SignedNumber
     }
 
     public sealed record AttributeDisplayColorRule(string Color, decimal? Minimum = null, decimal? Maximum = null);

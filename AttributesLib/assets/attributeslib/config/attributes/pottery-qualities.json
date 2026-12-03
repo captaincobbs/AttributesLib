@@ -1,0 +1,51 @@
+[
+  {
+    "code": "pottery-food-preservation",
+    "type": "float",
+    "defaultValue": 0,
+    "minimum": 0,
+    "maximum": 9,
+    "targets": ["ItemStack", "BlockEntity"],
+    "transferPolicies": {
+      "Processing": "Copy",
+      "Placement": "Copy",
+      "Breaking": "Copy"
+    },
+    "display": {
+      "name": "attributeslib:display-pottery-food-preservation",
+      "format": "SignedPercentage",
+      "precision": 0,
+      "valueFirst": true,
+      "sourceAttribute": "attributeslib:pottery-source"
+    }
+  },
+  {
+    "code": "pottery-heat-rate",
+    "type": "float",
+    "defaultValue": 0,
+    "minimum": 0,
+    "maximum": 9,
+    "targets": ["ItemStack"],
+    "transferPolicies": {
+      "Processing": "Copy"
+    },
+    "display": {
+      "name": "attributeslib:display-pottery-heat-rate",
+      "format": "SignedPercentage",
+      "precision": 0,
+      "valueFirst": true,
+      "sourceAttribute": "attributeslib:pottery-source"
+    }
+  },
+  {
+    "code": "pottery-source",
+    "type": "string",
+    "defaultValue": "",
+    "targets": ["ItemStack", "BlockEntity"],
+    "transferPolicies": {
+      "Processing": "Copy",
+      "Placement": "Copy",
+      "Breaking": "Copy"
+    }
+  }
+]

@@ -132,6 +132,7 @@ namespace AttributesLib.Lifecycle
                     new(OpCodes.Dup),
                     new(OpCodes.Ldarg_0),
                     new(OpCodes.Ldloc, carrier),
+                    new(OpCodes.Ldarg_1),
                     new(OpCodes.Call, AccessTools.Method(typeof(WorkpieceHooks), nameof(FinishClay)))
                 ]);
                 code.InsertRange(0,
@@ -144,7 +145,7 @@ namespace AttributesLib.Lifecycle
             }
         }
 
-        private static void FinishClay(ItemStack output, BlockEntityClayForm clay, ItemStack? carrier)
+        private static void FinishClay(ItemStack output, BlockEntityClayForm clay, ItemStack? carrier, IPlayer? player)
         {
             ItemStack? source = carrier;
             if (source is null || !source.Attributes.HasAttribute(WorkpieceService.STORAGE_KEY) && !AttributeStackingService.HasData(source))
@@ -153,6 +154,8 @@ namespace AttributesLib.Lifecycle
             }
 
             Finish(clay, "game:clayforming", source, output);
+            StorageVesselHooks.RecordClayformingBonus(clay, output, player);
+            PotteryQualityHooks.RecordClayformingBonus(clay, output, player);
         }
 
         [HarmonyPatch(typeof(BlockEntityKnappingSurface), "CheckIfFinished")]
