@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.Runtime.CompilerServices;
 
 using AttributesLib.Lifecycle;
@@ -15,6 +16,31 @@ namespace AttributesLib.PlayerStats.Combat
     [HarmonyPatch(typeof(EntityBehaviorHealth), nameof(EntityBehaviorHealth.OnEntityReceiveDamage))]
     internal static class DamageResistancePatch
     {
+        internal const float MinimumResistance = 0f;
+        internal const float MaximumResistance = 2f;
+        private static readonly HashSet<string> ResistanceStats = GetResistanceStats();
+
+        internal static bool IsResistanceStat(string code) => ResistanceStats.Contains(code);
+
+        private static HashSet<string> GetResistanceStats()
+        {
+            HashSet<string> stats =
+            [
+                PlayerStatCodes.DamageResistance, PlayerStatCodes.AnimalResistance, PlayerStatCodes.PlayerResistance,
+                PlayerStatCodes.BeeResistance, PlayerStatCodes.RustedResistance, PlayerStatCodes.MechanicalResistance,
+                PlayerStatCodes.LandingDamageResistance, PlayerStatCodes.FallingBlockResistance
+            ];
+            foreach (EnumDamageType type in Enum.GetValues<EnumDamageType>())
+            {
+                if (GetTypeResistance(type) is { } stat)
+                {
+                    stats.Add(stat);
+                }
+            }
+
+            return stats;
+        }
+
         private sealed class DamageSourceTags(ICoreAPI game)
         {
             internal readonly TagSetFast Animal = GetTag(game, "animal");
@@ -23,7 +49,7 @@ namespace AttributesLib.PlayerStats.Combat
 
             private static TagSetFast GetTag(ICoreAPI game, string code)
             {
-                game.EntityTagRegistry.TryCreateTagSet(out TagSetFast tag, new[] { code }.AsSpan());
+                game.EntityTagRegistry.TryCreateTagSet(out TagSetFast tag, [code]);
                 return tag;
             }
         }
@@ -41,7 +67,20 @@ namespace AttributesLib.PlayerStats.Combat
             if (damageSource.Duration <= TimeSpan.Zero)
             {
                 damage *= RemainingDamage(player, GetTypeResistance(damageSource.Type));
+                damage *= RemainingDamage(player, GetImpactResistance(damageSource));
             }
+        }
+
+        internal static string? GetImpactResistance(DamageSource damageSource)
+        {
+            return damageSource switch
+            {
+                { Source: EnumDamageSource.Fall, Type: EnumDamageType.Gravity } => PlayerStatCodes.LandingDamageResistance,
+                { Type: EnumDamageType.Crushing, SourceEntity: EntityBlockFalling } => PlayerStatCodes.FallingBlockResistance,
+                { Source: EnumDamageSource.Block, Type: EnumDamageType.Crushing, SourceBlock: not null, SourcePos: not null }
+                    => PlayerStatCodes.FallingBlockResistance,
+                _ => null
+            };
         }
 
         private static string? GetSourceResistance(DamageSource damageSource, ICoreAPI? game)
@@ -84,7 +123,7 @@ namespace AttributesLib.PlayerStats.Combat
             return null;
         }
 
-        private static string? GetTypeResistance(EnumDamageType damageType)
+        internal static string? GetTypeResistance(EnumDamageType damageType)
         {
             return damageType switch
             {
@@ -94,7 +133,7 @@ namespace AttributesLib.PlayerStats.Combat
                 EnumDamageType.Electricity => PlayerStatCodes.ElectricityResistance,
                 EnumDamageType.Fire => PlayerStatCodes.FireResistance,
                 EnumDamageType.Frost => PlayerStatCodes.FrostResistance,
-                EnumDamageType.Gravity => PlayerStatCodes.FallDamageResistance,
+                EnumDamageType.Gravity => PlayerStatCodes.GravityResistance,
                 EnumDamageType.Heat => PlayerStatCodes.HeatResistance,
                 EnumDamageType.Hunger => PlayerStatCodes.HungerDamageResistance,
                 EnumDamageType.Injury => PlayerStatCodes.InjuryResistance,
@@ -113,7 +152,7 @@ namespace AttributesLib.PlayerStats.Combat
                 return 1f;
             }
 
-            return 1f - Math.Clamp(PlayerStatHooks.ReadStat(player.Stats, stat) - 1f, -1f, 1f);
+            return 1f - Math.Clamp(PlayerStatHooks.ReadStat(player.Stats, stat) - 1f, MinimumResistance - 1f, MaximumResistance - 1f);
         }
     }
 }
