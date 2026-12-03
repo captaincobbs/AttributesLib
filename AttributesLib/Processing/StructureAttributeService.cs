@@ -17,14 +17,14 @@ namespace AttributesLib.Processing
 {
     internal sealed class StructureAttributeService : IStructureAttributeService
     {
-        private const int ComponentLimit = 16384;
-        private readonly ICoreAPI api;
-        private readonly IAttributesAPI attributes;
+        private const int COMPONENT_LIMIT = 16384;
+        private readonly ICoreAPI _api;
+        private readonly IAttributesAPI _attributes;
 
         internal StructureAttributeService(ICoreAPI api, IAttributesAPI attributes)
         {
-            this.api = api;
-            this.attributes = attributes;
+            this._api = api;
+            this._attributes = attributes;
         }
 
         public bool TryCollect(MultiblockStructure structure, BlockPos origin, out IReadOnlyList<StructureComponent> components)
@@ -32,14 +32,14 @@ namespace AttributesLib.Processing
             ArgumentNullException.ThrowIfNull(structure);
             ArgumentNullException.ThrowIfNull(origin);
             components = [];
-            if (api.Side != EnumAppSide.Server || structure.Offsets is null || structure.Offsets.Count == 0 || structure.Offsets.Count > ComponentLimit)
+            if (_api.Side != EnumAppSide.Server || structure.Offsets is null || structure.Offsets.Count == 0 || structure.Offsets.Count > COMPONENT_LIMIT)
             {
                 return false;
             }
 
             try
             {
-                if (structure.InCompleteBlockCount(api.World, origin, null) != 0)
+                if (structure.InCompleteBlockCount(_api.World, origin, null) != 0)
                 {
                     return false;
                 }
@@ -52,10 +52,10 @@ namespace AttributesLib.Processing
             List<StructureComponent> collected = [];
             bool invalid = false;
             int matches = 0;
-            structure.WalkMatchingBlocks(api.World, origin, (block, position) =>
+            structure.WalkMatchingBlocks(_api.World, origin, (block, position) =>
             {
                 matches++;
-                if (api.World.BlockAccessor.GetChunkAtBlockPos(position) is null || collected.Count >= ComponentLimit)
+                if (_api.World.BlockAccessor.GetChunkAtBlockPos(position) is null || collected.Count >= COMPONENT_LIMIT)
                 {
                     invalid = true;
                     return;
@@ -80,7 +80,7 @@ namespace AttributesLib.Processing
         public bool TryCollect(BlockEntity controller, out IReadOnlyList<StructureComponent> components)
         {
             components = [];
-            return controller is not BlockEntityBeeHiveKiln || !ReferenceEquals(controller.Api, api)
+            return controller is not BlockEntityBeeHiveKiln || !ReferenceEquals(controller.Api, _api)
                 ? false
                 : AccessTools.Field(typeof(BlockEntityBeeHiveKiln), "structure")?.GetValue(controller) is not MultiblockStructure structure
                 ? false
@@ -98,7 +98,7 @@ namespace AttributesLib.Processing
             HashSet<(int Dimension, int X, int Y, int Z)> positions = [];
             foreach (StructureComponent component in components)
             {
-                if (component?.Position is not BlockPos position || !double.IsFinite(component.Weight) || component.Weight <= 0 || component.Target is not (AttributeTarget.Block or AttributeTarget.BlockEntity) || validated.Count >= ComponentLimit || !positions.Add((position.dimension, position.X, position.Y, position.Z)))
+                if (component?.Position is not BlockPos position || !double.IsFinite(component.Weight) || component.Weight <= 0 || component.Target is not (AttributeTarget.Block or AttributeTarget.BlockEntity) || validated.Count >= COMPONENT_LIMIT || !positions.Add((position.dimension, position.X, position.Y, position.Z)))
                 {
                     validated.Clear();
                     return false;
@@ -113,7 +113,7 @@ namespace AttributesLib.Processing
         private bool TryInputs(IEnumerable<StructureComponent> components, out List<AttributeTransferInput> inputs)
         {
             inputs = [];
-            if (api.Side != EnumAppSide.Server || !ValidateComponents(components, out List<StructureComponent>? validated))
+            if (_api.Side != EnumAppSide.Server || !ValidateComponents(components, out List<StructureComponent>? validated))
             {
                 return false;
             }
@@ -121,7 +121,7 @@ namespace AttributesLib.Processing
             foreach (StructureComponent component in validated)
             {
                 BlockPos position = component.Position;
-                if (api.World.BlockAccessor.GetChunkAtBlockPos(position) is null || api.World.BlockAccessor.GetBlock(position).BlockId == 0)
+                if (_api.World.BlockAccessor.GetChunkAtBlockPos(position) is null || _api.World.BlockAccessor.GetBlock(position).BlockId == 0)
                 {
                     inputs.Clear();
                     return false;
@@ -130,18 +130,18 @@ namespace AttributesLib.Processing
                 IAttributeStore store;
                 if (component.Target == AttributeTarget.BlockEntity)
                 {
-                    BlockEntity? entity = api.World.BlockAccessor.GetBlockEntity(position);
+                    BlockEntity? entity = _api.World.BlockAccessor.GetBlockEntity(position);
                     if (entity?.GetBehavior<Behaviors.BlockEntityAttributeBehavior>() is null)
                     {
                         inputs.Clear();
                         return false;
                     }
 
-                    store = attributes.GetStore(entity);
+                    store = _attributes.GetStore(entity);
                 }
                 else
                 {
-                    store = attributes.GetStore(position);
+                    store = _attributes.GetStore(position);
                 }
 
                 inputs.Add(new(store, component.Weight));
@@ -160,8 +160,8 @@ namespace AttributesLib.Processing
                 return false;
             }
 
-            IAttributeStore result = new ScratchStore(attributes.Registry, attributes.Serializers, target);
-            if (!attributes.Transfers.Transfer(new AttributeTransferMapping<T>(definition, definition, policy), new AttributeTransferContext(inputs, result, AttributeTransferKind.Assembly)))
+            IAttributeStore result = new ScratchStore(_attributes.Registry, _attributes.Serializers, target);
+            if (!_attributes.Transfers.Transfer(new AttributeTransferMapping<T>(definition, definition, policy), new AttributeTransferContext(inputs, result, AttributeTransferKind.Assembly)))
             {
                 return false;
             }
@@ -174,7 +174,7 @@ namespace AttributesLib.Processing
         {
             ArgumentNullException.ThrowIfNull(mapping);
             ArgumentNullException.ThrowIfNull(destination);
-            return TryInputs(components, out List<AttributeTransferInput>? inputs) && attributes.Transfers.Transfer(mapping, new AttributeTransferContext(inputs, destination, AttributeTransferKind.Assembly));
+            return TryInputs(components, out List<AttributeTransferInput>? inputs) && _attributes.Transfers.Transfer(mapping, new AttributeTransferContext(inputs, destination, AttributeTransferKind.Assembly));
         }
 
         public bool TryApplyAll(IEnumerable<StructureComponent> components, IAttributeStore destination)
@@ -185,7 +185,7 @@ namespace AttributesLib.Processing
                 return false;
             }
 
-            attributes.Transfers.TransferAll(new AttributeTransferContext(inputs, destination, AttributeTransferKind.Assembly));
+            _attributes.Transfers.TransferAll(new AttributeTransferContext(inputs, destination, AttributeTransferKind.Assembly));
             return true;
         }
 

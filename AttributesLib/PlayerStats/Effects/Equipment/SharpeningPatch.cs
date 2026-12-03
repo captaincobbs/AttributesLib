@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Diagnostics.CodeAnalysis;
 using System.Linq;
 using System.Reflection;
 using System.Reflection.Emit;
@@ -27,18 +28,20 @@ namespace AttributesLib.PlayerStats.Effects
         }
 
         [ThreadStatic]
-        private static IPlayer? checkingPlayer;
+        private static IPlayer? _checkingPlayer;
 
+        [SuppressMessage("Style", "IDE1006:Naming Styles")]
         private static void Prefix(MethodBase __originalMethod, object[] __args, out IPlayer? __state)
         {
-            __state = checkingPlayer;
+            __state = _checkingPlayer;
             if (__originalMethod.Name is "OnInteractStart" or "OnInteractStep")
             {
-                checkingPlayer = __args[__originalMethod.Name == "OnInteractStart" ? 0 : 1] as IPlayer;
+                _checkingPlayer = __args[__originalMethod.Name == "OnInteractStart" ? 0 : 1] as IPlayer;
             }
         }
 
-        private static void Finalizer(IPlayer? __state) => checkingPlayer = __state;
+        [SuppressMessage("Style", "IDE1006:Naming Styles")]
+        private static void Finalizer(IPlayer? __state) => _checkingPlayer = __state;
 
         private static IEnumerable<CodeInstruction> Transpiler(IEnumerable<CodeInstruction> instructions, MethodBase original)
         {
@@ -78,13 +81,13 @@ namespace AttributesLib.PlayerStats.Effects
 
         private static double AdjustCap(double cap, IPlayer? player)
         {
-            float bonus = (player ?? checkingPlayer)?.Entity?.Stats.GetBlended(PlayerStatCodes.SharpeningMax) ?? 1f;
+            float bonus = (player ?? _checkingPlayer)?.Entity?.Stats.GetBlended(PlayerStatCodes.SHARPENING_MAX) ?? 1f;
             return Math.Max(1d, cap + (bonus - 1f));
         }
 
         private static void ApplyWear(CollectibleObject tool, IWorldAccessor world, Entity player, ItemSlot slot, int amount, bool destroy)
         {
-            float factor = Multiplier(player, PlayerStatCodes.SharpeningDurabilityLoss);
+            float factor = Multiplier(player, PlayerStatCodes.SHARPENING_DURABILITY_LOSS);
             int wear = factor == 1f ? amount : GameMath.RoundRandom(world.Rand, factor * amount);
             if (wear > 0)
             {

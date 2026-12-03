@@ -17,7 +17,11 @@ namespace AttributesLib.API
         AttributeStackingPolicy StackingPolicy => AttributeStackingPolicy.RequireEqual;
         bool TryMergeStackValue(IAttributeStore destination, IAttributeStore source, IAttributeStore result, int destinationQuantity, int movedQuantity) => false;
         object? ReadRequirementValue(IAttributeStore store, bool useBaseValue);
-        bool HasValue(IAttributeStore store) => store.Contains(Code);
+        bool HasValue(IAttributeStore store)
+        {
+            ArgumentNullException.ThrowIfNull(store);
+            return store.Contains(Code);
+        }
         bool IsValid(object? value);
         bool TransferTo(IAttributeTransferService transfers, AttributeTransferContext context);
     }

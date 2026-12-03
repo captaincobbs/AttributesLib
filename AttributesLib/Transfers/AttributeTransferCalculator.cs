@@ -40,9 +40,9 @@ namespace AttributesLib.Transfers
         private static T CalculateSum<T>(IReadOnlyList<(T Value, double Weight)> inputs) where T : INumber<T>
         {
             T total = T.Zero;
-            foreach ((T Value, double weight) in inputs)
+            foreach ((T value, double weight) in inputs)
             {
-                total = checked(total + Value);
+                total = checked(total + value);
             }
 
             return total;

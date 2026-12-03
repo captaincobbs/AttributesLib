@@ -1,3 +1,4 @@
+using System.Diagnostics.CodeAnalysis;
 using System.Linq;
 
 using HarmonyLib;
@@ -12,6 +13,7 @@ namespace AttributesLib.PlayerStats.Effects
     [HarmonyPatch(typeof(CollectibleBehaviorWearable), nameof(CollectibleBehaviorWearable.CalculateRepairValue))]
     internal static class WearableRepairPatch
     {
+        [SuppressMessage("Style", "IDE1006:Naming Styles")]
         private static void Postfix(CollectibleBehaviorWearable __instance, ItemSlot[] __0, ItemSlot __1, ref float __2)
         {
             IPlayer? player = (__1.Inventory as InventoryBasePlayer)?.Player;
@@ -22,10 +24,10 @@ namespace AttributesLib.PlayerStats.Effects
                 return;
             }
 
-            __2 *= Multiplier(entity, PlayerStatCodes.RepairEfficiency);
+            __2 *= Multiplier(entity, PlayerStatCodes.REPAIR_EFFICIENCY);
             if (!__instance.IsArmorType(__1))
             {
-                __2 *= Multiplier(entity, PlayerStatCodes.ClothingRepairEfficiency);
+                __2 *= Multiplier(entity, PlayerStatCodes.CLOTHING_REPAIR_EFFICIENCY);
             }
         }
     }

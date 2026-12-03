@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Diagnostics.CodeAnalysis;
 
 using AttributesLib.PlayerStats.Effects;
 
@@ -22,6 +23,7 @@ namespace AttributesLib.PlayerStats.Compatibility.Integrations
 
         private static class MixingBowl
         {
+            [SuppressMessage("Style", "IDE1006:Naming Styles")]
             public static void BeforeMix(BlockEntityContainer __instance, Dictionary<string, long> ___playersMixing, out Batch __state)
             {
                 __state = default;
@@ -46,9 +48,10 @@ namespace AttributesLib.PlayerStats.Compatibility.Integrations
                     return;
                 }
                 ItemSlot output = GetOutput(__instance);
-                __state = new Batch(output.StackSize, cook.Entity.Stats.GetBlended(PlayerStatCodes.FoodExtraServings), Math.Clamp(cook.Entity.Stats.GetBlended(PlayerStatCodes.FoodDecayRate), 0.01f, 1f));
+                __state = new Batch(output.StackSize, cook.Entity.Stats.GetBlended(PlayerStatCodes.FOOD_EXTRA_SERVINGS), Math.Clamp(cook.Entity.Stats.GetBlended(PlayerStatCodes.FOOD_DECAY_RATE), 0.01f, 1f));
             }
 
+            [SuppressMessage("Style", "IDE1006:Naming Styles")]
             public static void AfterMix(BlockEntityContainer __instance, Batch __state)
             {
                 if (__state.Servings <= 1f && (__state.Decay <= 0f || __state.Decay >= 1f))

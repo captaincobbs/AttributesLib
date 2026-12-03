@@ -25,6 +25,6 @@ namespace AttributesLib.PlayerStats.Effects
             return body;
         }
 
-        private static float Adjust(float amount, EntityAgent player) => amount * Multiplier(player, PlayerStatCodes.WateringConsumption);
+        private static float Adjust(float amount, EntityAgent player) => amount * Multiplier(player, PlayerStatCodes.WATERING_CONSUMPTION);
     }
 }

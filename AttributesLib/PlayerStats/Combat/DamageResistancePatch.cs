@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Diagnostics.CodeAnalysis;
 using System.Runtime.CompilerServices;
 
 using AttributesLib.Lifecycle;
@@ -16,19 +17,19 @@ namespace AttributesLib.PlayerStats.Combat
     [HarmonyPatch(typeof(EntityBehaviorHealth), nameof(EntityBehaviorHealth.OnEntityReceiveDamage))]
     internal static class DamageResistancePatch
     {
-        internal const float MinimumResistance = 0f;
-        internal const float MaximumResistance = 2f;
-        private static readonly HashSet<string> ResistanceStats = GetResistanceStats();
+        internal const float MINIMUM_RESISTANCE = 0f;
+        internal const float MAXIMUM_RESISTANCE = 2f;
+        private static readonly HashSet<string> _resistanceStats = GetResistanceStats();
 
-        internal static bool IsResistanceStat(string code) => ResistanceStats.Contains(code);
+        internal static bool IsResistanceStat(string code) => _resistanceStats.Contains(code);
 
         private static HashSet<string> GetResistanceStats()
         {
             HashSet<string> stats =
             [
-                PlayerStatCodes.DamageResistance, PlayerStatCodes.AnimalResistance, PlayerStatCodes.PlayerResistance,
-                PlayerStatCodes.BeeResistance, PlayerStatCodes.RustedResistance, PlayerStatCodes.MechanicalResistance,
-                PlayerStatCodes.LandingDamageResistance, PlayerStatCodes.FallingBlockResistance
+                PlayerStatCodes.DAMAGE_RESISTANCE, PlayerStatCodes.ANIMAL_RESISTANCE, PlayerStatCodes.PLAYER_RESISTANCE,
+                PlayerStatCodes.BEE_RESISTANCE, PlayerStatCodes.RUSTED_RESISTANCE, PlayerStatCodes.MECHANICAL_RESISTANCE,
+                PlayerStatCodes.LANDING_DAMAGE_RESISTANCE, PlayerStatCodes.FALLING_BLOCK_RESISTANCE
             ];
             foreach (EnumDamageType type in Enum.GetValues<EnumDamageType>())
             {
@@ -54,7 +55,8 @@ namespace AttributesLib.PlayerStats.Combat
             }
         }
 
-        private static readonly ConditionalWeakTable<ICoreAPI, DamageSourceTags> Tags = [];
+        private static readonly ConditionalWeakTable<ICoreAPI, DamageSourceTags> _tags = [];
+        [SuppressMessage("Style", "IDE1006:Naming Styles")]
         private static void Prefix(EntityBehaviorHealth __instance, DamageSource? damageSource, ref float damage)
         {
             if (__instance.entity is not EntityPlayer player || player.Stats is null || player.World?.Side != EnumAppSide.Server || !GameHooks.TryGet(player.World, out _) || !(damage > 0f) || damageSource is null || damageSource.Type == EnumDamageType.Heal)
@@ -62,7 +64,7 @@ namespace AttributesLib.PlayerStats.Combat
                 return;
             }
 
-            damage *= RemainingDamage(player, PlayerStatCodes.DamageResistance);
+            damage *= RemainingDamage(player, PlayerStatCodes.DAMAGE_RESISTANCE);
             damage *= RemainingDamage(player, GetSourceResistance(damageSource, player.Api));
             if (damageSource.Duration <= TimeSpan.Zero)
             {
@@ -75,10 +77,10 @@ namespace AttributesLib.PlayerStats.Combat
         {
             return damageSource switch
             {
-                { Source: EnumDamageSource.Fall, Type: EnumDamageType.Gravity } => PlayerStatCodes.LandingDamageResistance,
-                { Type: EnumDamageType.Crushing, SourceEntity: EntityBlockFalling } => PlayerStatCodes.FallingBlockResistance,
+                { Source: EnumDamageSource.Fall, Type: EnumDamageType.Gravity } => PlayerStatCodes.LANDING_DAMAGE_RESISTANCE,
+                { Type: EnumDamageType.Crushing, SourceEntity: EntityBlockFalling } => PlayerStatCodes.FALLING_BLOCK_RESISTANCE,
                 { Source: EnumDamageSource.Block, Type: EnumDamageType.Crushing, SourceBlock: not null, SourcePos: not null }
-                    => PlayerStatCodes.FallingBlockResistance,
+                    => PlayerStatCodes.FALLING_BLOCK_RESISTANCE,
                 _ => null
             };
         }
@@ -88,7 +90,7 @@ namespace AttributesLib.PlayerStats.Combat
             Entity? attacker = damageSource.GetCauseEntity();
             if (attacker is EntityBeeMob || damageSource.SourceEntity is EntityBeeMob)
             {
-                return PlayerStatCodes.BeeResistance;
+                return PlayerStatCodes.BEE_RESISTANCE;
             }
 
             if (attacker is null)
@@ -98,41 +100,38 @@ namespace AttributesLib.PlayerStats.Combat
 
             if (attacker is EntityPlayer)
             {
-                return PlayerStatCodes.PlayerResistance;
+                return PlayerStatCodes.PLAYER_RESISTANCE;
             }
 
             DamageSourceTags? tags = game is { EntityTagRegistry: not null }
-                ? Tags.GetValue(game, currentGame => new DamageSourceTags(currentGame))
+                ? _tags.GetValue(game, currentGame => new DamageSourceTags(currentGame))
                 : null;
-            if ((tags is not null && attacker.Tags.Overlaps(tags.Mechanical)) ||
-                attacker.Properties?.Attributes?["isMechanical"].AsBool() == true)
-            {
-                return PlayerStatCodes.MechanicalResistance;
-            }
-
-            return tags is not null && attacker.Tags.Overlaps(tags.RustCreature)
-                ? PlayerStatCodes.RustedResistance
-                : tags is not null && attacker.Tags.Overlaps(tags.Animal) ? PlayerStatCodes.AnimalResistance : null;
+            return (tags is not null && attacker.Tags.Overlaps(tags.Mechanical)) ||
+                attacker.Properties?.Attributes?["isMechanical"].AsBool() == true
+                ? PlayerStatCodes.MECHANICAL_RESISTANCE
+                : tags is not null && attacker.Tags.Overlaps(tags.RustCreature)
+                ? PlayerStatCodes.RUSTED_RESISTANCE
+                : tags is not null && attacker.Tags.Overlaps(tags.Animal) ? PlayerStatCodes.ANIMAL_RESISTANCE : null;
         }
 
         internal static string? GetTypeResistance(EnumDamageType damageType)
         {
             return damageType switch
             {
-                EnumDamageType.Acid => PlayerStatCodes.AcidResistance,
-                EnumDamageType.BluntAttack => PlayerStatCodes.BludgeoningResistance,
-                EnumDamageType.Crushing => PlayerStatCodes.CrushingResistance,
-                EnumDamageType.Electricity => PlayerStatCodes.ElectricityResistance,
-                EnumDamageType.Fire => PlayerStatCodes.FireResistance,
-                EnumDamageType.Frost => PlayerStatCodes.FrostResistance,
-                EnumDamageType.Gravity => PlayerStatCodes.GravityResistance,
-                EnumDamageType.Heat => PlayerStatCodes.HeatResistance,
-                EnumDamageType.Hunger => PlayerStatCodes.HungerDamageResistance,
-                EnumDamageType.Injury => PlayerStatCodes.InjuryResistance,
-                EnumDamageType.PiercingAttack => PlayerStatCodes.PiercingResistance,
-                EnumDamageType.Poison => PlayerStatCodes.PoisonResistance,
-                EnumDamageType.SlashingAttack => PlayerStatCodes.SlashingResistance,
-                EnumDamageType.Suffocation => PlayerStatCodes.SuffocationResistance,
+                EnumDamageType.Acid => PlayerStatCodes.ACID_RESISTANCE,
+                EnumDamageType.BluntAttack => PlayerStatCodes.BLUDGEONING_RESISTANCE,
+                EnumDamageType.Crushing => PlayerStatCodes.CRUSHING_RESISTANCE,
+                EnumDamageType.Electricity => PlayerStatCodes.ELECTRICITY_RESISTANCE,
+                EnumDamageType.Fire => PlayerStatCodes.FIRE_RESISTANCE,
+                EnumDamageType.Frost => PlayerStatCodes.FROST_RESISTANCE,
+                EnumDamageType.Gravity => PlayerStatCodes.GRAVITY_RESISTANCE,
+                EnumDamageType.Heat => PlayerStatCodes.HEAT_RESISTANCE,
+                EnumDamageType.Hunger => PlayerStatCodes.HUNGER_DAMAGE_RESISTANCE,
+                EnumDamageType.Injury => PlayerStatCodes.INJURY_RESISTANCE,
+                EnumDamageType.PiercingAttack => PlayerStatCodes.PIERCING_RESISTANCE,
+                EnumDamageType.Poison => PlayerStatCodes.POISON_RESISTANCE,
+                EnumDamageType.SlashingAttack => PlayerStatCodes.SLASHING_RESISTANCE,
+                EnumDamageType.Suffocation => PlayerStatCodes.SUFFOCATION_RESISTANCE,
                 _ => null
             };
         }
@@ -141,7 +140,7 @@ namespace AttributesLib.PlayerStats.Combat
         {
             return stat is null
                 ? 1f
-                : 1f - Math.Clamp(PlayerStatHooks.ReadStat(player.Stats, stat) - 1f, MinimumResistance - 1f, MaximumResistance - 1f);
+                : 1f - Math.Clamp(PlayerStatHooks.ReadStat(player.Stats, stat) - 1f, MINIMUM_RESISTANCE - 1f, MAXIMUM_RESISTANCE - 1f);
         }
     }
 }

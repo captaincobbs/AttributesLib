@@ -17,8 +17,8 @@ namespace AttributesLib.PlayerStats.Effects
     [HarmonyPatch(typeof(EntityBehaviorTemporalStabilityAffected), nameof(EntityBehaviorTemporalStabilityAffected.OnGameTick))]
     public static class TemporalStabilityPatch
     {
-        private static readonly ConditionalWeakTable<EntityPlayer, RateSample> Samples = [];
-        private static readonly ConditionalWeakTable<ICoreAPI, DiagnosticSettings> Diagnostics = [];
+        private static readonly ConditionalWeakTable<EntityPlayer, RateSample> _samples = [];
+        private static readonly ConditionalWeakTable<ICoreAPI, DiagnosticSettings> _diagnostics = [];
 
         private sealed class DiagnosticSettings
         {
@@ -33,7 +33,7 @@ namespace AttributesLib.PlayerStats.Effects
             public double StartStability;
         }
 
-        public static void ConfigureDiagnostics(ICoreAPI api, bool enabled) => Diagnostics.GetOrCreateValue(api).Enabled = enabled;
+        public static void ConfigureDiagnostics(ICoreAPI api, bool enabled) => _diagnostics.GetOrCreateValue(api).Enabled = enabled;
 
         internal static double PerSecondChange(double rate, double elapsed) => double.IsFinite(rate) && double.IsFinite(elapsed) && elapsed > 0d ? rate * elapsed : 0d;
 
@@ -61,18 +61,18 @@ namespace AttributesLib.PlayerStats.Effects
 
             if (change < 0d)
             {
-                float resistance = player.Stats.GetBlended(PlayerStatCodes.StabilityLossResistance) - 1f;
-                float environment = player.Stats.GetBlended(PlayerStatCodes.EnvironmentStabilityResistance) - 1f;
+                float resistance = player.Stats.GetBlended(PlayerStatCodes.STABILITY_LOSS_RESISTANCE) - 1f;
+                float environment = player.Stats.GetBlended(PlayerStatCodes.ENVIRONMENT_STABILITY_RESISTANCE) - 1f;
                 change *= 1f - Math.Clamp(resistance + environment, 0f, 1f);
             }
 
-            double rate = player.Stats.GetBlended(PlayerStatCodes.EnvironmentStabilityChange) - 1f;
+            double rate = player.Stats.GetBlended(PlayerStatCodes.ENVIRONMENT_STABILITY_CHANGE) - 1f;
             double additionalChange = PerSecondChange(rate, elapsed);
 
             // Stability is predicted by client, maintained by server, use server samples
-            if (player.World.Side == EnumAppSide.Server && Diagnostics.TryGetValue(player.World.Api, out DiagnosticSettings? settings) && settings.Enabled)
+            if (player.World.Side == EnumAppSide.Server && _diagnostics.TryGetValue(player.World.Api, out DiagnosticSettings? settings) && settings.Enabled)
             {
-                RateSample sample = Samples.GetOrCreateValue(player);
+                RateSample sample = _samples.GetOrCreateValue(player);
                 if (sample.Seconds == 0d)
                 {
                     sample.StartStability = behavior.OwnStability;

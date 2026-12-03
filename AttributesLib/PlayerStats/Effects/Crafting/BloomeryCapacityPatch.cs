@@ -16,10 +16,10 @@ namespace AttributesLib.PlayerStats.Effects
     [HarmonyPatch]
     internal static class BloomeryCapacityPatch
     {
-        private const int DefaultFuelLimit = 6;
+        private const int DEFAULT_FUEL_LIMIT = 6;
 
-        private static readonly System.Func<BlockEntityBloomery, ItemSlot> GetOreSlot = AccessTools.MethodDelegate<System.Func<BlockEntityBloomery, ItemSlot>>(AccessTools.PropertyGetter(typeof(BlockEntityBloomery), "OreSlot"));
-        private static readonly System.Func<BlockEntityBloomery, int> GetOreFuelRatio = AccessTools.MethodDelegate<System.Func<BlockEntityBloomery, int>>(AccessTools.PropertyGetter(typeof(BlockEntityBloomery), "Ore2FuelRatio"));
+        private static readonly System.Func<BlockEntityBloomery, ItemSlot> _getOreSlot = AccessTools.MethodDelegate<System.Func<BlockEntityBloomery, ItemSlot>>(AccessTools.PropertyGetter(typeof(BlockEntityBloomery), "OreSlot"));
+        private static readonly System.Func<BlockEntityBloomery, int> _getOreFuelRatio = AccessTools.MethodDelegate<System.Func<BlockEntityBloomery, int>>(AccessTools.PropertyGetter(typeof(BlockEntityBloomery), "Ore2FuelRatio"));
 
         private static IEnumerable<MethodBase> TargetMethods()
         {
@@ -32,8 +32,8 @@ namespace AttributesLib.PlayerStats.Effects
             List<CodeInstruction> body = [.. instructions];
             if (original.Name == nameof(BlockEntityBloomery.CanAdd))
             {
-                RequireMatches(body.Count(instruction => instruction.LoadsConstant(DefaultFuelLimit)), 1, "bloomery fuel preview");
-                int fuelLimit = body.FindIndex(instruction => instruction.LoadsConstant(DefaultFuelLimit));
+                RequireMatches(body.Count(instruction => instruction.LoadsConstant(DEFAULT_FUEL_LIMIT)), 1, "bloomery fuel preview");
+                int fuelLimit = body.FindIndex(instruction => instruction.LoadsConstant(DEFAULT_FUEL_LIMIT));
                 body[fuelLimit] = new CodeInstruction(body[fuelLimit]) { opcode = OpCodes.Ldarg_0, operand = null };
                 body.Insert(fuelLimit + 1, new CodeInstruction(OpCodes.Call, AccessTools.Method(typeof(BloomeryCapacityPatch), nameof(GetFuelLimit))));
                 return body;
@@ -59,12 +59,12 @@ namespace AttributesLib.PlayerStats.Effects
 
         private static int GetFuelLimit(BlockEntityBloomery bloomery)
         {
-            int ratio = Math.Max(1, GetOreFuelRatio(bloomery));
-            return ApplyFuelFloor((int)Math.Ceiling(GetOreSlot(bloomery).StackSize / (double)ratio));
+            int ratio = Math.Max(1, _getOreFuelRatio(bloomery));
+            return ApplyFuelFloor((int)Math.Ceiling(_getOreSlot(bloomery).StackSize / (double)ratio));
         }
 
-        private static int ApplyFuelFloor(int neededFuel) => Math.Max(DefaultFuelLimit, neededFuel);
+        private static int ApplyFuelFloor(int neededFuel) => Math.Max(DEFAULT_FUEL_LIMIT, neededFuel);
 
-        private static int AdjustCapacity(int capacity, IPlayer player) => (int)Math.Clamp(Math.Floor(capacity * (double)Multiplier(player.Entity, PlayerStatCodes.BloomeryAmountMul)), 0, int.MaxValue);
+        private static int AdjustCapacity(int capacity, IPlayer player) => (int)Math.Clamp(Math.Floor(capacity * (double)Multiplier(player.Entity, PlayerStatCodes.BLOOMERY_AMOUNT_MUL)), 0, int.MaxValue);
     }
 }

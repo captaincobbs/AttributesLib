@@ -23,9 +23,9 @@ namespace CakeBuild
         public static int Main(string[] args) => new CakeHost().UseContext<BuildContext>().Run(args);
     }
 
-    internal class BuildContext : FrostingContext
+    internal sealed class BuildContext : FrostingContext
     {
-        public const string ProjectName = "AttributesLib";
+        public const string PROJECT_NAME = "AttributesLib";
         public string BuildConfiguration { get; }
         public string Version { get; }
         public string Name { get; }
@@ -35,7 +35,7 @@ namespace CakeBuild
         {
             BuildConfiguration = context.Argument("configuration", "Release");
             SkipJsonValidation = context.Argument("skipJsonValidation", false);
-            ModInfo modInfo = context.DeserializeJsonFromFile<ModInfo>($"../{ProjectName}/modinfo.json");
+            ModInfo modInfo = context.DeserializeJsonFromFile<ModInfo>($"../{PROJECT_NAME}/modinfo.json");
             Version = modInfo.Version;
             Name = modInfo.ModID;
         }
@@ -50,7 +50,7 @@ namespace CakeBuild
             {
                 return;
             }
-            FilePathCollection jsonFiles = context.GetFiles($"../{BuildContext.ProjectName}/assets/**/*.json");
+            FilePathCollection jsonFiles = context.GetFiles($"../{BuildContext.PROJECT_NAME}/assets/**/*.json");
             foreach (FilePath file in jsonFiles)
             {
                 try
@@ -60,7 +60,7 @@ namespace CakeBuild
                 }
                 catch (JsonException ex)
                 {
-                    throw new Exception($"Validation failed for JSON file: {file.FullPath}{Environment.NewLine}{ex.Message}", ex);
+                    throw new JsonException($"Validation failed for JSON file: {file.FullPath}{Environment.NewLine}{ex.Message}", ex);
                 }
             }
         }
@@ -72,14 +72,14 @@ namespace CakeBuild
     {
         public override void Run(BuildContext context)
         {
-            context.DotNetClean($"../{BuildContext.ProjectName}/{BuildContext.ProjectName}.csproj",
+            context.DotNetClean($"../{BuildContext.PROJECT_NAME}/{BuildContext.PROJECT_NAME}.csproj",
                 new DotNetCleanSettings
                 {
                     Configuration = context.BuildConfiguration
                 });
 
 
-            context.DotNetPublish($"../{BuildContext.ProjectName}/{BuildContext.ProjectName}.csproj",
+            context.DotNetPublish($"../{BuildContext.PROJECT_NAME}/{BuildContext.PROJECT_NAME}.csproj",
                 new DotNetPublishSettings
                 {
                     Configuration = context.BuildConfiguration
@@ -96,15 +96,15 @@ namespace CakeBuild
             context.EnsureDirectoryExists("../Releases");
             context.CleanDirectory("../Releases");
             context.EnsureDirectoryExists($"../Releases/{context.Name}");
-            context.CopyFiles($"../{BuildContext.ProjectName}/bin/{context.BuildConfiguration}/Mods/mod/publish/*", $"../Releases/{context.Name}");
-            if (context.DirectoryExists($"../{BuildContext.ProjectName}/assets"))
+            context.CopyFiles($"../{BuildContext.PROJECT_NAME}/bin/{context.BuildConfiguration}/Mods/mod/publish/*", $"../Releases/{context.Name}");
+            if (context.DirectoryExists($"../{BuildContext.PROJECT_NAME}/assets"))
             {
-                context.CopyDirectory($"../{BuildContext.ProjectName}/assets", $"../Releases/{context.Name}/assets");
+                context.CopyDirectory($"../{BuildContext.PROJECT_NAME}/assets", $"../Releases/{context.Name}/assets");
             }
-            context.CopyFile($"../{BuildContext.ProjectName}/modinfo.json", $"../Releases/{context.Name}/modinfo.json");
-            if (context.FileExists($"../{BuildContext.ProjectName}/modicon.png"))
+            context.CopyFile($"../{BuildContext.PROJECT_NAME}/modinfo.json", $"../Releases/{context.Name}/modinfo.json");
+            if (context.FileExists($"../{BuildContext.PROJECT_NAME}/modicon.png"))
             {
-                context.CopyFile($"../{BuildContext.ProjectName}/modicon.png", $"../Releases/{context.Name}/modicon.png");
+                context.CopyFile($"../{BuildContext.PROJECT_NAME}/modicon.png", $"../Releases/{context.Name}/modicon.png");
             }
             context.Zip($"../Releases/{context.Name}", $"../Releases/{context.Name}_{context.Version}.zip");
         }
@@ -112,7 +112,7 @@ namespace CakeBuild
 
     [TaskName("Default")]
     [IsDependentOn(typeof(PackageTask))]
-    internal class DefaultTask : FrostingTask
+    internal sealed class DefaultTask : FrostingTask
     {
     }
 }

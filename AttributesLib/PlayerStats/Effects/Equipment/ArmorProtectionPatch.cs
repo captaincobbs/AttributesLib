@@ -62,11 +62,11 @@ namespace AttributesLib.PlayerStats.Effects
             ]);
         }
 
-        private static float AdjustFlatProtection(float protection, IPlayer player) => protection > 0f ? protection * Multiplier(player.Entity, PlayerStatCodes.ArmorFlatProtection) : protection;
+        private static float AdjustFlatProtection(float protection, IPlayer player) => protection > 0f ? protection * Multiplier(player.Entity, PlayerStatCodes.ARMOR_FLAT_PROTECTION) : protection;
 
         private static float AdjustProtection(float protection, IPlayer player)
         {
-            float multiplier = Multiplier(player.Entity, PlayerStatCodes.ArmorProtection);
+            float multiplier = Multiplier(player.Entity, PlayerStatCodes.ARMOR_PROTECTION);
             return multiplier == 1f ? protection : Math.Clamp(protection * multiplier, 0f, 1f);
         }
     }

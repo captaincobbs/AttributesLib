@@ -12,18 +12,18 @@ namespace AttributesLib.PlayerStats.Compatibility
 {
     public sealed class PlayerEffectCompatibilitySystem : ModSystem
     {
-        private const string HarmonyOwner = "attributeslib.player-effects.compatibility";
-        private static readonly Lock PatchLock = new();
-        private static int activeSystems;
-        private Harmony? harmony;
+        private const string HARMONY_OWNER = "attributeslib.player-effects.compatibility";
+        private static readonly Lock _patchLock = new();
+        private static int _activeSystems;
+        private Harmony? _harmony;
 
-        private readonly IModIntegration[] serverIntegrations =
+        private readonly IModIntegration[] _serverIntegrations =
         [
             new GoldenCombsIntegration(),
             new CulinaryArtilleryIntegration()
         ];
 
-        private readonly IModIntegration[] sharedIntegrations =
+        private readonly IModIntegration[] _sharedIntegrations =
         [
             new ButcheringIntegration(),
             new GlassmakingIntegration(),
@@ -37,10 +37,15 @@ namespace AttributesLib.PlayerStats.Compatibility
             new ForagersGambleIntegration()
         ];
 
-        public override void StartClientSide(ICoreClientAPI api) => RegisterIntegrations(api);
+        public override void StartClientSide(ICoreClientAPI api)
+        {
+            ArgumentNullException.ThrowIfNull(api);
+            RegisterIntegrations(api);
+        }
 
         public override void AssetsFinalize(ICoreAPI api)
         {
+            ArgumentNullException.ThrowIfNull(api);
             if (api.Side == EnumAppSide.Server)
             {
                 RegisterIntegrations(api);
@@ -49,23 +54,23 @@ namespace AttributesLib.PlayerStats.Compatibility
 
         private void RegisterIntegrations(ICoreAPI api)
         {
-            lock (PatchLock)
+            lock (_patchLock)
             {
-                if (harmony is not null)
+                if (_harmony is not null)
                 {
                     return;
                 }
 
-                harmony = new Harmony(HarmonyOwner);
-                activeSystems++;
-                foreach (IModIntegration integration in sharedIntegrations)
+                _harmony = new Harmony(HARMONY_OWNER);
+                _activeSystems++;
+                foreach (IModIntegration integration in _sharedIntegrations)
                 {
                     Register(api, integration);
                 }
 
                 if (api.Side == EnumAppSide.Server)
                 {
-                    foreach (IModIntegration integration in serverIntegrations)
+                    foreach (IModIntegration integration in _serverIntegrations)
                     {
                         Register(api, integration);
                     }
@@ -82,7 +87,7 @@ namespace AttributesLib.PlayerStats.Compatibility
 
             try
             {
-                integration.Register(api, harmony!);
+                integration.Register(api, _harmony!);
             }
             catch (Exception exception)
             {
@@ -92,17 +97,17 @@ namespace AttributesLib.PlayerStats.Compatibility
 
         public override void Dispose()
         {
-            lock (PatchLock)
+            lock (_patchLock)
             {
-                if (harmony is not null)
+                if (_harmony is not null)
                 {
-                    activeSystems--;
-                    if (activeSystems == 0)
+                    _activeSystems--;
+                    if (_activeSystems == 0)
                     {
-                        harmony.UnpatchAll(HarmonyOwner);
+                        _harmony.UnpatchAll(HARMONY_OWNER);
                     }
 
-                    harmony = null;
+                    _harmony = null;
                 }
             }
 

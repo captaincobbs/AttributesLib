@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Diagnostics.CodeAnalysis;
 using System.Reflection;
 using System.Reflection.Emit;
 
@@ -14,7 +15,7 @@ namespace AttributesLib.PlayerStats.Compatibility.Integrations
         public string ModId => "stonequarryrepckfipil";
 
         [ThreadStatic]
-        private static IPlayer? currentPlayer;
+        private static IPlayer? _currentPlayer;
 
         public void Register(ICoreAPI api, Harmony harmony)
         {
@@ -26,13 +27,15 @@ namespace AttributesLib.PlayerStats.Compatibility.Integrations
                 transpiler: new(typeof(StoneQuarryIntegration), nameof(AdjustImpact)));
         }
 
+        [SuppressMessage("Style", "IDE1006:Naming Styles")]
         private static void BeginHit(IPlayer __1, out IPlayer? __state)
         {
-            __state = currentPlayer;
-            currentPlayer = __1;
+            __state = _currentPlayer;
+            _currentPlayer = __1;
         }
 
-        private static void EndHit(IPlayer? __state) => currentPlayer = __state;
+        [SuppressMessage("Style", "IDE1006:Naming Styles")]
+        private static void EndHit(IPlayer? __state) => _currentPlayer = __state;
 
         private static List<CodeInstruction> AdjustImpact(IEnumerable<CodeInstruction> instructions)
         {
@@ -49,12 +52,12 @@ namespace AttributesLib.PlayerStats.Compatibility.Integrations
 
         private static int Impact(int original)
         {
-            if (original <= 0 || currentPlayer?.Entity?.World is not IWorldAccessor world || world.Side != EnumAppSide.Server)
+            if (original <= 0 || _currentPlayer?.Entity?.World is not IWorldAccessor world || world.Side != EnumAppSide.Server)
             {
                 return original;
             }
 
-            float multiplier = currentPlayer.Entity.Stats.GetBlended(PlayerStatCodes.PlugWorkModifier);
+            float multiplier = _currentPlayer.Entity.Stats.GetBlended(PlayerStatCodes.PLUG_WORK_MODIFIER);
             if (multiplier == 1f)
             {
                 return original;

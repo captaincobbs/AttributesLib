@@ -10,21 +10,21 @@ namespace AttributesLib.Requirements
 {
     public sealed class AttributeRequirementEvaluator
     {
-        private readonly IAttributeRegistry registry;
-        private readonly ModRequirementEvaluator mods;
-        private readonly Dictionary<string, Func<AttributeRequirementContext, JToken?, bool>> predicates = new(StringComparer.Ordinal);
+        private readonly IAttributeRegistry _registry;
+        private readonly ModRequirementEvaluator _mods;
+        private readonly Dictionary<string, Func<AttributeRequirementContext, JToken?, bool>> _predicates = new(StringComparer.Ordinal);
 
         public AttributeRequirementEvaluator(IAttributeRegistry registry, ModRequirementEvaluator mods)
         {
-            this.registry = registry ?? throw new ArgumentNullException(nameof(registry));
-            this.mods = mods ?? throw new ArgumentNullException(nameof(mods));
+            this._registry = registry ?? throw new ArgumentNullException(nameof(registry));
+            this._mods = mods ?? throw new ArgumentNullException(nameof(mods));
         }
 
         public void RegisterPredicate(string code, Func<AttributeRequirementContext, JToken?, bool> predicate)
         {
             ArgumentException.ThrowIfNullOrWhiteSpace(code);
             ArgumentNullException.ThrowIfNull(predicate);
-            if (BuiltInRequirementPredicates.Contains(code) || !predicates.TryAdd(code, predicate))
+            if (BuiltInRequirementPredicates.Contains(code) || !_predicates.TryAdd(code, predicate))
             {
                 throw new InvalidOperationException($"Requirement predicate '{code}' is already registered.");
             }
@@ -39,7 +39,7 @@ namespace AttributesLib.Requirements
                 return false;
             }
 
-            if (group.RequiresMods is not null && !mods.Matches(group.RequiresMods))
+            if (group.RequiresMods is not null && !_mods.Matches(group.RequiresMods))
             {
                 return false;
             }
@@ -48,9 +48,7 @@ namespace AttributesLib.Requirements
             bool?[] all = [.. group.AllOf.Select(requirement => Evaluate(requirement, context))];
             bool?[]? any = group.AnyOf?.Select(requirement => Evaluate(requirement, context)).ToArray();
             bool?[] none = [.. group.NoneOf.Select(requirement => Evaluate(requirement, context))];
-            return all.Any(result => result is null) || any?.Any(result => result is null) == true || none.Any(result => result is null)
-                ? false
-                : all.All(result => result == true) && (any is null || any.Any(result => result == true)) && none.All(result => result == false);
+            return !all.Any(result => result is null) && (any?.Any(result => result is null)) != true && !none.Any(result => result is null) && all.All(result => result == true) && (any is null || any.Any(result => result == true)) && none.All(result => result == false);
         }
 
         public bool Matches(AttributeRequirement requirement, AttributeRequirementContext context)
@@ -77,7 +75,7 @@ namespace AttributesLib.Requirements
             {
                 return BuiltInRequirementPredicates.TryEvaluate(predicateCode, requirement, context, out bool? result)
                     ? result
-                    : predicates.TryGetValue(predicateCode, out Func<AttributeRequirementContext, JToken?, bool>? predicate) ? predicate(context, requirement.Value) : null;
+                    : _predicates.TryGetValue(predicateCode, out Func<AttributeRequirementContext, JToken?, bool>? predicate) ? predicate(context, requirement.Value) : null;
             }
 
             if (string.IsNullOrWhiteSpace(requirement.Target))
@@ -93,7 +91,7 @@ namespace AttributesLib.Requirements
                     : Compare(character.GetEffective(stat), requirement.Value, requirement.Comparison);
             }
 
-            if (requirement.Attribute is not string attribute || !registry.TryGet(attribute, out IAttributeDefinition? definition) || definition is null ||
+            if (requirement.Attribute is not string attribute || !_registry.TryGet(attribute, out IAttributeDefinition? definition) || definition is null ||
                 !context.TryGetStore(requirement.Target, out IAttributeStore? store) || store is null || (store.Target & definition.Targets) == 0)
             {
                 return null;

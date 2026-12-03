@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Diagnostics.CodeAnalysis;
 using System.Runtime.CompilerServices;
 
 using HarmonyLib;
@@ -14,16 +15,16 @@ namespace AttributesLib.PlayerStats.Effects
 {
     internal static class CapacityInventoryPatch
     {
-        private const string CapacityKey = "cobbsclasses:bagCapacity";
-        private const string FirstOwnedKey = "cobbsclasses:bagCapacityFirstOwned";
-        private const string StatKey = "cobbsclasses:bagCapacityStat";
-        private const string Personal = PlayerStatCodes.BackpackInventoryMultiplier;
-        private const string Mount = PlayerStatCodes.AnimalInventoryMultiplier;
-        private const string Vehicle = PlayerStatCodes.VehicleInventoryMultiplier;
-        private static readonly ConditionalWeakTable<ItemSlot, Overflow> RestrictedSlots = [];
-        private static readonly ConditionalWeakTable<ItemSlot, CursorOrigin> CursorOrigins = [];
+        private const string CAPACITY_KEY = "cobbsclasses:bagCapacity";
+        private const string FIRST_OWNED_KEY = "cobbsclasses:bagCapacityFirstOwned";
+        private const string STAT_KEY = "cobbsclasses:bagCapacityStat";
+        private const string PERSONAL = PlayerStatCodes.BACKPACK_INVENTORY_MULTIPLIER;
+        private const string MOUNT = PlayerStatCodes.ANIMAL_INVENTORY_MULTIPLIER;
+        private const string VEHICLE = PlayerStatCodes.VEHICLE_INVENTORY_MULTIPLIER;
+        private static readonly ConditionalWeakTable<ItemSlot, Overflow> _restrictedSlots = [];
+        private static readonly ConditionalWeakTable<ItemSlot, CursorOrigin> _cursorOrigins = [];
         [ThreadStatic]
-        private static IPlayer? actingPlayer;
+        private static IPlayer? _actingPlayer;
 
         internal static void Register(Harmony harmony)
         {
@@ -41,11 +42,11 @@ namespace AttributesLib.PlayerStats.Effects
                 return;
             }
 
-            int expanded = GetCapacity(normal, factor, stat == Personal);
-            if (expanded > normal && expanded >= bag.Attributes.GetInt(CapacityKey))
+            int expanded = GetCapacity(normal, factor, stat == PERSONAL);
+            if (expanded > normal && expanded >= bag.Attributes.GetInt(CAPACITY_KEY))
             {
-                bag.Attributes.SetInt(CapacityKey, expanded);
-                bag.Attributes.SetString(StatKey, stat);
+                bag.Attributes.SetInt(CAPACITY_KEY, expanded);
+                bag.Attributes.SetString(STAT_KEY, stat);
             }
         }
 
@@ -63,6 +64,7 @@ namespace AttributesLib.PlayerStats.Effects
         [HarmonyPatch(typeof(AttachedContainerWorkspace), nameof(AttachedContainerWorkspace.OnInteract))]
         private static class OpenAttachedBag
         {
+            [SuppressMessage("Style", "IDE1006:Naming Styles")]
             private static void Prefix(ItemSlot __0, Entity __2, EntityAgent __3)
             {
                 if (__3 is not EntityPlayer player || __0?.Itemstack is not { } bag
@@ -74,26 +76,26 @@ namespace AttributesLib.PlayerStats.Effects
                 string stat;
                 if (__2 is EntityBoat)
                 {
-                    stat = Vehicle;
+                    stat = VEHICLE;
                 }
                 else if (__2 is EntityAgent && __2 is not EntityPlayer && __2.GetBehavior<EntityBehaviorAttachable>() is not null)
                 {
-                    stat = Mount;
+                    stat = MOUNT;
                 }
                 else
                 {
                     return;
                 }
 
-                int old = bag.Attributes.GetInt(CapacityKey);
-                string? oldStat = bag.Attributes.GetString(StatKey);
+                int old = bag.Attributes.GetInt(CAPACITY_KEY);
+                string? oldStat = bag.Attributes.GetString(STAT_KEY);
                 int normal = heldBag.GetQuantitySlots(bag);
                 SetCapacity(bag, stat, player, normal);
-                if (bag.Attributes.GetInt(CapacityKey) > normal)
+                if (bag.Attributes.GetInt(CAPACITY_KEY) > normal)
                 {
-                    bag.Attributes.SetString(StatKey, stat);
+                    bag.Attributes.SetString(STAT_KEY, stat);
                 }
-                if (old != bag.Attributes.GetInt(CapacityKey) || oldStat != bag.Attributes.GetString(StatKey))
+                if (old != bag.Attributes.GetInt(CAPACITY_KEY) || oldStat != bag.Attributes.GetString(STAT_KEY))
                 {
                     __0.MarkDirty();
                 }
@@ -103,6 +105,8 @@ namespace AttributesLib.PlayerStats.Effects
         [HarmonyPatch(typeof(AttachedContainerWorkspace), "TryLoadInv")]
         private static class RefreshAttachedSlots
         {
+            [SuppressMessage("CodeQuality", "IDE0051")]
+            [SuppressMessage("Style", "IDE1006:Naming Styles")]
             private static void Postfix(AttachedContainerWorkspace __instance, bool __result)
             {
                 if (!__result || __instance.WrapperInv is not { } inventory)
@@ -114,7 +118,7 @@ namespace AttributesLib.PlayerStats.Effects
                 bool hasRestrictedSlots = false;
                 for (int index = 0; index < bags.Count; index++)
                 {
-                    if (RestrictedSlots.TryGetValue(bags[index], out _))
+                    if (_restrictedSlots.TryGetValue(bags[index], out _))
                     {
                         hasRestrictedSlots = true;
                         break;
@@ -139,29 +143,30 @@ namespace AttributesLib.PlayerStats.Effects
         [HarmonyPatch(typeof(CollectibleBehaviorHeldBag), nameof(CollectibleBehaviorHeldBag.GetOrCreateSlots))]
         private static class BuildBagSlots
         {
+            [SuppressMessage("Style", "IDE1006:Naming Styles")]
             private static void Postfix(CollectibleBehaviorHeldBag __instance, ItemStack __0, InventoryBase __1, int __2, List<ItemSlotBagContent> __result)
             {
                 int normal = __instance.GetQuantitySlots(__0);
-                int priorCapacity = __0.Attributes.GetInt(CapacityKey);
+                int priorCapacity = __0.Attributes.GetInt(CAPACITY_KEY);
                 if (__1 is InventoryBasePlayer personal && personal.Api is not null && personal.Player?.Entity is { } owner)
                 {
-                    SetCapacity(__0, Personal, owner, normal);
+                    SetCapacity(__0, PERSONAL, owner, normal);
                 }
 
-                int expanded = Math.Clamp(__0.Attributes.GetInt(CapacityKey), normal, normal + 64);
-                string? storedStat = __0.Attributes.GetString(StatKey);
-                string? stat = __1 is InventoryBasePlayer ? Personal : storedStat;
-                if (storedStat is not (Personal or Mount or Vehicle) || stat is not (Personal or Mount or Vehicle) || expanded <= normal || __result.Count == 0)
+                int expanded = Math.Clamp(__0.Attributes.GetInt(CAPACITY_KEY), normal, normal + 64);
+                string? storedStat = __0.Attributes.GetString(STAT_KEY);
+                string? stat = __1 is InventoryBasePlayer ? PERSONAL : storedStat;
+                if (storedStat is not (PERSONAL or MOUNT or VEHICLE) || stat is not (PERSONAL or MOUNT or VEHICLE) || expanded <= normal || __result.Count == 0)
                 {
                     return;
                 }
 
-                int firstOwned = __0.Attributes.GetInt(FirstOwnedKey, -1);
+                int firstOwned = __0.Attributes.GetInt(FIRST_OWNED_KEY, -1);
                 if (firstOwned < normal)
                 {
                     // Do not claim slots another mod has supplied, existing saved capacities without ownership data retain their legacy range
                     firstOwned = priorCapacity > normal ? normal : Math.Max(normal, __result.Count);
-                    __0.Attributes.SetInt(FirstOwnedKey, firstOwned);
+                    __0.Attributes.SetInt(FIRST_OWNED_KEY, firstOwned);
                 }
                 ItemSlotBagContent template = __result[0];
                 while (__result.Count < expanded)
@@ -175,8 +180,8 @@ namespace AttributesLib.PlayerStats.Effects
                 for (int index = firstOwned; index < Math.Min(expanded, __result.Count); index++)
                 {
                     ItemSlot slot = __result[index];
-                    RestrictedSlots.Remove(slot);
-                    RestrictedSlots.Add(slot, new Overflow(stat, normal, index));
+                    _restrictedSlots.Remove(slot);
+                    _restrictedSlots.Add(slot, new Overflow(stat, normal, index));
                     slot.HexBackgroundColor = "#747474";
                 }
             }
@@ -184,88 +189,97 @@ namespace AttributesLib.PlayerStats.Effects
 
         private static bool MayDeposit(ItemSlot target, ItemSlot source)
         {
-            if (source.Empty || !RestrictedSlots.TryGetValue(target, out Overflow? restriction))
+            if (source.Empty || !_restrictedSlots.TryGetValue(target, out Overflow? restriction))
             {
                 return true;
             }
 
-            if ((target.Inventory is not null && ReferenceEquals(target.Inventory, source.Inventory)) || (CursorOrigins.TryGetValue(source, out CursorOrigin? origin) && ReferenceEquals(origin.Stack, source.Itemstack) && ReferenceEquals(origin.Inventory, target.Inventory)))
+            if ((target.Inventory is not null && ReferenceEquals(target.Inventory, source.Inventory)) || (_cursorOrigins.TryGetValue(source, out CursorOrigin? origin) && ReferenceEquals(origin.Stack, source.Itemstack) && ReferenceEquals(origin.Inventory, target.Inventory)))
             {
                 return true;
             }
 
-            IPlayer? actor = actingPlayer;
-            if (restriction.Stat == Personal && actor is null && target.Inventory is InventoryBasePlayer personal)
+            IPlayer? actor = _actingPlayer;
+            if (restriction.Stat == PERSONAL && actor is null && target.Inventory is InventoryBasePlayer personal)
             {
                 actor = personal.Player;
             }
-            return actor?.Entity is { } player && restriction.Index < GetCapacity(restriction.Normal, Multiplier(player, restriction.Stat), restriction.Stat == Personal);
+            return actor?.Entity is { } player && restriction.Index < GetCapacity(restriction.Normal, Multiplier(player, restriction.Stat), restriction.Stat == PERSONAL);
         }
 
         [HarmonyPatch(typeof(InventoryBase), nameof(InventoryBase.ActivateSlot))]
         private static class ActivateSlot
         {
+            [SuppressMessage("Style", "IDE1006:Naming Styles")]
             private static void Prefix(InventoryBase __instance, int __0, ItemSlot __1, ItemStackMoveOperation __2, out Interaction __state)
             {
-                __state = new Interaction(actingPlayer, __1.Itemstack, __0 >= 0 && __0 < __instance.Count ? __instance[__0].Itemstack : null, __1.StackSize);
-                actingPlayer = __2.ActingPlayer ?? actingPlayer;
+                __state = new Interaction(_actingPlayer, __1.Itemstack, __0 >= 0 && __0 < __instance.Count ? __instance[__0].Itemstack : null, __1.StackSize);
+                _actingPlayer = __2.ActingPlayer ?? _actingPlayer;
             }
 
+            [SuppressMessage("Style", "IDE1006:Naming Styles")]
             private static void Postfix(InventoryBase __instance, ItemSlot __1, Interaction __state)
             {
                 if (__1.Itemstack is { } stack && __state.Slot is { } previous && (!ReferenceEquals(stack, __state.Cursor) || __1.StackSize > __state.Count) && stack.Collectible == previous.Collectible)
                 {
-                    bool mixedWithOutsideItems = ReferenceEquals(stack, __state.Cursor) && (!CursorOrigins.TryGetValue(__1, out CursorOrigin? origin) || !ReferenceEquals(origin.Inventory, __instance));
-                    CursorOrigins.Remove(__1);
+                    bool mixedWithOutsideItems = ReferenceEquals(stack, __state.Cursor) && (!_cursorOrigins.TryGetValue(__1, out CursorOrigin? origin) || !ReferenceEquals(origin.Inventory, __instance));
+                    _cursorOrigins.Remove(__1);
                     if (!mixedWithOutsideItems)
                     {
-                        CursorOrigins.Add(__1, new CursorOrigin(__instance, stack));
+                        _cursorOrigins.Add(__1, new CursorOrigin(__instance, stack));
                     }
                 }
                 else if (!ReferenceEquals(__state.Cursor, __1.Itemstack))
                 {
-                    CursorOrigins.Remove(__1);
+                    _cursorOrigins.Remove(__1);
                 }
             }
 
-            private static void Finalizer(Interaction __state) => actingPlayer = __state.Player;
+            [SuppressMessage("Style", "IDE1006:Naming Styles")]
+            private static void Finalizer(Interaction __state) => _actingPlayer = __state.Player;
         }
 
         [HarmonyPatch(typeof(ItemSlot), nameof(ItemSlot.TryPutInto), [typeof(ItemSlot), typeof(ItemStackMoveOperation)], [ArgumentType.Normal, ArgumentType.Ref])]
         private static class MoveInto
         {
+            [SuppressMessage("Style", "IDE1006:Naming Styles")]
             private static bool Prefix(ItemSlot __instance, ItemSlot __0, ItemStackMoveOperation __1, out IPlayer? __state)
             {
-                __state = actingPlayer;
-                actingPlayer = __1.ActingPlayer ?? actingPlayer;
+                __state = _actingPlayer;
+                _actingPlayer = __1.ActingPlayer ?? _actingPlayer;
                 return MayDeposit(__0, __instance);
             }
 
-            private static void Finalizer(IPlayer? __state) => actingPlayer = __state;
+            [SuppressMessage("Style", "IDE1006:Naming Styles")]
+            private static void Finalizer(IPlayer? __state) => _actingPlayer = __state;
         }
 
         [HarmonyPatch(typeof(ItemSlot), nameof(ItemSlot.CanTakeFrom))]
         private static class CanTakeFrom
         {
+            [SuppressMessage("Style", "IDE1006:Naming Styles")]
             private static bool Prefix(ItemSlot __instance, ItemSlot __0) => MayDeposit(__instance, __0);
         }
 
         [HarmonyPatch(typeof(ItemSlot), nameof(ItemSlot.TryFlipWith))]
         private static class Swap
         {
+            [SuppressMessage("Style", "IDE1006:Naming Styles")]
             private static bool Prefix(ItemSlot __instance, ItemSlot __0) => MayDeposit(__instance, __0) && MayDeposit(__0, __instance);
         }
 
         [HarmonyPatch(typeof(InventoryBase), nameof(InventoryBase.TryFlipItemStack))]
         private static class NetworkSwap
         {
+            [SuppressMessage("Style", "IDE1006:Naming Styles")]
             private static void Prefix(IPlayer __0, out IPlayer? __state)
             {
-                __state = actingPlayer;
-                actingPlayer = __0 ?? actingPlayer;
+                __state = _actingPlayer;
+                _actingPlayer = __0 ?? _actingPlayer;
             }
 
-            private static void Finalizer(IPlayer? __state) => actingPlayer = __state;
+            [SuppressMessage("Style", "IDE1006:Naming Styles")]
+            private static void Finalizer(IPlayer? __state) => _actingPlayer = __state;
         }
 
         private sealed record Overflow(string Stat, int Normal, int Index);

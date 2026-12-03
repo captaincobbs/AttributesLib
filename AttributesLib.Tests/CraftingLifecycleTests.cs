@@ -6,7 +6,7 @@ namespace AttributesLib.Tests
 {
     internal sealed class CraftingLifecycleTests
     {
-        private static readonly int[] expected = [3, 1];
+        private static readonly int[] _expected = [3, 1];
 
         [Test]
         public void InputsUseRecipeQuantitiesNotWholeStacksAndExcludeTools()
@@ -31,7 +31,7 @@ namespace AttributesLib.Tests
             Assert.Multiple(() =>
             {
                 Assert.That(TransferHooks.TryGetCraftingInputs(recipe, slots, out List<(ItemStack Stack, int Quantity)>? inputs), Is.True);
-                Assert.That(inputs.Select(input => input.Quantity), Is.EqualTo(expected));
+                Assert.That(inputs.Select(input => input.Quantity), Is.EqualTo(_expected));
                 Assert.That(inputs.Select(input => input.Stack), Is.EqualTo(new[] { grainStack, saltStack }));
             });
         }

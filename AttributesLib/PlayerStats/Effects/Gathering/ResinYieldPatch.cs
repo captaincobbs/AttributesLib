@@ -32,7 +32,7 @@ namespace AttributesLib.PlayerStats.Effects
         {
             Block block = world.BlockAccessor.GetBlock(selection.Position);
             return block.Code.Domain == "game" && block.Code.Path.StartsWith("log-resin-", StringComparison.Ordinal)
-                ? amount * Multiplier(player?.Entity, PlayerStatCodes.ResinYieldMul)
+                ? amount * Multiplier(player?.Entity, PlayerStatCodes.RESIN_YIELD_MUL)
                 : amount;
         }
     }

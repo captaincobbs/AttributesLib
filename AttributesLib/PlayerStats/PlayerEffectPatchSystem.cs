@@ -11,12 +11,12 @@ namespace AttributesLib.PlayerStats
 {
     public sealed class PlayerEffectPatchSystem : ModSystem
     {
-        private const string HarmonyOwner = "attributeslib.player-effects";
-        private static readonly Lock PatchLock = new();
-        private static int users;
-        private bool registered;
+        private const string HARMONY_OWNER = "attributeslib.player-effects";
+        private static readonly Lock _patchLock = new();
+        private static int _users;
+        private bool _registered;
 
-        private static readonly ITraitPatch[] TraitPatches =
+        private static readonly ITraitPatch[] _traitPatches =
         [
             new AttributedPatch(typeof(CrouchPatch)),
             new AttributedPatch(typeof(DryingPatch)),
@@ -72,29 +72,31 @@ namespace AttributesLib.PlayerStats
 
         public override void Start(ICoreAPI api)
         {
-            lock (PatchLock)
+            ArgumentNullException.ThrowIfNull(api);
+            lock (_patchLock)
             {
-                if (registered)
+                if (_registered)
                 {
                     return;
                 }
 
-                if (users == 0)
+                if (_users == 0)
                 {
-                    Harmony owner = new(HarmonyOwner);
-                    foreach (ITraitPatch patch in TraitPatches)
+                    Harmony owner = new(HARMONY_OWNER);
+                    foreach (ITraitPatch patch in _traitPatches)
                     {
                         Apply(patch.Name, () => patch.Register(owner), api.Logger);
                     }
                 }
 
-                users++;
-                registered = true;
+                _users++;
+                _registered = true;
             }
         }
 
         public override void AssetsFinalize(ICoreAPI api)
         {
+            ArgumentNullException.ThrowIfNull(api);
             if (api.Side == EnumAppSide.Server)
             {
                 TargetDamagePatch.InitializeTags(api);
@@ -117,14 +119,14 @@ namespace AttributesLib.PlayerStats
 
         public override void Dispose()
         {
-            lock (PatchLock)
+            lock (_patchLock)
             {
-                if (registered)
+                if (_registered)
                 {
-                    registered = false;
-                    if (--users == 0)
+                    _registered = false;
+                    if (--_users == 0)
                     {
-                        new Harmony(HarmonyOwner).UnpatchAll(HarmonyOwner);
+                        new Harmony(HARMONY_OWNER).UnpatchAll(HARMONY_OWNER);
                     }
                 }
             }

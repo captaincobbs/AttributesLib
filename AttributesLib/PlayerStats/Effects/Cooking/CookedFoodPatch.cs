@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Diagnostics.CodeAnalysis;
 
 using HarmonyLib;
 
@@ -11,9 +12,9 @@ namespace AttributesLib.PlayerStats.Effects
 {
     internal static class CookedFoodPatch
     {
-        private const string Servings = "cobbsclasses:cookServings";
-        private const string Decay = "cobbsclasses:cookDecay";
-        private const string Preserved = "cobbsclasses:cookedDecay";
+        private const string SERVINGS = "cobbsclasses:cookServings";
+        private const string DECAY = "cobbsclasses:cookDecay";
+        private const string PRESERVED = "cobbsclasses:cookedDecay";
 
         internal static void Register(Harmony harmony)
         {
@@ -30,17 +31,17 @@ namespace AttributesLib.PlayerStats.Effects
                 return;
             }
 
-            stack.Attributes.RemoveAttribute(Servings);
-            stack.Attributes.RemoveAttribute(Decay);
-            float servings = player.Entity.Stats.GetBlended(PlayerStatCodes.FoodExtraServings);
-            float decay = player.Entity.Stats.GetBlended(PlayerStatCodes.FoodDecayRate);
+            stack.Attributes.RemoveAttribute(SERVINGS);
+            stack.Attributes.RemoveAttribute(DECAY);
+            float servings = player.Entity.Stats.GetBlended(PlayerStatCodes.FOOD_EXTRA_SERVINGS);
+            float decay = player.Entity.Stats.GetBlended(PlayerStatCodes.FOOD_DECAY_RATE);
             if (servings > 1f && float.IsFinite(servings))
             {
-                stack.Attributes.SetFloat(Servings, servings);
+                stack.Attributes.SetFloat(SERVINGS, servings);
             }
             if (decay < 1f && float.IsFinite(decay))
             {
-                stack.Attributes.SetFloat(Decay, Math.Max(0.01f, decay));
+                stack.Attributes.SetFloat(DECAY, Math.Max(0.01f, decay));
             }
             slot.MarkDirty();
         }
@@ -73,14 +74,14 @@ namespace AttributesLib.PlayerStats.Effects
                     ItemStack[] ingredients = meal.GetContents(world, stack);
                     foreach (ItemStack ingredient in ingredients)
                     {
-                        ingredient?.Attributes.SetFloat(Preserved, Math.Min(decay, ingredient.Attributes.GetFloat(Preserved, 1f)));
+                        ingredient?.Attributes.SetFloat(PRESERVED, Math.Min(decay, ingredient.Attributes.GetFloat(PRESERVED, 1f)));
                     }
                     meal.SetContents(recipe, stack, ingredients, count);
                 }
 
                 meal.SetQuantityServings(world, stack, count * Math.Max(1f, servings));
-                stack.Attributes.RemoveAttribute(Servings);
-                stack.Attributes.RemoveAttribute(Decay);
+                stack.Attributes.RemoveAttribute(SERVINGS);
+                stack.Attributes.RemoveAttribute(DECAY);
                 slot.MarkDirty();
                 return;
             }
@@ -90,17 +91,17 @@ namespace AttributesLib.PlayerStats.Effects
                 return;
             }
 
-            stack.Attributes.RemoveAttribute(Servings);
-            stack.Attributes.RemoveAttribute(Decay);
+            stack.Attributes.RemoveAttribute(SERVINGS);
+            stack.Attributes.RemoveAttribute(DECAY);
             if (servings > 1f)
             {
                 int space = Math.Max(0, stack.Collectible.MaxStackSize - stack.StackSize);
                 stack.StackSize += Math.Min(space, GameMath.RoundRandom(world.Rand, produced * (servings - 1f)));
             }
 
-            if (decay < 1f && (!merged || stack.Attributes.HasAttribute(Preserved)))
+            if (decay < 1f && (!merged || stack.Attributes.HasAttribute(PRESERVED)))
             {
-                stack.Attributes.SetFloat(Preserved, Math.Max(decay, merged ? stack.Attributes.GetFloat(Preserved, 1f) : 0f));
+                stack.Attributes.SetFloat(PRESERVED, Math.Max(decay, merged ? stack.Attributes.GetFloat(PRESERVED, 1f) : 0f));
             }
             slot.MarkDirty();
         }
@@ -108,8 +109,10 @@ namespace AttributesLib.PlayerStats.Effects
         [HarmonyPatch(typeof(ItemSlot), nameof(ItemSlot.ActivateSlot))]
         private static class FirepitInput
         {
+            [SuppressMessage("Style", "IDE1006:Naming Styles")]
             private static void Prefix(ItemSlot __instance, out int __state) => __state = __instance.Inventory is InventorySmelting inventory && ReferenceEquals(inventory[1], __instance) ? __instance.StackSize : -1;
 
+            [SuppressMessage("Style", "IDE1006:Naming Styles")]
             private static void Postfix(ItemSlot __instance, ItemStackMoveOperation __1, int __state)
             {
                 if (__state >= 0 && __instance.StackSize > __state && __1.ActingPlayer is { } player && player.Entity.World.Side == EnumAppSide.Server)
@@ -122,6 +125,7 @@ namespace AttributesLib.PlayerStats.Effects
         [HarmonyPatch(typeof(ItemSlot), nameof(ItemSlot.TryPutInto), [typeof(ItemSlot), typeof(ItemStackMoveOperation)], [ArgumentType.Normal, ArgumentType.Ref])]
         private static class FirepitTransfer
         {
+            [SuppressMessage("Style", "IDE1006:Naming Styles")]
             private static void Postfix(ItemSlot __0, ItemStackMoveOperation __1, int __result)
             {
                 if (__result > 0 && __0.Inventory is InventorySmelting inventory && ReferenceEquals(inventory[1], __0) && __1.ActingPlayer is { } player && player.Entity.World.Side == EnumAppSide.Server)
@@ -136,12 +140,16 @@ namespace AttributesLib.PlayerStats.Effects
         [HarmonyPatch(typeof(BlockEntityFirepit), "smeltItems")]
         private static class FirepitOutput
         {
+            [SuppressMessage("CodeQuality", "IDE0051")]
+            [SuppressMessage("Style", "IDE1006:Naming Styles")]
             private static void Prefix(BlockEntityFirepit __instance, out Batch __state)
             {
                 ItemStack? input = __instance.Inventory[1].Itemstack;
-                __state = new Batch(__instance.Inventory[2].StackSize, input?.Attributes.GetFloat(Servings, 1f) ?? 1f, input?.Attributes.GetFloat(Decay, 1f) ?? 1f);
+                __state = new Batch(__instance.Inventory[2].StackSize, input?.Attributes.GetFloat(SERVINGS, 1f) ?? 1f, input?.Attributes.GetFloat(DECAY, 1f) ?? 1f);
             }
 
+            [SuppressMessage("CodeQuality", "IDE0051")]
+            [SuppressMessage("Style", "IDE1006:Naming Styles")]
             private static void Postfix(BlockEntityFirepit __instance, Batch __state)
             {
                 ItemSlot slot = __instance.Inventory[2];
@@ -155,6 +163,7 @@ namespace AttributesLib.PlayerStats.Effects
         [HarmonyPatch(typeof(BlockEntityOven), nameof(BlockEntityOven.OnInteract))]
         private static class OvenInput
         {
+            [SuppressMessage("Style", "IDE1006:Naming Styles")]
             private static void Prefix(BlockEntityOven __instance, out HashSet<ItemStack>? __state)
             {
                 __state = null;
@@ -171,6 +180,7 @@ namespace AttributesLib.PlayerStats.Effects
                 }
             }
 
+            [SuppressMessage("Style", "IDE1006:Naming Styles")]
             private static void Postfix(BlockEntityOven __instance, IPlayer __0, bool __result, HashSet<ItemStack>? __state)
             {
                 if (!__result || __state is null)
@@ -191,8 +201,12 @@ namespace AttributesLib.PlayerStats.Effects
         [HarmonyPatch(typeof(BlockEntityOven), "IncrementallyBake")]
         private static class OvenOutput
         {
+            [SuppressMessage("CodeQuality", "IDE0051")]
+            [SuppressMessage("Style", "IDE1006:Naming Styles")]
             private static void Prefix(BlockEntityOven __instance, int __1, out ItemStack? __state) => __state = __instance.Inventory[__1].Itemstack;
 
+            [SuppressMessage("CodeQuality", "IDE0051")]
+            [SuppressMessage("Style", "IDE1006:Naming Styles")]
             private static void Postfix(BlockEntityOven __instance, int __1, ItemStack? __state)
             {
                 ItemSlot slot = __instance.Inventory[__1];
@@ -201,8 +215,8 @@ namespace AttributesLib.PlayerStats.Effects
                     return;
                 }
 
-                float servings = __state.Attributes.GetFloat(Servings, 1f);
-                float decay = __state.Attributes.GetFloat(Decay, 1f);
+                float servings = __state.Attributes.GetFloat(SERVINGS, 1f);
+                float decay = __state.Attributes.GetFloat(DECAY, 1f);
                 if (servings > 1f || decay < 1f)
                 {
                     Grant(__instance.Api.World, slot, slot.StackSize, servings, decay, merged: false);
@@ -213,11 +227,12 @@ namespace AttributesLib.PlayerStats.Effects
         [HarmonyPatch(typeof(CollectibleObject), nameof(CollectibleObject.GetTransitionRateMul))]
         private static class PerishRate
         {
+            [SuppressMessage("Style", "IDE1006:Naming Styles")]
             private static void Postfix(ItemSlot __1, EnumTransitionType __2, ref float __result)
             {
                 if (__2 == EnumTransitionType.Perish && __1.Itemstack is { } stack)
                 {
-                    __result *= Math.Clamp(stack.Attributes.GetFloat(Preserved, 1f), 0.01f, 1f);
+                    __result *= Math.Clamp(stack.Attributes.GetFloat(PRESERVED, 1f), 0.01f, 1f);
                 }
             }
         }

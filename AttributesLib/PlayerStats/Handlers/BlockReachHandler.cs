@@ -6,7 +6,7 @@ namespace AttributesLib.PlayerStats
 {
     internal static class BlockReachHandler
     {
-        private const string CapacityKey = "attributeslib:blockReach";
+        private const string CAPACITY_KEY = "attributeslib:blockReach";
 
         internal static void Refresh(IServerPlayer player)
         {
@@ -17,10 +17,10 @@ namespace AttributesLib.PlayerStats
 
             ItemStack? heldItem = player.InventoryManager.ActiveHotbarSlot?.Itemstack;
             ToolTraitBehavior? toolTraits = heldItem?.Collectible.GetCollectibleBehavior<ToolTraitBehavior>(false);
-            float bonus = PlayerStatHooks.ReadStat(stats, PlayerStatCodes.GlobalReach) - 1f + (toolTraits?.GetReachBonus(entity) ?? 0f);
+            float bonus = PlayerStatHooks.ReadStat(stats, PlayerStatCodes.GLOBAL_REACH) - 1f + (toolTraits?.GetReachBonus(entity) ?? 0f);
             float current = player.WorldData.PickingRange;
             float range = PlayerEffectPersistence.ResolveCapacity(
-                entity.Attributes, CapacityKey, current, GlobalConstants.DefaultPickingRange, bonus, 1f);
+                entity.Attributes, CAPACITY_KEY, current, GlobalConstants.DefaultPickingRange, bonus, 1f);
             if (current != range)
             {
                 player.WorldData.PickingRange = range;

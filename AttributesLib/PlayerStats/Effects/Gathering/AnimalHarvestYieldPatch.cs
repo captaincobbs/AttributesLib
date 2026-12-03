@@ -16,13 +16,13 @@ namespace AttributesLib.PlayerStats.Effects
     [HarmonyPatch(typeof(EntityBehaviorHarvestable), nameof(EntityBehaviorHarvestable.GenerateDrops))]
     internal static class AnimalHarvestYieldPatch
     {
-        private static TagSetFast animalTag;
-        private static TagSetFast rustedTag;
+        private static TagSetFast _animalTag;
+        private static TagSetFast _rustedTag;
 
         internal static void InitializeTags(ICoreAPI api)
         {
-            animalTag = api.EntityTagRegistry.CreateTagSet("animal");
-            rustedTag = api.EntityTagRegistry.CreateTagSet("rust-creature");
+            _animalTag = api.EntityTagRegistry.CreateTagSet("animal");
+            _rustedTag = api.EntityTagRegistry.CreateTagSet("rust-creature");
         }
 
         private static IEnumerable<CodeInstruction> Transpiler(IEnumerable<CodeInstruction> instructions)
@@ -55,22 +55,22 @@ namespace AttributesLib.PlayerStats.Effects
                 return drop.GetNextItemStack(multiplier);
             }
 
-            if (harvest.entity.Tags.Overlaps(rustedTag))
+            if (harvest.entity.Tags.Overlaps(_rustedTag))
             {
-                return drop.GetNextItemStack(multiplier * Multiplier(player, PlayerStatCodes.RustedSalvageYieldMul));
+                return drop.GetNextItemStack(multiplier * Multiplier(player, PlayerStatCodes.RUSTED_SALVAGE_YIELD_MUL));
             }
 
-            if (harvest.entity.Tags.Overlaps(animalTag))
+            if (harvest.entity.Tags.Overlaps(_animalTag))
             {
-                multiplier *= Multiplier(player, PlayerStatCodes.AnimalAllYieldMul);
+                multiplier *= Multiplier(player, PlayerStatCodes.ANIMAL_ALL_YIELD_MUL);
                 if (drop.ResolvedItemstack?.Collectible.Code is { Domain: "game" } itemCode)
                 {
                     string? stat = itemCode.Path switch
                     {
-                        "redmeat-raw" or "bushmeat-raw" or "poultry-raw" => PlayerStatCodes.AnimalMeatYieldMul,
-                        "bone" or "bone-fish" or "bone-tiny" => PlayerStatCodes.AnimalBoneYieldMul,
-                        "fat" => PlayerStatCodes.AnimalFatYieldMul,
-                        _ when itemCode.Path.StartsWith("hide-raw-", StringComparison.Ordinal) => PlayerStatCodes.AnimalHideYieldMul,
+                        "redmeat-raw" or "bushmeat-raw" or "poultry-raw" => PlayerStatCodes.ANIMAL_MEAT_YIELD_MUL,
+                        "bone" or "bone-fish" or "bone-tiny" => PlayerStatCodes.ANIMAL_BONE_YIELD_MUL,
+                        "fat" => PlayerStatCodes.ANIMAL_FAT_YIELD_MUL,
+                        _ when itemCode.Path.StartsWith("hide-raw-", StringComparison.Ordinal) => PlayerStatCodes.ANIMAL_HIDE_YIELD_MUL,
                         _ => null
                     };
 

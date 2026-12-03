@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Diagnostics.CodeAnalysis;
 using System.Linq;
 using System.Reflection;
 using System.Reflection.Emit;
@@ -17,8 +18,8 @@ namespace AttributesLib.PlayerStats.Effects
 {
     internal static class WorkpieceCoolingPatch
     {
-        private const double WorkingWindowHours = 0.04d;
-        private static readonly ConditionalWeakTable<ItemStack, WorkingWindow> Windows = [];
+        private const double WORKING_WINDOW_HOURS = 0.04d;
+        private static readonly ConditionalWeakTable<ItemStack, WorkingWindow> _windows = [];
 
         internal static void Register(Harmony harmony)
         {
@@ -29,6 +30,8 @@ namespace AttributesLib.PlayerStats.Effects
         [HarmonyPatch(typeof(BlockEntityAnvil), "OnUseOver", [typeof(IPlayer), typeof(Vec3i), typeof(BlockSelection)])]
         private static class AnvilStrike
         {
+            [SuppressMessage("Style", "IDE1006:Naming Styles")]
+            [SuppressMessage("CodeQuality", "IDE0051")]
             private static void Prefix(BlockEntityAnvil __instance, IPlayer __0, Vec3i? __1)
             {
                 if (__1 is null || __instance.WorkItemStack is not { } stack || __instance.Api?.World is not { } world)
@@ -36,11 +39,11 @@ namespace AttributesLib.PlayerStats.Effects
                     return;
                 }
 
-                float reduction = Math.Clamp(__0.Entity.Stats.GetBlended(PlayerStatCodes.WorkItemCoolingReduction) - 1f, 0f, 1f);
+                float reduction = Math.Clamp(__0.Entity.Stats.GetBlended(PlayerStatCodes.WORK_ITEM_COOLING_REDUCTION) - 1f, 0f, 1f);
                 double now = world.Calendar.TotalHours;
-                if (Windows.TryGetValue(stack, out WorkingWindow? previous) && previous.Anvil == __instance && previous.Reduction == reduction && previous.End >= now)
+                if (_windows.TryGetValue(stack, out WorkingWindow? previous) && previous.Anvil == __instance && previous.Reduction == reduction && previous.End >= now)
                 {
-                    previous.End = now + WorkingWindowHours;
+                    previous.End = now + WORKING_WINDOW_HOURS;
                     return;
                 }
 
@@ -48,12 +51,12 @@ namespace AttributesLib.PlayerStats.Effects
                 if (previous is not null)
                 {
                     stack.Collectible.GetTemperature(world, stack);
-                    Windows.Remove(stack);
+                    _windows.Remove(stack);
                 }
 
                 if (reduction > 0f)
                 {
-                    Windows.Add(stack, new WorkingWindow(__instance, now, now + WorkingWindowHours, reduction));
+                    _windows.Add(stack, new WorkingWindow(__instance, now, now + WORKING_WINDOW_HOURS, reduction));
                 }
             }
         }
@@ -61,6 +64,7 @@ namespace AttributesLib.PlayerStats.Effects
         [HarmonyPatch(typeof(CollectibleObject), nameof(CollectibleObject.GetTemperature), [typeof(IWorldAccessor), typeof(ItemStack), typeof(double)])]
         private static class PassiveCooling
         {
+            [SuppressMessage("CodeQuality", "IDE0051")]
             private static IEnumerable<CodeInstruction> Transpiler(IEnumerable<CodeInstruction> instructions)
             {
                 List<CodeInstruction> body = [.. instructions];
@@ -84,7 +88,7 @@ namespace AttributesLib.PlayerStats.Effects
 
             private static float AdjustRate(float rate, IWorldAccessor world, ItemStack stack)
             {
-                if (!Windows.TryGetValue(stack, out WorkingWindow? work) || work.Anvil.WorkItemStack != stack)
+                if (!_windows.TryGetValue(stack, out WorkingWindow? work) || work.Anvil.WorkItemStack != stack)
                 {
                     return rate;
                 }

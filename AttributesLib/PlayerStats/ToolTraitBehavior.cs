@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using System.Linq;
 
@@ -10,18 +11,19 @@ namespace AttributesLib.PlayerStats
 {
     public sealed class ToolTraitBehavior : CollectibleBehavior, IPlayerDurabilityStats
     {
-        private string?[] speedTraits = [];
-        private string?[] durabilityLossTraits = [];
-        private string?[] reachTraits = [];
+        private string?[] _speedTraits = [];
+        private string?[] _durabilityLossTraits = [];
+        private string?[] _reachTraits = [];
 
         public ToolTraitBehavior(CollectibleObject collectible) : base(collectible) { }
 
         public override void Initialize(JsonObject properties)
         {
+            ArgumentNullException.ThrowIfNull(properties);
             base.Initialize(properties);
-            speedTraits = properties["speedStat"].AsArray<string>() ?? [];
-            durabilityLossTraits = properties["durabilityLossStat"].AsArray<string>() ?? [];
-            reachTraits = properties["reachStat"].AsArray<string>() ?? [];
+            _speedTraits = properties["speedStat"].AsArray<string>() ?? [];
+            _durabilityLossTraits = properties["durabilityLossStat"].AsArray<string>() ?? [];
+            _reachTraits = properties["reachStat"].AsArray<string>() ?? [];
         }
 
         internal void ConfigureDurabilityCategories(bool isTool, bool isWeapon)
@@ -31,21 +33,22 @@ namespace AttributesLib.PlayerStats
                 return;
             }
 
-            durabilityLossTraits = [.. durabilityLossTraits, PlayerStatCodes.GlobalDurabilityLoss];
+            _durabilityLossTraits = [.. _durabilityLossTraits, PlayerStatCodes.GLOBAL_DURABILITY_LOSS];
             if (isTool)
             {
-                durabilityLossTraits = [.. durabilityLossTraits, PlayerStatCodes.ToolDurabilityLoss];
+                _durabilityLossTraits = [.. _durabilityLossTraits, PlayerStatCodes.TOOL_DURABILITY_LOSS];
             }
             if (isWeapon)
             {
-                durabilityLossTraits = [.. durabilityLossTraits, PlayerStatCodes.WeaponDurabilityLoss];
+                _durabilityLossTraits = [.. _durabilityLossTraits, PlayerStatCodes.WEAPON_DURABILITY_LOSS];
             }
-            durabilityLossTraits = [.. durabilityLossTraits.Distinct()];
+            _durabilityLossTraits = [.. _durabilityLossTraits.Distinct()];
         }
 
         public override float GetMiningSpeed(ItemStack itemstack, BlockSelection blockSel, Block block, IPlayer player, ref EnumHandling bhHandling)
         {
-            float multiplier = GetMultiplier(player.Entity, speedTraits);
+            ArgumentNullException.ThrowIfNull(player, nameof(player));
+            float multiplier = GetMultiplier(player.Entity, _speedTraits);
             if (multiplier != 1f)
             {
                 bhHandling = EnumHandling.Handled;
@@ -54,16 +57,17 @@ namespace AttributesLib.PlayerStats
             return multiplier;
         }
 
-        IReadOnlyList<string?> IPlayerDurabilityStats.DurabilityStatCodes => durabilityLossTraits;
+        IReadOnlyList<string?> IPlayerDurabilityStats.DurabilityStatCodes => _durabilityLossTraits;
 
-        internal bool IsWeapon => durabilityLossTraits.Contains(PlayerStatCodes.WeaponDurabilityLoss);
+        internal bool IsWeapon => _durabilityLossTraits.Contains(PlayerStatCodes.WEAPON_DURABILITY_LOSS);
 
         public float GetReachBonus(EntityPlayer player)
         {
+            ArgumentNullException.ThrowIfNull(player);
             float bonus = 0f;
-            foreach (string? statName in reachTraits)
+            foreach (string? statName in _reachTraits)
             {
-                if (!string.IsNullOrWhiteSpace(statName) && statName != PlayerStatCodes.GlobalReach)
+                if (!string.IsNullOrWhiteSpace(statName) && statName != PlayerStatCodes.GLOBAL_REACH)
                 {
                     bonus += PlayerStatMath.GetAdditive(player.Stats, statName);
                 }

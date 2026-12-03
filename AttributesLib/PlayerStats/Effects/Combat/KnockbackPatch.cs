@@ -42,14 +42,14 @@ namespace AttributesLib.PlayerStats.Effects
                 return strength;
             }
 
-            float multiplier = Multiplier(player, PlayerStatCodes.KnockbackReceived);
-            float armorMultiplier = Multiplier(player, PlayerStatCodes.KnockbackWhileArmor);
+            float multiplier = Multiplier(player, PlayerStatCodes.KNOCKBACK_RECEIVED);
+            float armorMultiplier = Multiplier(player, PlayerStatCodes.KNOCKBACK_WHILE_ARMOR);
             if (armorMultiplier != 1f && WearsArmor(player))
             {
                 multiplier *= armorMultiplier;
             }
 
-            float blockingMultiplier = Multiplier(player, PlayerStatCodes.KnockbackWhileBlocking);
+            float blockingMultiplier = Multiplier(player, PlayerStatCodes.KNOCKBACK_WHILE_BLOCKING);
             if (blockingMultiplier != 1f && player.Controls.Sneak && player.LeftHandItemSlot?.Itemstack?.Collectible is ItemShield or ItemShieldFromAttributes)
             {
                 multiplier *= blockingMultiplier;

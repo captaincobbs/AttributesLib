@@ -1,4 +1,5 @@
 using System;
+using System.Diagnostics.CodeAnalysis;
 using System.Runtime.CompilerServices;
 
 using HarmonyLib;
@@ -12,14 +13,14 @@ namespace AttributesLib.PlayerStats.Effects
 {
     internal static class FiringSpeedPatch
     {
-        private const string SpeedKey = "cobbsclasses:firingSpeed";
-        private const string IgnitionKey = "cobbsclasses:firingIgnition";
-        private static readonly ConditionalWeakTable<BlockEntity, FiringCycle> Cycles = [];
-        private static readonly AccessTools.FieldRef<BlockEntityBloomery, double> BloomeryDeadline = AccessTools.FieldRefAccess<BlockEntityBloomery, double>("burningUntilTotalDays");
-        private static readonly AccessTools.FieldRef<BlockEntityBloomery, double> BloomeryStart = AccessTools.FieldRefAccess<BlockEntityBloomery, double>("burningStartTotalDays");
-        private static readonly AccessTools.FieldRef<BlockEntityPitKiln, double> PitDeadline = AccessTools.FieldRefAccess<BlockEntityPitKiln, double>("BurningUntilTotalHours");
-        private static readonly AccessTools.FieldRef<BlockEntityBeeHiveKiln, BlockPos[]> FuelPositions = AccessTools.FieldRefAccess<BlockEntityBeeHiveKiln, BlockPos[]>("particlePositions");
-        private static readonly AccessTools.FieldRef<BlockEntityBeeHiveKiln, bool> ReceivesHeat = AccessTools.FieldRefAccess<BlockEntityBeeHiveKiln, bool>("receivesHeat");
+        private const string SPEED_KEY = "cobbsclasses:firingSpeed";
+        private const string IGNITION_KEY = "cobbsclasses:firingIgnition";
+        private static readonly ConditionalWeakTable<BlockEntity, FiringCycle> _cycles = [];
+        private static readonly AccessTools.FieldRef<BlockEntityBloomery, double> _bloomeryDeadline = AccessTools.FieldRefAccess<BlockEntityBloomery, double>("burningUntilTotalDays");
+        private static readonly AccessTools.FieldRef<BlockEntityBloomery, double> _bloomeryStart = AccessTools.FieldRefAccess<BlockEntityBloomery, double>("burningStartTotalDays");
+        private static readonly AccessTools.FieldRef<BlockEntityPitKiln, double> _pitDeadline = AccessTools.FieldRefAccess<BlockEntityPitKiln, double>("BurningUntilTotalHours");
+        private static readonly AccessTools.FieldRef<BlockEntityBeeHiveKiln, BlockPos[]> _fuelPositions = AccessTools.FieldRefAccess<BlockEntityBeeHiveKiln, BlockPos[]>("particlePositions");
+        private static readonly AccessTools.FieldRef<BlockEntityBeeHiveKiln, bool> _receivesHeat = AccessTools.FieldRefAccess<BlockEntityBeeHiveKiln, bool>("receivesHeat");
 
         internal static void Register(Harmony harmony)
         {
@@ -41,13 +42,13 @@ namespace AttributesLib.PlayerStats.Effects
             return float.IsFinite(factor) ? Math.Clamp(factor, 0.05f, 100f) : 1f;
         }
 
-        private static readonly AccessTools.FieldRef<BlockEntityCoalPile, double> CoalStart = AccessTools.FieldRefAccess<BlockEntityCoalPile, double>("burnStartTotalHours");
-        private static readonly AccessTools.FieldRef<BlockEntityGroundStorage, double> GroundStart = AccessTools.FieldRefAccess<BlockEntityGroundStorage, double>("burnStartTotalHours");
+        private static readonly AccessTools.FieldRef<BlockEntityCoalPile, double> _coalStart = AccessTools.FieldRefAccess<BlockEntityCoalPile, double>("burnStartTotalHours");
+        private static readonly AccessTools.FieldRef<BlockEntityGroundStorage, double> _groundStart = AccessTools.FieldRefAccess<BlockEntityGroundStorage, double>("burnStartTotalHours");
 
         private static double FuelStart(BlockEntity entity) => entity switch
         {
-            BlockEntityCoalPile coal => CoalStart(coal),
-            BlockEntityGroundStorage storage => GroundStart(storage),
+            BlockEntityCoalPile coal => _coalStart(coal),
+            BlockEntityGroundStorage storage => _groundStart(storage),
             _ => double.NegativeInfinity
         };
 
@@ -63,8 +64,10 @@ namespace AttributesLib.PlayerStats.Effects
         [HarmonyPatch(typeof(BlockBloomery), nameof(BlockBloomery.OnTryIgniteBlockOver))]
         private static class BloomeryIgnition
         {
+            [SuppressMessage("Style", "IDE1006:Naming Styles")]
             private static void Prefix(EntityAgent __0, BlockPos __1, out BlockEntityBloomery? __state) => __state = __0.World.Side == EnumAppSide.Server && At(__0, __1) is BlockEntityBloomery { IsBurning: false } bloomery ? bloomery : null;
 
+            [SuppressMessage("Style", "IDE1006:Naming Styles")]
             private static void Postfix(EntityAgent __0, BlockEntityBloomery? __state)
             {
                 if (__state is not { IsBurning: true })
@@ -72,11 +75,11 @@ namespace AttributesLib.PlayerStats.Effects
                     return;
                 }
 
-                float speed = Speed(__0, PlayerStatCodes.BloomerySpeedMul);
+                float speed = Speed(__0, PlayerStatCodes.BLOOMERY_SPEED_MUL);
                 if (speed != 1f)
                 {
-                    double start = BloomeryStart(__state);
-                    BloomeryDeadline(__state) = start + (BloomeryDeadline(__state) - start) / speed;
+                    double start = _bloomeryStart(__state);
+                    _bloomeryDeadline(__state) = start + (_bloomeryDeadline(__state) - start) / speed;
                     __state.MarkDirty();
                 }
             }
@@ -85,6 +88,7 @@ namespace AttributesLib.PlayerStats.Effects
         [HarmonyPatch(typeof(BlockEntityBloomery), nameof(BlockEntityBloomery.OnBlockBroken))]
         private static class BloomeryRecovery
         {
+            [SuppressMessage("Style", "IDE1006:Naming Styles")]
             private static void Prefix(BlockEntityBloomery __instance, IPlayer? __0)
             {
                 if (__instance.Api?.Side != EnumAppSide.Server || !__instance.IsBurning || __0?.Entity is not { } player)
@@ -92,7 +96,7 @@ namespace AttributesLib.PlayerStats.Effects
                     return;
                 }
 
-                float fraction = Math.Clamp(player.Stats.GetBlended(PlayerStatCodes.BloomeryRecoveryAmount) - 1f, 0f, 1f);
+                float fraction = Math.Clamp(player.Stats.GetBlended(PlayerStatCodes.BLOOMERY_RECOVERY_AMOUNT) - 1f, 0f, 1f);
                 ItemSlot ore = AccessTools.MethodDelegate<System.Func<BlockEntityBloomery, ItemSlot>>(AccessTools.PropertyGetter(typeof(BlockEntityBloomery), "OreSlot"))(__instance);
                 if (fraction <= 0f || ore.Empty)
                 {
@@ -110,8 +114,10 @@ namespace AttributesLib.PlayerStats.Effects
         [HarmonyPatch(typeof(BlockEntityPitKiln), nameof(BlockEntityPitKiln.TryIgnite))]
         private static class PitIgnition
         {
+            [SuppressMessage("Style", "IDE1006:Naming Styles")]
             private static void Prefix(BlockEntityPitKiln __instance, IPlayer? __0, out bool __state) => __state = __instance.Api?.Side == EnumAppSide.Server && __0?.Entity is not null && !__instance.Lit;
 
+            [SuppressMessage("Style", "IDE1006:Naming Styles")]
             private static void Postfix(BlockEntityPitKiln __instance, IPlayer? __0, bool __state)
             {
                 if (!__state || !__instance.Lit)
@@ -119,11 +125,11 @@ namespace AttributesLib.PlayerStats.Effects
                     return;
                 }
 
-                float speed = Speed(__0?.Entity, PlayerStatCodes.PotterySpeedMul);
+                float speed = Speed(__0?.Entity, PlayerStatCodes.POTTERY_SPEED_MUL);
                 if (speed != 1f)
                 {
                     double now = __instance.Api.World.Calendar.TotalHours;
-                    PitDeadline(__instance) = now + (PitDeadline(__instance) - now) / speed;
+                    _pitDeadline(__instance) = now + (_pitDeadline(__instance) - now) / speed;
                     __instance.MarkDirty();
                 }
             }
@@ -132,14 +138,16 @@ namespace AttributesLib.PlayerStats.Effects
         [HarmonyPatch(typeof(BlockEntityPitKiln), nameof(BlockEntityPitKiln.Initialize))]
         private static class PitInitialize
         {
-            private static void Prefix(BlockEntityPitKiln __instance, out double __state) => __state = __instance.Lit ? PitDeadline(__instance) : 0d;
+            [SuppressMessage("Style", "IDE1006:Naming Styles")]
+            private static void Prefix(BlockEntityPitKiln __instance, out double __state) => __state = __instance.Lit ? _pitDeadline(__instance) : 0d;
 
+            [SuppressMessage("Style", "IDE1006:Naming Styles")]
             private static void Postfix(BlockEntityPitKiln __instance, ICoreAPI __0, double __state)
             {
-                if (__0.Side == EnumAppSide.Server && __instance.Lit && __state > PitDeadline(__instance))
+                if (__0.Side == EnumAppSide.Server && __instance.Lit && __state > _pitDeadline(__instance))
                 {
                     // Preserve the saved process
-                    PitDeadline(__instance) = __state;
+                    _pitDeadline(__instance) = __state;
                 }
             }
         }
@@ -161,8 +169,8 @@ namespace AttributesLib.PlayerStats.Effects
             }
 
             // Record all ignitions
-            FiringCycle cycle = Cycles.GetOrCreateValue(state);
-            cycle.Speed = Speed(entity, PlayerStatCodes.PotterySpeedMul);
+            FiringCycle cycle = _cycles.GetOrCreateValue(state);
+            cycle.Speed = Speed(entity, PlayerStatCodes.POTTERY_SPEED_MUL);
             cycle.Ignition = FuelStart(state);
             state.MarkDirty();
         }
@@ -170,22 +178,28 @@ namespace AttributesLib.PlayerStats.Effects
         [HarmonyPatch(typeof(BlockCoalPile), nameof(BlockCoalPile.OnTryIgniteBlockOver))]
         private static class CoalIgnition
         {
+            [SuppressMessage("Style", "IDE1006:Naming Styles")]
             private static void Prefix(EntityAgent __0, BlockPos __1, out BlockEntity? __state) => BeforeFuelIgnition(__0, __1, out __state);
 
+            [SuppressMessage("Style", "IDE1006:Naming Styles")]
             private static void Postfix(EntityAgent __0, BlockEntity? __state) => AfterFuelIgnition(__0, __state);
         }
 
         [HarmonyPatch(typeof(BlockGroundStorage), nameof(BlockGroundStorage.OnTryIgniteBlockOver))]
         private static class GroundIgnition
         {
+            [SuppressMessage("Style", "IDE1006:Naming Styles")]
             private static void Prefix(EntityAgent __0, BlockPos __1, out BlockEntity? __state) => BeforeFuelIgnition(__0, __1, out __state);
 
+            [SuppressMessage("Style", "IDE1006:Naming Styles")]
             private static void Postfix(EntityAgent __0, BlockEntity? __state) => AfterFuelIgnition(__0, __state);
         }
 
         [HarmonyPatch(typeof(BlockEntityBeeHiveKiln), "UpdateGroundStorage")]
         private static class KilnProgress
         {
+            [SuppressMessage("CodeQuality", "IDE0051")]
+            [SuppressMessage("Style", "IDE1006:Naming Styles")]
             private static void Prefix(BlockEntityBeeHiveKiln __instance, ref float __0)
             {
                 if (__instance.Api?.Side != EnumAppSide.Server)
@@ -193,22 +207,22 @@ namespace AttributesLib.PlayerStats.Effects
                     return;
                 }
 
-                if (!Cycles.TryGetValue(__instance, out FiringCycle? cycle))
+                if (!_cycles.TryGetValue(__instance, out FiringCycle? cycle))
                 {
                     // Last required fuel starts the process
                     cycle = new FiringCycle();
-                    foreach (BlockPos position in FuelPositions(__instance))
+                    foreach (BlockPos position in _fuelPositions(__instance))
                     {
                         BlockEntity? fuel = __instance.Api.World.BlockAccessor.GetBlockEntity(position.DownCopy());
                         if (IsBurning(fuel) && fuel is not null && FuelStart(fuel) >= cycle.Ignition)
                         {
-                            cycle.Speed = Cycles.TryGetValue(fuel, out FiringCycle? ignition)
+                            cycle.Speed = _cycles.TryGetValue(fuel, out FiringCycle? ignition)
                                 && ignition.Ignition == FuelStart(fuel) ? ignition.Speed : 1f;
                             cycle.Ignition = FuelStart(fuel);
                         }
                     }
 
-                    Cycles.Add(__instance, cycle);
+                    _cycles.Add(__instance, cycle);
                     __instance.MarkDirty();
                 }
 
@@ -220,42 +234,46 @@ namespace AttributesLib.PlayerStats.Effects
         [HarmonyPatch(typeof(BlockEntityBeeHiveKiln), "OnServerTick3s")]
         private static class KilnTick
         {
+            [SuppressMessage("CodeQuality", "IDE0051")]
+            [SuppressMessage("Style", "IDE1006:Naming Styles")]
             private static void Postfix(BlockEntityBeeHiveKiln __instance)
             {
-                if (!ReceivesHeat(__instance) && Cycles.Remove(__instance))
+                if (!_receivesHeat(__instance) && _cycles.Remove(__instance))
                 {
                     __instance.MarkDirty();
                 }
             }
         }
 
+        [SuppressMessage("Style", "IDE1006:Naming Styles")]
         private static void Save(BlockEntity __instance, ITreeAttribute __0)
         {
-            if (Cycles.TryGetValue(__instance, out FiringCycle? cycle)
+            if (_cycles.TryGetValue(__instance, out FiringCycle? cycle)
                 && (__instance is BlockEntityBeeHiveKiln || IsBurning(__instance)))
             {
-                __0.SetFloat(SpeedKey, cycle.Speed);
-                __0.SetDouble(IgnitionKey, cycle.Ignition);
+                __0.SetFloat(SPEED_KEY, cycle.Speed);
+                __0.SetDouble(IGNITION_KEY, cycle.Ignition);
             }
             else
             {
-                __0.RemoveAttribute(SpeedKey);
-                __0.RemoveAttribute(IgnitionKey);
+                __0.RemoveAttribute(SPEED_KEY);
+                __0.RemoveAttribute(IGNITION_KEY);
             }
         }
 
+        [SuppressMessage("Style", "IDE1006:Naming Styles")]
         private static void Load(BlockEntity __instance, ITreeAttribute __0)
         {
-            Cycles.Remove(__instance);
-            if (__0.HasAttribute(SpeedKey))
+            _cycles.Remove(__instance);
+            if (__0.HasAttribute(SPEED_KEY))
             {
-                float speed = __0.GetFloat(SpeedKey, 1f);
+                float speed = __0.GetFloat(SPEED_KEY, 1f);
                 if (float.IsFinite(speed) && speed > 0f)
                 {
-                    Cycles.Add(__instance, new FiringCycle
+                    _cycles.Add(__instance, new FiringCycle
                     {
                         Speed = Math.Clamp(speed, 0.05f, 100f),
-                        Ignition = __0.GetDouble(IgnitionKey)
+                        Ignition = __0.GetDouble(IGNITION_KEY)
                     });
                 }
             }

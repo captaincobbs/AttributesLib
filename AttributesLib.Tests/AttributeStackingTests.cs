@@ -13,8 +13,8 @@ namespace AttributesLib.Tests
     {
         private AttributeRegistry registry = null!;
         private AttributeSerializerRegistry serializers = null!;
-        private AttributeStackingService stacking = null!;
-        private Item item = null!;
+        private AttributeStackingService _stacking = null!;
+        private Item _item = null!;
 
         [SetUp]
         public void Setup()
@@ -22,12 +22,12 @@ namespace AttributesLib.Tests
             registry = new();
             serializers = new();
             BuiltInSerializers.Register(serializers);
-            stacking = new(registry, serializers);
-            item = new Item { ItemId = 123, Code = new AssetLocation("test", "grain") };
+            _stacking = new(registry, serializers);
+            _item = new Item { ItemId = 123, Code = new AssetLocation("test", "grain") };
         }
 
         private ItemStackAttributeStore Store(ItemStack stack) => new(registry, serializers, stack);
-        private ItemStack Stack(int count) => new(item, count);
+        private ItemStack Stack(int count) => new(_item, count);
 
         private AttributeDefinition<T> Define<T>(T value, AttributeStackingPolicy policy,
             System.Func<T, bool>? validator = null, System.Func<AttributeStackingContext<T>, T>? custom = null)
@@ -47,7 +47,7 @@ namespace AttributesLib.Tests
             Store(source).Set(definition, 1.3f);
             Assert.Multiple(() =>
             {
-                Assert.That(stacking.TryPlan(sink, source, 10, out _), Is.False);
+                Assert.That(_stacking.TryPlan(sink, source, 10, out _), Is.False);
                 Assert.That(Store(source).Get(definition), Is.EqualTo(1.3f));
                 Assert.That(sink.Attributes.HasAttribute("attributeslib"), Is.False);
             });
@@ -64,7 +64,7 @@ namespace AttributesLib.Tests
             AttributeStackingPlan? plan = null;
             Assert.Multiple(() =>
             {
-                Assert.That(stacking.TryPlan(sink, source, 5, out plan), Is.True);
+                Assert.That(_stacking.TryPlan(sink, source, 5, out plan), Is.True);
                 Assert.That(sink.Attributes.HasAttribute("attributeslib"), Is.False);
             });
             plan!.ApplyTo(sink);
@@ -88,7 +88,7 @@ namespace AttributesLib.Tests
             ItemStack sink = Stack(10);
             ItemStack source = Stack(10);
             Store(source).Set(definition, 3);
-            Assert.That(stacking.TryPlan(sink, source, 10, out AttributeStackingPlan? plan), Is.True);
+            Assert.That(_stacking.TryPlan(sink, source, 10, out AttributeStackingPlan? plan), Is.True);
             plan!.ApplyTo(sink);
             Assert.That(Store(sink).Get(definition), Is.EqualTo(expected));
         }
@@ -100,7 +100,7 @@ namespace AttributesLib.Tests
             ItemStack sink = Stack(5);
             ItemStack source = Stack(5);
             Store(source).Set(definition, 1f);
-            Assert.That(stacking.TryPlan(sink, source, 5, out AttributeStackingPlan? plan), Is.True);
+            Assert.That(_stacking.TryPlan(sink, source, 5, out AttributeStackingPlan? plan), Is.True);
             plan!.ApplyTo(sink);
             Assert.Multiple(() =>
             {
@@ -117,10 +117,10 @@ namespace AttributesLib.Tests
             ItemStack source = Stack(5);
             Store(source).Set(definition, 2f);
             Store(source).SetModifier(definition, new("test:bonus", AttributeOperation.Add, 0.5f));
-            Assert.That(stacking.TryPlan(sink, source, 5, out _), Is.False);
+            Assert.That(_stacking.TryPlan(sink, source, 5, out _), Is.False);
             Store(source).RemoveModifier(definition, "test:bonus");
             source.Attributes.GetTreeAttribute("attributeslib").GetTreeAttribute("values").SetString("unknown:quality", "preserve");
-            Assert.That(stacking.TryPlan(sink, source, 5, out _), Is.False);
+            Assert.That(_stacking.TryPlan(sink, source, 5, out _), Is.False);
         }
 
         [Test]
@@ -133,8 +133,8 @@ namespace AttributesLib.Tests
             AttributeStackingPlan? plan = null;
             Assert.Multiple(() =>
             {
-                Assert.That(stacking.TryPlan(sink, source, 3, out _), Is.False);
-                Assert.That(stacking.TryPlan(sink, source, 1, out plan), Is.True);
+                Assert.That(_stacking.TryPlan(sink, source, 3, out _), Is.False);
+                Assert.That(_stacking.TryPlan(sink, source, 1, out plan), Is.True);
             });
             plan!.ApplyTo(sink);
             Assert.That(Store(sink).Get(definition), Is.EqualTo(3f));
@@ -148,7 +148,7 @@ namespace AttributesLib.Tests
             ItemStack source = Stack(1);
             Store(sink).Set(definition, long.MaxValue - 2);
             Store(source).Set(definition, long.MaxValue);
-            Assert.That(stacking.TryPlan(sink, source, 1, out AttributeStackingPlan? plan), Is.True);
+            Assert.That(_stacking.TryPlan(sink, source, 1, out AttributeStackingPlan? plan), Is.True);
             plan!.ApplyTo(sink);
             Assert.That(Store(sink).Get(definition), Is.EqualTo(long.MaxValue - 1));
         }
@@ -160,7 +160,7 @@ namespace AttributesLib.Tests
             ItemStack sink = Stack(5);
             ItemStack source = Stack(5);
             Store(source).Set(definition, 2f);
-            Assert.That(stacking.TryPlan(sink, source, 5, out AttributeStackingPlan? plan), Is.True);
+            Assert.That(_stacking.TryPlan(sink, source, 5, out AttributeStackingPlan? plan), Is.True);
             Store(sink).Set(definition, 1.5f);
             Assert.Throws<InvalidOperationException>(() => plan!.ApplyTo(sink));
             Assert.That(Store(sink).Get(definition), Is.EqualTo(1.5f));
@@ -192,7 +192,7 @@ namespace AttributesLib.Tests
             ItemStack source = Stack(5);
             Store(source).Set(definition, 2f);
             source.Attributes.GetTreeAttribute("attributeslib").SetInt("version", 99);
-            Assert.That(stacking.TryPlan(sink, source, 5, out _), Is.False);
+            Assert.That(_stacking.TryPlan(sink, source, 5, out _), Is.False);
         }
 
         [Test]

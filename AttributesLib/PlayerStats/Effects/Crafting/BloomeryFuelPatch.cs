@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Diagnostics.CodeAnalysis;
 using System.Linq;
 using System.Reflection;
 using System.Reflection.Emit;
@@ -17,9 +18,9 @@ namespace AttributesLib.PlayerStats.Effects
 {
     internal static class BloomeryFuelPatch
     {
-        private const string CreditKey = "cobbsclasses:bloomeryFuelCredit";
-        private static readonly ConditionalWeakTable<BlockEntityBloomery, FuelCredit> Credits = [];
-        private static readonly System.Func<BlockEntityBloomery, ItemSlot> GetFuelSlot = AccessTools.MethodDelegate<System.Func<BlockEntityBloomery, ItemSlot>>(AccessTools.PropertyGetter(typeof(BlockEntityBloomery), "FuelSlot"));
+        private const string CREDIT_KEY = "cobbsclasses:bloomeryFuelCredit";
+        private static readonly ConditionalWeakTable<BlockEntityBloomery, FuelCredit> _credits = [];
+        private static readonly System.Func<BlockEntityBloomery, ItemSlot> _getFuelSlot = AccessTools.MethodDelegate<System.Func<BlockEntityBloomery, ItemSlot>>(AccessTools.PropertyGetter(typeof(BlockEntityBloomery), "FuelSlot"));
 
         internal static void Register(Harmony harmony)
         {
@@ -32,22 +33,24 @@ namespace AttributesLib.PlayerStats.Effects
         [HarmonyPatch(typeof(BlockEntityBloomery), nameof(BlockEntityBloomery.TryAdd))]
         private static class LoadFuel
         {
+            [SuppressMessage("Style", "IDE1006:Naming Styles")]
             private static void Prefix(BlockEntityBloomery __instance, out int __state)
             {
-                __state = GetFuelSlot(__instance).StackSize;
+                __state = _getFuelSlot(__instance).StackSize;
                 if (__state == 0)
                 {
-                    Credits.Remove(__instance);
+                    _credits.Remove(__instance);
                 }
             }
 
+            [SuppressMessage("Style", "IDE1006:Naming Styles")]
             private static void Postfix(BlockEntityBloomery __instance, IPlayer __0, int __state)
             {
-                int added = GetFuelSlot(__instance).StackSize - __state;
-                float extra = __0.Entity.Stats.GetBlended(PlayerStatCodes.BloomeryFuelEfficiency) - 1f;
+                int added = _getFuelSlot(__instance).StackSize - __state;
+                float extra = __0.Entity.Stats.GetBlended(PlayerStatCodes.BLOOMERY_FUEL_EFFICIENCY) - 1f;
                 if (added > 0 && extra > 0f && float.IsFinite(extra))
                 {
-                    Credits.GetOrCreateValue(__instance).Amount += added * (double)extra;
+                    _credits.GetOrCreateValue(__instance).Amount += added * (double)extra;
                     __instance.MarkDirty();
                 }
             }
@@ -71,17 +74,18 @@ namespace AttributesLib.PlayerStats.Effects
                 return body;
             }
 
-            private static float AddCredit(float count, BlockEntityBloomery bloomery) => Credits.TryGetValue(bloomery, out FuelCredit? credit) ? (float)(count + credit.Amount) : count;
+            private static float AddCredit(float count, BlockEntityBloomery bloomery) => _credits.TryGetValue(bloomery, out FuelCredit? credit) ? (float)(count + credit.Amount) : count;
         }
 
         [HarmonyPatch(typeof(BlockEntityBloomery), nameof(BlockEntityBloomery.ToTreeAttributes))]
         private static class Save
         {
+            [SuppressMessage("Style", "IDE1006:Naming Styles")]
             private static void Postfix(BlockEntityBloomery __instance, ITreeAttribute __0)
             {
-                if (GetFuelSlot(__instance).StackSize > 0 && Credits.TryGetValue(__instance, out FuelCredit? credit))
+                if (_getFuelSlot(__instance).StackSize > 0 && _credits.TryGetValue(__instance, out FuelCredit? credit))
                 {
-                    __0.SetDouble(CreditKey, credit.Amount);
+                    __0.SetDouble(CREDIT_KEY, credit.Amount);
                 }
             }
         }
@@ -89,16 +93,17 @@ namespace AttributesLib.PlayerStats.Effects
         [HarmonyPatch(typeof(BlockEntityBloomery), nameof(BlockEntityBloomery.FromTreeAttributes))]
         private static class Load
         {
+            [SuppressMessage("Style", "IDE1006:Naming Styles")]
             private static void Postfix(BlockEntityBloomery __instance, ITreeAttribute __0)
             {
-                double amount = __0.GetDouble(CreditKey);
+                double amount = __0.GetDouble(CREDIT_KEY);
                 if (amount > 0d && double.IsFinite(amount))
                 {
-                    Credits.GetOrCreateValue(__instance).Amount = amount;
+                    _credits.GetOrCreateValue(__instance).Amount = amount;
                 }
                 else
                 {
-                    Credits.Remove(__instance);
+                    _credits.Remove(__instance);
                 }
             }
         }
@@ -106,11 +111,13 @@ namespace AttributesLib.PlayerStats.Effects
         [HarmonyPatch(typeof(BlockEntityBloomery), "DoSmelt")]
         private static class Smelt
         {
+            [SuppressMessage("CodeQuality", "IDE0051")]
+            [SuppressMessage("Style", "IDE1006:Naming Styles")]
             private static void Postfix(BlockEntityBloomery __instance)
             {
-                if (GetFuelSlot(__instance).StackSize == 0)
+                if (_getFuelSlot(__instance).StackSize == 0)
                 {
-                    Credits.Remove(__instance);
+                    _credits.Remove(__instance);
                 }
             }
         }

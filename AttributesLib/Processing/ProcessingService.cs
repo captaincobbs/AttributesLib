@@ -11,13 +11,13 @@ namespace AttributesLib.Processing
 {
     internal sealed class ProcessingService : IProcessingService
     {
-        private readonly IAttributeTransferService transfers;
-        private readonly System.Func<ItemStack, IAttributeStore> getStore;
+        private readonly IAttributeTransferService _transfers;
+        private readonly System.Func<ItemStack, IAttributeStore> _getStore;
 
         internal ProcessingService(IAttributeTransferService transfers, System.Func<ItemStack, IAttributeStore> getStore)
         {
-            this.transfers = transfers;
-            this.getStore = getStore;
+            this._transfers = transfers;
+            this._getStore = getStore;
         }
 
         public void Apply(ProcessingContext context)
@@ -37,7 +37,7 @@ namespace AttributesLib.Processing
                     throw new ArgumentException("Invalid processing input quantity or output aliases an input.");
                 }
 
-                inputs.Add(new(getStore(input.Stack), input.Quantity));
+                inputs.Add(new(_getStore(input.Stack), input.Quantity));
             }
 
             if (inputs.Count == 0)
@@ -46,7 +46,7 @@ namespace AttributesLib.Processing
             }
 
             ItemStack product = context.Output.Clone();
-            transfers.TransferAll(new(inputs, getStore(product), AttributeTransferKind.Processing)
+            _transfers.TransferAll(new(inputs, _getStore(product), AttributeTransferKind.Processing)
             {
                 ProcessingCode = context.Code
             });

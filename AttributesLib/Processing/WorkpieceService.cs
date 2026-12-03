@@ -15,18 +15,18 @@ namespace AttributesLib.Processing
 {
     internal sealed class WorkpieceService : IWorkpieceService
     {
-        internal const string StorageKey = "attributeslib:workpiece";
-        private const int Limit = 4096;
-        private readonly IAttributeRegistry registry;
-        private readonly IProcessingService processing;
+        internal const string STORAGE_KEY = "attributeslib:workpiece";
+        private const int LIMIT = 4096;
+        private readonly IAttributeRegistry _registry;
+        private readonly IProcessingService _processing;
 
         internal WorkpieceService(IAttributeRegistry registry, IProcessingService processing)
         {
-            this.registry = registry;
-            this.processing = processing;
+            this._registry = registry;
+            this._processing = processing;
         }
 
-        public bool HasContributions(ItemStack workpiece) => workpiece.Attributes.HasAttribute(StorageKey);
+        public bool HasContributions(ItemStack workpiece) => workpiece.Attributes.HasAttribute(STORAGE_KEY);
 
         public void Record(string process, ItemStack workpiece, ItemStack material, int quantity, bool resumeExisting = false)
         {
@@ -38,7 +38,7 @@ namespace AttributesLib.Processing
                 throw new ArgumentException("Invalid material contribution.");
             }
 
-            if (!HasContributions(workpiece) && !HasContributions(material) && !registry.Definitions.Any(definition => (definition.Targets & AttributeTarget.ItemStack) != 0 && definition.GetTransferPolicy(AttributeTransferKind.Processing) != AttributeTransferPolicy.Discard))
+            if (!HasContributions(workpiece) && !HasContributions(material) && !_registry.Definitions.Any(definition => (definition.Targets & AttributeTarget.ItemStack) != 0 && definition.GetTransferPolicy(AttributeTransferKind.Processing) != AttributeTransferPolicy.Discard))
             {
                 return;
             }
@@ -95,7 +95,7 @@ namespace AttributesLib.Processing
             }
 
             NativeAttributePayload.Validate(ledger);
-            workpiece.Attributes[StorageKey] = ledger;
+            workpiece.Attributes[STORAGE_KEY] = ledger;
         }
 
         private static void Append(TreeAttribute entries, IAttribute entry)
@@ -115,7 +115,7 @@ namespace AttributesLib.Processing
                 }
             }
 
-            if (entries.Count >= Limit)
+            if (entries.Count >= LIMIT)
             {
                 throw new ArgumentException("Too many distinct workpiece contributions.");
             }
@@ -125,9 +125,9 @@ namespace AttributesLib.Processing
 
         private static TreeAttribute? Read(ItemStack stack, string process)
         {
-            return !stack.Attributes.HasAttribute(StorageKey)
+            return !stack.Attributes.HasAttribute(STORAGE_KEY)
                 ? null
-                : stack.Attributes[StorageKey] is not TreeAttribute tree || tree.GetInt("version") != 1 || tree.GetString("process") != process || tree.GetTreeAttribute("materials") is not TreeAttribute entries || entries.Count == 0 || entries.Count > Limit
+                : stack.Attributes[STORAGE_KEY] is not TreeAttribute tree || tree.GetInt("version") != 1 || tree.GetString("process") != process || tree.GetTreeAttribute("materials") is not TreeAttribute entries || entries.Count == 0 || entries.Count > LIMIT
                 ? throw new ArgumentException("Unknown or incompatible workpiece data.")
                 : tree;
         }
@@ -182,23 +182,23 @@ namespace AttributesLib.Processing
             // where present, then take precedence for the same attribute.
             if (ledger is null)
             {
-                processing.Apply(new(process, [new(workpiece, 1)], result));
+                _processing.Apply(new(process, [new(workpiece, 1)], result));
             }
             else
             {
                 // Transfer direct attributes only when they are explicitly present.
                 if (AttributeStackingService.HasData(workpiece))
                 {
-                    processing.Apply(new(process, [new(workpiece, 1)], result));
+                    _processing.Apply(new(process, [new(workpiece, 1)], result));
                 }
-                processing.Apply(new(process, inputs, result));
+                _processing.Apply(new(process, inputs, result));
             }
 
             if (result.Attributes[AttributeStackingPlan.ROOT_KEY] is IAttribute resultRoot)
             {
                 product.Attributes[AttributeStackingPlan.ROOT_KEY] = resultRoot.Clone();
             }
-            product.Attributes.RemoveAttribute(StorageKey);
+            product.Attributes.RemoveAttribute(STORAGE_KEY);
             return true;
         }
     }

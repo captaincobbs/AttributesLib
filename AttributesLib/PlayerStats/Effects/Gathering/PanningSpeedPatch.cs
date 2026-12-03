@@ -48,6 +48,6 @@ namespace AttributesLib.PlayerStats.Effects
             return body;
         }
 
-        private static float AdjustDuration(float duration, EntityAgent player) => duration / Math.Max(0.01f, Multiplier(player, PlayerStatCodes.PanningSpeedMul));
+        private static float AdjustDuration(float duration, EntityAgent player) => duration / Math.Max(0.01f, Multiplier(player, PlayerStatCodes.PANNING_SPEED_MUL));
     }
 }

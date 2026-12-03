@@ -29,23 +29,23 @@ namespace AttributesLib.PlayerStats.Effects
                 return modifiers;
             }
 
-            float healing = AdjustPenalty(modifiers.healingeffectivness, Multiplier(player.Entity, PlayerStatCodes.ArmorHealingAffectedness), positivePenalty: false);
-            float hunger = AdjustPenalty(modifiers.hungerrate, Multiplier(player.Entity, PlayerStatCodes.ArmorHungerAffectedness), positivePenalty: true);
-            float rangedFactor = Multiplier(player.Entity, PlayerStatCodes.ArmorRangedAffectedness);
+            float healing = AdjustPenalty(modifiers.healingeffectivness, Multiplier(player.Entity, PlayerStatCodes.ARMOR_HEALING_AFFECTEDNESS), positivePenalty: false);
+            float hunger = AdjustPenalty(modifiers.hungerrate, Multiplier(player.Entity, PlayerStatCodes.ARMOR_HUNGER_AFFECTEDNESS), positivePenalty: true);
+            float rangedFactor = Multiplier(player.Entity, PlayerStatCodes.ARMOR_RANGED_AFFECTEDNESS);
             float aimAccuracy = AdjustPenalty(modifiers.rangedWeaponsAcc, rangedFactor, positivePenalty: false);
             float aimSpeed = AdjustPenalty(modifiers.rangedWeaponsSpeed, rangedFactor, positivePenalty: false);
 
             return healing == modifiers.healingeffectivness && hunger == modifiers.hungerrate && aimAccuracy == modifiers.rangedWeaponsAcc && aimSpeed == modifiers.rangedWeaponsSpeed
                 ? modifiers
                 : new StatModifiers
-            {
-                canEat = modifiers.canEat,
-                walkSpeed = modifiers.walkSpeed,
-                healingeffectivness = healing,
-                hungerrate = hunger,
-                rangedWeaponsAcc = aimAccuracy,
-                rangedWeaponsSpeed = aimSpeed
-            };
+                {
+                    canEat = modifiers.canEat,
+                    walkSpeed = modifiers.walkSpeed,
+                    healingeffectivness = healing,
+                    hungerrate = hunger,
+                    rangedWeaponsAcc = aimAccuracy,
+                    rangedWeaponsSpeed = aimSpeed
+                };
         }
 
         private static float AdjustPenalty(float modifier, float factor, bool positivePenalty)

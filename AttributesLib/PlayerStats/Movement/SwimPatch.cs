@@ -23,7 +23,7 @@ namespace AttributesLib.PlayerStats.Movement
 
         private static Vec3d AddSwimMotion(Vec3d motion, double horizontalX, double vertical, double horizontalZ, Entity swimmer)
         {
-            float speed = Multiplier(swimmer, PlayerStatCodes.SwimSpeed);
+            float speed = Multiplier(swimmer, PlayerStatCodes.SWIM_SPEED);
             return motion.Add(horizontalX * speed, vertical, horizontalZ * speed);
         }
     }

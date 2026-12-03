@@ -62,7 +62,7 @@ namespace AttributesLib.PlayerStats.Effects
                 return amount;
             }
 
-            float extraVoxels = player.Stats.GetBlended(PlayerStatCodes.ClayformingPoints) - 1f;
+            float extraVoxels = player.Stats.GetBlended(PlayerStatCodes.CLAYFORMING_POINTS) - 1f;
             return Math.Max(0, amount + (int)MathF.Round(extraVoxels));
         }
     }

@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Diagnostics.CodeAnalysis;
 using System.Linq;
 using System.Reflection;
 using System.Reflection.Emit;
@@ -18,6 +19,7 @@ namespace AttributesLib.PlayerStats.Survival
     [HarmonyPatch(typeof(EntityBehaviorBodyTemperature), "updateBodyTemperature")]
     internal static class TemperatureTolerancePatch
     {
+        [SuppressMessage("CodeQuality", "IDE0051")]
         private static IEnumerable<CodeInstruction> Transpiler(IEnumerable<CodeInstruction> instructions)
         {
             FieldInfo originalField = AccessTools.Field(typeof(EntityBehaviorBodyTemperature), "bodyTemperatureResistance");
@@ -50,7 +52,7 @@ namespace AttributesLib.PlayerStats.Survival
 
         private static float AdjustColdThreshold(float threshold, EntityBehaviorBodyTemperature temperature)
         {
-            float bonus = temperature.entity is EntityPlayer { Stats: not null } player && GameHooks.TryGet(player.World, out _) ? PlayerStatHooks.ReadStat(player.Stats, PlayerStatCodes.ColdTemperatureRange) - 1f : 0f;
+            float bonus = temperature.entity is EntityPlayer { Stats: not null } player && GameHooks.TryGet(player.World, out _) ? PlayerStatHooks.ReadStat(player.Stats, PlayerStatCodes.COLD_TEMPERATURE_RANGE) - 1f : 0f;
 
             return threshold - bonus;
         }
@@ -59,7 +61,7 @@ namespace AttributesLib.PlayerStats.Survival
         {
             if (temperature.entity is EntityPlayer { Stats: not null } player && GameHooks.TryGet(player.World, out _))
             {
-                float resistance = Math.Clamp(PlayerStatHooks.ReadStat(player.Stats, PlayerStatCodes.WetResistance) - 1f, 0f, 1f);
+                float resistance = Math.Clamp(PlayerStatHooks.ReadStat(player.Stats, PlayerStatCodes.WET_RESISTANCE) - 1f, 0f, 1f);
                 return wetness * (1f - resistance);
             }
 

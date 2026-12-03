@@ -10,22 +10,22 @@ namespace AttributesLib.Tests
 {
     internal sealed class AdvancedProcessingTests
     {
-        private static readonly int[] expected = [12, 20];
+        private static readonly int[] _expected = [12, 20];
 
         [Test]
         public void BarrelUsesRecipeMultiplierAndRetainsUnconsumedRemainder()
         {
             int[] consumed = BarrelConsumption.Calculate([(30, 3), (20, null)], 8, 2);
-            Assert.That(consumed, Is.EqualTo(expected));
+            Assert.That(consumed, Is.EqualTo(_expected));
         }
 
-        private static readonly int[] expectedArray = [0, 15];
+        private static readonly int[] _expectedArray = [0, 15];
 
         [Test]
         public void BarrelIgnoresZeroConsumptionAndConsumesOtherInput()
         {
             int[] consumed = BarrelConsumption.Calculate([(10, 0), (15, null)], 4, 2);
-            Assert.That(consumed, Is.EqualTo(expectedArray));
+            Assert.That(consumed, Is.EqualTo(_expectedArray));
         }
 
         [Test]

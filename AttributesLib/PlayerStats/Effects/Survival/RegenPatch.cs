@@ -45,8 +45,8 @@ namespace AttributesLib.PlayerStats.Effects
                 return vanillaRate;
             }
 
-            float flatPerHour = player.Stats.GetBlended(PlayerStatCodes.HealthRegenFlat) - 1f;
-            return Math.Max(0f, vanillaRate * Multiplier(player, PlayerStatCodes.HealthRegenRate) + flatPerHour / 3600f);
+            float flatPerHour = player.Stats.GetBlended(PlayerStatCodes.HEALTH_REGEN_FLAT) - 1f;
+            return Math.Max(0f, vanillaRate * Multiplier(player, PlayerStatCodes.HEALTH_REGEN_RATE) + flatPerHour / 3600f);
         }
     }
 }

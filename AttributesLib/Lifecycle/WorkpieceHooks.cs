@@ -152,7 +152,7 @@ namespace AttributesLib.Lifecycle
         private static void FinishClay(ItemStack output, BlockEntityClayForm clay, ItemStack? carrier)
         {
             ItemStack? source = carrier;
-            if (source is null || !source.Attributes.HasAttribute(WorkpieceService.StorageKey) && !AttributeStackingService.HasData(source))
+            if (source is null || !source.Attributes.HasAttribute(WorkpieceService.STORAGE_KEY) && !AttributeStackingService.HasData(source))
             {
                 source = clay.BaseMaterial ?? source;
             }

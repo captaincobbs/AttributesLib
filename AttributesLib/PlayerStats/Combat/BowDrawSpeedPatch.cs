@@ -19,6 +19,6 @@ namespace AttributesLib.PlayerStats.Combat
             yield return AccessTools.DeclaredMethod(typeof(ItemBow), nameof(ItemBow.OnHeldInteractStop));
         }
 
-        private static void Prefix(ref float secondsUsed, EntityAgent byEntity) => secondsUsed *= Multiplier(byEntity, PlayerStatCodes.BowDrawSpeed);
+        private static void Prefix(ref float secondsUsed, EntityAgent byEntity) => secondsUsed *= Multiplier(byEntity, PlayerStatCodes.BOW_DRAW_SPEED);
     }
 }

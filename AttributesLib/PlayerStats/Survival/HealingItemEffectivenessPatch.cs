@@ -25,6 +25,6 @@ namespace AttributesLib.PlayerStats.Survival
             return body;
         }
 
-        private static float Adjust(float health, EntityAgent player) => health * Multiplier(player, PlayerStatCodes.HealingItemEffectiveness);
+        private static float Adjust(float health, EntityAgent player) => health * Multiplier(player, PlayerStatCodes.HEALING_ITEM_EFFECTIVENESS);
     }
 }

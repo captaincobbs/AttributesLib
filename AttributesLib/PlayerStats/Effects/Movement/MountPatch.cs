@@ -25,7 +25,7 @@ namespace AttributesLib.PlayerStats.Effects
         private static Vec3d ScaleGait(Vec3d walking, double speed, EntityBehaviorGait gait)
         {
             Entity? rider = gait.entity.GetBehavior<EntityBehaviorRideable>()?.Controller;
-            return walking.Mul(speed * Multiplier(rider, PlayerStatCodes.VehicleMovespeed) * Multiplier(rider, PlayerStatCodes.MountSpeed));
+            return walking.Mul(speed * Multiplier(rider, PlayerStatCodes.VEHICLE_MOVESPEED) * Multiplier(rider, PlayerStatCodes.MOUNT_SPEED));
         }
     }
 }

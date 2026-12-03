@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Diagnostics.CodeAnalysis;
 using System.Linq;
 using System.Reflection;
 using System.Reflection.Emit;
@@ -16,6 +17,7 @@ namespace AttributesLib.PlayerStats.Effects
     [HarmonyPatch(typeof(ModSystemWearableStats), "applyShieldProtection")]
     internal static class ShieldProtectionPatch
     {
+        [SuppressMessage("CodeQuality", "IDE0051")]
         private static IEnumerable<CodeInstruction> Transpiler(IEnumerable<CodeInstruction> instructions)
         {
             List<CodeInstruction> body = [.. instructions];
@@ -30,6 +32,6 @@ namespace AttributesLib.PlayerStats.Effects
             return body;
         }
 
-        private static float Adjust(float amount, IPlayer player, int local) => local == 9 ? Math.Clamp(amount * Multiplier(player.Entity, PlayerStatCodes.ShieldBlockChance), 0f, 1f) : Math.Max(0f, amount * Multiplier(player.Entity, PlayerStatCodes.ShieldProtection));
+        private static float Adjust(float amount, IPlayer player, int local) => local == 9 ? Math.Clamp(amount * Multiplier(player.Entity, PlayerStatCodes.SHIELD_BLOCK_CHANCE), 0f, 1f) : Math.Max(0f, amount * Multiplier(player.Entity, PlayerStatCodes.SHIELD_PROTECTION));
     }
 }

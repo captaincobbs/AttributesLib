@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Diagnostics.CodeAnalysis;
 
 using HarmonyLib;
 
@@ -25,6 +26,7 @@ namespace AttributesLib.PlayerStats.Effects
         [HarmonyPatch(typeof(BlockCrop), nameof(BlockCrop.GetDrops))]
         private static class CropYield
         {
+            [SuppressMessage("Style", "IDE1006:Naming Styles")]
             private static void Postfix(IWorldAccessor __0, BlockPos __1, IPlayer? __2, ref ItemStack[] __result)
             {
                 if (__0.Side != EnumAppSide.Server || __2?.Entity is not { } player || __0.BlockAccessor.GetBlockEntity(__1.DownCopy()) is not BlockEntityFarmland)
@@ -32,13 +34,14 @@ namespace AttributesLib.PlayerStats.Effects
                     return;
                 }
 
-                ScaleDrops(__0, player, ref __result, PlayerStatCodes.CropDropRate, PlayerStatCodes.SeedYieldMul);
+                ScaleDrops(__0, player, ref __result, PlayerStatCodes.CROP_DROP_RATE, PlayerStatCodes.SEED_YIELD_MUL);
             }
         }
 
         [HarmonyPatch(typeof(Block), nameof(Block.GetDrops), [typeof(IWorldAccessor), typeof(BlockPos), typeof(IPlayer), typeof(float)])]
         private static class LogYield
         {
+            [SuppressMessage("Style", "IDE1006:Naming Styles")]
             private static void Postfix(Block __instance, IWorldAccessor __0, IPlayer? __2, ref ItemStack[] __result)
             {
                 if (__0.Side != EnumAppSide.Server || __2?.Entity is not { } player || __instance.Code.Domain != "game")
@@ -47,12 +50,12 @@ namespace AttributesLib.PlayerStats.Effects
                 }
 
                 string path = __instance.Code.Path;
-                string? stat = __instance is BlockLog && __instance.Variant["type"] == "grown" ? PlayerStatCodes.LogYieldMul
-                    : path.StartsWith("peat-", StringComparison.Ordinal) || path == "peat" ? PlayerStatCodes.PeatYieldMul
-                    : path.StartsWith("loosestones-", StringComparison.Ordinal) || path.StartsWith("rock-", StringComparison.Ordinal) ? PlayerStatCodes.StoneYieldMul
-                    : path.StartsWith("tallgrass-", StringComparison.Ordinal) ? PlayerStatCodes.GrassYieldMul
-                    : path.StartsWith("reed", StringComparison.Ordinal) ? PlayerStatCodes.ReedsYieldMul
-                    : path.StartsWith("flower-", StringComparison.Ordinal) || path.StartsWith("flowerlupine-", StringComparison.Ordinal) ? PlayerStatCodes.FlowerYieldMul
+                string? stat = __instance is BlockLog && __instance.Variant["type"] == "grown" ? PlayerStatCodes.LOG_YIELD_MUL
+                    : path.StartsWith("peat-", StringComparison.Ordinal) || path == "peat" ? PlayerStatCodes.PEAT_YIELD_MUL
+                    : path.StartsWith("loosestones-", StringComparison.Ordinal) || path.StartsWith("rock-", StringComparison.Ordinal) ? PlayerStatCodes.STONE_YIELD_MUL
+                    : path.StartsWith("tallgrass-", StringComparison.Ordinal) ? PlayerStatCodes.GRASS_YIELD_MUL
+                    : path.StartsWith("reed", StringComparison.Ordinal) ? PlayerStatCodes.REEDS_YIELD_MUL
+                    : path.StartsWith("flower-", StringComparison.Ordinal) || path.StartsWith("flowerlupine-", StringComparison.Ordinal) ? PlayerStatCodes.FLOWER_YIELD_MUL
                     : null;
                 if (stat is not null)
                 {
@@ -101,15 +104,17 @@ namespace AttributesLib.PlayerStats.Effects
         [HarmonyPatch(typeof(EntityBehaviorMilkable), nameof(EntityBehaviorMilkable.MilkingComplete))]
         private static class MilkYield
         {
+            [SuppressMessage("Style", "IDE1006:Naming Styles")]
             private static void Prefix(EntityBehaviorMilkable __instance, EntityAgent __1, ref float ___yieldLitres, out float __state)
             {
                 __state = ___yieldLitres;
                 if (__instance.entity.World.Side == EnumAppSide.Server)
                 {
-                    ___yieldLitres *= Multiplier(__1, PlayerStatCodes.MilkYieldMul);
+                    ___yieldLitres *= Multiplier(__1, PlayerStatCodes.MILK_YIELD_MUL);
                 }
             }
 
+            [SuppressMessage("Style", "IDE1006:Naming Styles")]
             private static Exception? Finalizer(ref float ___yieldLitres, float __state, Exception? __exception)
             {
                 ___yieldLitres = __state;
@@ -120,11 +125,12 @@ namespace AttributesLib.PlayerStats.Effects
         [HarmonyPatch(typeof(CollectibleBehaviorWearable), nameof(CollectibleBehaviorWearable.OnDamageItem))]
         private static class ClothingWear
         {
+            [SuppressMessage("Style", "IDE1006:Naming Styles")]
             private static void Prefix(CollectibleBehaviorWearable __instance, IWorldAccessor __0, Entity __1, ItemSlot __2, ref int __3)
             {
                 if (__0.Side == EnumAppSide.Server && __1 is EntityPlayer player && __3 > 0 && __2.Itemstack is not null && !__instance.IsArmorType(__2))
                 {
-                    float factor = Multiplier(player, PlayerStatCodes.ClothingDurabilityLoss);
+                    float factor = Multiplier(player, PlayerStatCodes.CLOTHING_DURABILITY_LOSS);
                     if (factor != 1f)
                     {
                         __3 = GameMath.RoundRandom(__0.Rand, __3 * factor);

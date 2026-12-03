@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using System.Diagnostics.CodeAnalysis;
 using System.Reflection;
 using System.Runtime.CompilerServices;
 
@@ -14,21 +15,21 @@ namespace AttributesLib.PlayerStats.Effects
     [HarmonyPatch]
     internal static class AnimalBehaviorPatch
     {
-        private static TagSetFast animals;
-        private static TagSetFast predators;
-        private static readonly ConditionalWeakTable<Entity, Dictionary<string, long>> Provocations = [];
+        private static TagSetFast _animals;
+        private static TagSetFast _predators;
+        private static readonly ConditionalWeakTable<Entity, Dictionary<string, long>> _provocations = [];
 
         internal static void InitializeTags(ICoreAPI api)
         {
-            animals = api.EntityTagRegistry.CreateTagSet("animal");
-            predators = api.EntityTagRegistry.CreateTagSet("predator");
+            _animals = api.EntityTagRegistry.CreateTagSet("animal");
+            _predators = api.EntityTagRegistry.CreateTagSet("predator");
         }
 
         internal static void RecordHit(Entity animal, EntityPlayer player)
         {
-            if (animal.Tags.Overlaps(animals) && player.PlayerUID is { } playerUid)
+            if (animal.Tags.Overlaps(_animals) && player.PlayerUID is { } playerUid)
             {
-                Dictionary<string, long> players = Provocations.GetOrCreateValue(animal);
+                Dictionary<string, long> players = _provocations.GetOrCreateValue(animal);
                 long now = animal.World.ElapsedMilliseconds;
                 foreach (string uid in new List<string>(players.Keys))
                 {
@@ -41,6 +42,7 @@ namespace AttributesLib.PlayerStats.Effects
             }
         }
 
+        [SuppressMessage("CodeQuality", "IDE0051")]
         private static IEnumerable<MethodBase> TargetMethods()
         {
             yield return AccessTools.DeclaredMethod(typeof(AiTaskBaseTargetable), "IsTargetableEntity");
@@ -51,19 +53,21 @@ namespace AttributesLib.PlayerStats.Effects
             yield return AccessTools.DeclaredMethod(typeof(AiTaskBaseTargetableR), "CanSense");
         }
 
+        [SuppressMessage("CodeQuality", "IDE0051")]
+        [SuppressMessage("Style", "IDE1006:Naming Styles")]
         private static void Postfix(object __instance, EntityAgent ___entity, Entity? __0, ref bool __result)
         {
-            if (!__result || __0 is not EntityPlayer player || ___entity.World.Side != EnumAppSide.Server || !___entity.Tags.Overlaps(animals))
+            if (!__result || __0 is not EntityPlayer player || ___entity.World.Side != EnumAppSide.Server || !___entity.Tags.Overlaps(_animals))
             {
                 return;
             }
 
             bool flee = __instance is AiTaskFleeEntity or AiTaskFleeEntityR;
             bool attack = __instance is AiTaskSeekEntity or AiTaskSeekEntityR or AiTaskMeleeAttack or AiTaskMeleeAttackR;
-            bool predator = ___entity.Tags.Overlaps(predators);
+            bool predator = ___entity.Tags.Overlaps(_predators);
             bool domesticated = ___entity.WatchedAttributes.GetInt("generation") > 0;
-            string? stat = domesticated ? (flee && !predator ? PlayerStatCodes.DomesticatedAnimalNoFlee : null) : predator && attack ? PlayerStatCodes.WildAnimalPassive : !predator && flee ? PlayerStatCodes.WildAnimalNoFlee : null;
-            if (stat is null || player.Stats.GetBlended(stat) <= 1f || (player.PlayerUID is { } uid && Provocations.TryGetValue(___entity, out Dictionary<string, long>? recent) && recent.TryGetValue(uid, out long expiry) && expiry > ___entity.World.ElapsedMilliseconds))
+            string? stat = domesticated ? (flee && !predator ? PlayerStatCodes.DOMESTICATED_ANIMAL_NO_FLEE : null) : predator && attack ? PlayerStatCodes.WILD_ANIMAL_PASSIVE : !predator && flee ? PlayerStatCodes.WILD_ANIMAL_NO_FLEE : null;
+            if (stat is null || player.Stats.GetBlended(stat) <= 1f || (player.PlayerUID is { } uid && _provocations.TryGetValue(___entity, out Dictionary<string, long>? recent) && recent.TryGetValue(uid, out long expiry) && expiry > ___entity.World.ElapsedMilliseconds))
             {
                 return;
             }

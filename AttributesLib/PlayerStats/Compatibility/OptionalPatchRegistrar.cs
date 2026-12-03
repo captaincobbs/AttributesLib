@@ -11,7 +11,6 @@ namespace AttributesLib.PlayerStats.Compatibility
     {
         public void Patch(string typeName, string methodName, HarmonyMethod? prefix = null, HarmonyMethod? postfix = null, HarmonyMethod? transpiler = null, Type[]? arguments = null, Predicate<Type>? compatible = null, HarmonyMethod? finalizer = null)
         {
-            string name = typeName + "." + methodName;
             try
             {
                 Type? type = AccessTools.TypeByName(typeName);

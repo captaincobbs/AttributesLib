@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Diagnostics.CodeAnalysis;
 using System.Reflection;
 using System.Reflection.Emit;
 using System.Runtime.CompilerServices;
@@ -16,12 +17,12 @@ namespace AttributesLib.PlayerStats.Compatibility.Integrations
     {
         public string ModId => "ithaniaexpandedfishing";
 
-        private const string TrapSpeedKey = "cobbsclasses:trapSpeed";
+        private const string TRAP_SPEED_KEY = "cobbsclasses:trapSpeed";
         private sealed class TrapState
         {
             public float Speed = 1f;
         }
-        private static readonly ConditionalWeakTable<BlockEntity, TrapState> Traps = [];
+        private static readonly ConditionalWeakTable<BlockEntity, TrapState> _traps = [];
 
         public void Register(ICoreAPI api, Harmony harmony)
         {
@@ -55,7 +56,7 @@ namespace AttributesLib.PlayerStats.Compatibility.Integrations
         {
             if (player?.Entity?.World?.Side == EnumAppSide.Server)
             {
-                Traps.GetOrCreateValue(trap).Speed = Math.Max(0.05f, player.Entity.Stats.GetBlended(PlayerStatCodes.FishTrapSpeedMul));
+                _traps.GetOrCreateValue(trap).Speed = Math.Max(0.05f, player.Entity.Stats.GetBlended(PlayerStatCodes.FISH_TRAP_SPEED_MUL));
             }
         }
 
@@ -72,17 +73,19 @@ namespace AttributesLib.PlayerStats.Compatibility.Integrations
             return code;
         }
 
-        private static float TrapInterval(float original, BlockEntity trap) => Traps.TryGetValue(trap, out TrapState? state) ? original / Math.Max(0.05f, state.Speed) : original;
+        private static float TrapInterval(float original, BlockEntity trap) => _traps.TryGetValue(trap, out TrapState? state) ? original / Math.Max(0.05f, state.Speed) : original;
 
+        [SuppressMessage("Style", "IDE1006:Naming Styles")]
         private static void SaveTrap(BlockEntity __instance, ITreeAttribute __0)
         {
-            if (Traps.TryGetValue(__instance, out TrapState? state))
+            if (_traps.TryGetValue(__instance, out TrapState? state))
             {
-                PlayerEffectPersistence.WriteVersionedFloat(__0, TrapSpeedKey, state.Speed, 1f, 0.05f, float.MaxValue);
+                PlayerEffectPersistence.WriteVersionedFloat(__0, TRAP_SPEED_KEY, state.Speed, 1f, 0.05f, float.MaxValue);
             }
         }
 
-        private static void LoadTrap(BlockEntity __instance, ITreeAttribute __0) => Traps.GetOrCreateValue(__instance).Speed = PlayerEffectPersistence.ReadVersionedFloat(__0, TrapSpeedKey, 1f, 0.05f, float.MaxValue);
+        [SuppressMessage("Style", "IDE1006:Naming Styles")]
+        private static void LoadTrap(BlockEntity __instance, ITreeAttribute __0) => _traps.GetOrCreateValue(__instance).Speed = PlayerEffectPersistence.ReadVersionedFloat(__0, TRAP_SPEED_KEY, 1f, 0.05f, float.MaxValue);
 
         private static List<CodeInstruction> NetWear(IEnumerable<CodeInstruction> instructions)
         {
@@ -104,10 +107,11 @@ namespace AttributesLib.PlayerStats.Compatibility.Integrations
                 return original;
             }
 
-            double amount = Math.Max(0d, original * (double)player.Stats.GetBlended(PlayerStatCodes.FishingDurabilityLoss));
+            double amount = Math.Max(0d, original * (double)player.Stats.GetBlended(PlayerStatCodes.FISHING_DURABILITY_LOSS));
             return (int)Math.Floor(amount) + (player.World.Rand.NextDouble() < amount % 1d ? 1 : 0);
         }
 
+        [SuppressMessage("Style", "IDE1006:Naming Styles")]
         private static void BeginWormPickup(EntityBehavior __instance, EntityAgent __0, ref ItemStack ___collectedStack, out ItemStack? __state)
         {
             __state = null;
@@ -116,7 +120,7 @@ namespace AttributesLib.PlayerStats.Compatibility.Integrations
                 return;
             }
 
-            float multiplier = player.Stats.GetBlended(PlayerStatCodes.WormYieldMul);
+            float multiplier = player.Stats.GetBlended(PlayerStatCodes.WORM_YIELD_MUL);
             if (multiplier == 1f)
             {
                 return;
@@ -128,6 +132,7 @@ namespace AttributesLib.PlayerStats.Compatibility.Integrations
             ___collectedStack.StackSize = (int)Math.Floor(amount) + (player.World.Rand.NextDouble() < amount % 1d ? 1 : 0);
         }
 
+        [SuppressMessage("Style", "IDE1006:Naming Styles")]
         private static void EndWormPickup(ref ItemStack ___collectedStack, ItemStack? __state)
         {
             if (__state is not null)

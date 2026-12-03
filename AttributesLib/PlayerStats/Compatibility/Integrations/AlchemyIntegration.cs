@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Diagnostics.CodeAnalysis;
 using System.Linq;
 using System.Reflection;
 using System.Reflection.Emit;
@@ -18,13 +19,13 @@ namespace AttributesLib.PlayerStats.Compatibility.Integrations
     {
         public string ModId => "alchemy";
 
-        private const string BrewSpeedKey = "cobbsclasses:brewSpeed";
+        private const string BREW_SPEED_KEY = "cobbsclasses:brewSpeed";
         private sealed class BrewState
         {
             public float Speed = 1f;
         }
 
-        private static readonly ConditionalWeakTable<BlockEntity, BrewState> Brews = [];
+        private static readonly ConditionalWeakTable<BlockEntity, BrewState> _brews = [];
 
         public void Register(ICoreAPI api, Harmony harmony)
         {
@@ -53,41 +54,47 @@ namespace AttributesLib.PlayerStats.Compatibility.Integrations
                 : string.Join("|", inventory.CookingSlots.Select(slot => slot?.Itemstack is ItemStack stack ? $"{stack.Collectible.Code}:{stack.StackSize}" : ""));
         }
 
+        [SuppressMessage("Style", "IDE1006:Naming Styles")]
         private static void BeforeIngredients(BlockEntityFirepit __instance, out string? __state) => __state = Ingredients(__instance);
 
+        [SuppressMessage("Style", "IDE1006:Naming Styles")]
         private static void AfterIngredients(BlockEntityFirepit __instance, IPlayer __0, string? __state)
         {
             if (__state is not null && __state != Ingredients(__instance) && __0?.Entity?.World?.Side == EnumAppSide.Server)
             {
-                Brews.GetOrCreateValue(__instance).Speed = Math.Max(0.05f, __0.Entity.Stats.GetBlended(PlayerStatCodes.PotionBrewTime));
+                _brews.GetOrCreateValue(__instance).Speed = Math.Max(0.05f, __0.Entity.Stats.GetBlended(PlayerStatCodes.POTION_BREW_TIME));
                 __instance.MarkDirty();
             }
         }
 
+        [SuppressMessage("Style", "IDE1006:Naming Styles")]
         private static void BeforeHeat(BlockEntityFirepit __instance, float ___inputStackCookingTime, out float __state) => __state = ___inputStackCookingTime;
 
+        [SuppressMessage("Style", "IDE1006:Naming Styles")]
         private static void AfterHeat(BlockEntityFirepit __instance, ref float ___inputStackCookingTime, float __state)
         {
             if (___inputStackCookingTime > __state && IsCauldron(__instance)
-                && Brews.TryGetValue(__instance, out BrewState? state))
+                && _brews.TryGetValue(__instance, out BrewState? state))
             {
                 ___inputStackCookingTime = __state + (___inputStackCookingTime - __state) * state.Speed;
             }
         }
 
+        [SuppressMessage("Style", "IDE1006:Naming Styles")]
         private static void SaveBrew(BlockEntityFirepit __instance, ITreeAttribute __0)
         {
-            if (IsCauldron(__instance) && Brews.TryGetValue(__instance, out BrewState? state))
+            if (IsCauldron(__instance) && _brews.TryGetValue(__instance, out BrewState? state))
             {
-                PlayerEffectPersistence.WriteVersionedFloat(__0, BrewSpeedKey, state.Speed, 1f, 0.05f, float.MaxValue);
+                PlayerEffectPersistence.WriteVersionedFloat(__0, BREW_SPEED_KEY, state.Speed, 1f, 0.05f, float.MaxValue);
             }
         }
 
+        [SuppressMessage("Style", "IDE1006:Naming Styles")]
         private static void LoadBrew(BlockEntityFirepit __instance, ITreeAttribute __0)
         {
             if (IsCauldron(__instance))
             {
-                Brews.GetOrCreateValue(__instance).Speed = PlayerEffectPersistence.ReadVersionedFloat(__0, BrewSpeedKey, 1f, 0.05f, float.MaxValue);
+                _brews.GetOrCreateValue(__instance).Speed = PlayerEffectPersistence.ReadVersionedFloat(__0, BREW_SPEED_KEY, 1f, 0.05f, float.MaxValue);
             }
         }
 
@@ -126,7 +133,7 @@ namespace AttributesLib.PlayerStats.Compatibility.Integrations
             PropertyInfo? duration = AccessTools.Property(effect.GetType(), "Duration");
             if (duration?.GetValue(effect) is int original && original > 0 && duration.CanWrite)
             {
-                duration.SetValue(effect, (int)Math.Clamp(Math.Round(original * (double)player.Stats.GetBlended(PlayerStatCodes.PotionDuration)), 1, int.MaxValue));
+                duration.SetValue(effect, (int)Math.Clamp(Math.Round(original * (double)player.Stats.GetBlended(PlayerStatCodes.POTION_DURATION)), 1, int.MaxValue));
             }
         }
 
@@ -137,7 +144,7 @@ namespace AttributesLib.PlayerStats.Compatibility.Integrations
                 return original;
             }
 
-            float multiplier = Math.Clamp(player.Stats.GetBlended(PlayerStatCodes.PotionPenalty), 0f, 1f);
+            float multiplier = Math.Clamp(player.Stats.GetBlended(PlayerStatCodes.POTION_PENALTY), 0f, 1f);
             return (original.Item1 * multiplier, original.Item2 * multiplier, original.Item3 * multiplier, original.Item4 * multiplier);
         }
 
@@ -154,6 +161,6 @@ namespace AttributesLib.PlayerStats.Compatibility.Integrations
             return code;
         }
 
-        private static int AdjustCoating(int original, EntityAgent player) => player is EntityPlayer ? (int)Math.Clamp(Math.Round(original * (double)player.Stats.GetBlended(PlayerStatCodes.CoatingDuration)), 1, int.MaxValue) : original;
+        private static int AdjustCoating(int original, EntityAgent player) => player is EntityPlayer ? (int)Math.Clamp(Math.Round(original * (double)player.Stats.GetBlended(PlayerStatCodes.COATING_DURATION)), 1, int.MaxValue) : original;
     }
 }

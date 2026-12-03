@@ -12,18 +12,18 @@ namespace AttributesLib.Stacking
 {
     internal sealed class AttributeStackingService : IAttributeStackingService
     {
-        private const string RootKey = AttributeStackingPlan.ROOT_KEY;
-        private const string ValuesKey = "values";
-        private readonly IAttributeRegistry registry;
-        private readonly IAttributeSerializerRegistry serializers;
+        private const string ROOT_KEY = AttributeStackingPlan.ROOT_KEY;
+        private const string VALUES_KEY = "values";
+        private readonly IAttributeRegistry _registry;
+        private readonly IAttributeSerializerRegistry _serializers;
 
         internal AttributeStackingService(IAttributeRegistry registry, IAttributeSerializerRegistry serializers)
         {
-            this.registry = registry;
-            this.serializers = serializers;
+            this._registry = registry;
+            this._serializers = serializers;
         }
 
-        internal static bool HasData(ItemStack? stack) => stack?.Attributes?.HasAttribute(RootKey) == true;
+        internal static bool HasData(ItemStack? stack) => stack?.Attributes?.HasAttribute(ROOT_KEY) == true;
 
         public bool TryPlan(ItemStack destination, ItemStack source, int movedQuantity, out AttributeStackingPlan? plan)
         {
@@ -47,8 +47,8 @@ namespace AttributesLib.Stacking
                 return false;
             }
 
-            IAttribute? destinationRoot = destination.Attributes[RootKey];
-            IAttribute? sourceRoot = source.Attributes[RootKey];
+            IAttribute? destinationRoot = destination.Attributes[ROOT_KEY];
+            IAttribute? sourceRoot = source.Attributes[ROOT_KEY];
             if (SamePayload(destinationRoot, sourceRoot))
             {
                 plan = new AttributeStackingPlan(destination, destinationRoot);
@@ -64,9 +64,9 @@ namespace AttributesLib.Stacking
             TreeAttribute destinationRemainder = Remainder(destinationRoot, out TreeAttribute? destinationValues);
             TreeAttribute sourceRemainder = Remainder(sourceRoot, out TreeAttribute? sourceValues);
             ItemStack result = destination.Clone();
-            ItemStackAttributeStore destinationStore = new(registry, serializers, destination);
-            ItemStackAttributeStore sourceStore = new(registry, serializers, source);
-            ItemStackAttributeStore resultStore = new(registry, serializers, result);
+            ItemStackAttributeStore destinationStore = new(_registry, _serializers, destination);
+            ItemStackAttributeStore sourceStore = new(_registry, _serializers, source);
+            ItemStackAttributeStore resultStore = new(_registry, _serializers, result);
 
             HashSet<string> codes = new(StringComparer.Ordinal);
             foreach (KeyValuePair<string, IAttribute> pair in destinationValues)
@@ -82,7 +82,7 @@ namespace AttributesLib.Stacking
             {
                 foreach (string code in codes)
                 {
-                    if (!registry.TryGet(code, out IAttributeDefinition? definition) || definition is null ||
+                    if (!_registry.TryGet(code, out IAttributeDefinition? definition) || definition is null ||
                         (definition.Targets & AttributeTarget.ItemStack) == 0)
                     {
                         continue;
@@ -105,7 +105,7 @@ namespace AttributesLib.Stacking
                     return false;
                 }
 
-                plan = new AttributeStackingPlan(destination, result.Attributes[RootKey]);
+                plan = new AttributeStackingPlan(destination, result.Attributes[ROOT_KEY]);
                 return true;
             }
             catch (Exception exception) when (exception is ArgumentException or InvalidOperationException or ArithmeticException or KeyNotFoundException)
@@ -114,12 +114,12 @@ namespace AttributesLib.Stacking
             }
         }
 
-        private static bool SupportedRoot(IAttribute? root) => root is null || root is TreeAttribute tree && tree.GetInt("version") == 1 && (!tree.HasAttribute(ValuesKey) || tree[ValuesKey] is TreeAttribute);
+        private static bool SupportedRoot(IAttribute? root) => root is null || root is TreeAttribute tree && tree.GetInt("version") == 1 && (!tree.HasAttribute(VALUES_KEY) || tree[VALUES_KEY] is TreeAttribute);
 
         private static TreeAttribute Remainder(IAttribute? root, out TreeAttribute values)
         {
             TreeAttribute tree = root is TreeAttribute original ? (TreeAttribute)original.Clone() : new TreeAttribute();
-            values = tree.GetTreeAttribute(ValuesKey) as TreeAttribute ?? new TreeAttribute();
+            values = tree.GetTreeAttribute(VALUES_KEY) as TreeAttribute ?? new TreeAttribute();
             return tree;
         }
 
@@ -127,7 +127,7 @@ namespace AttributesLib.Stacking
         {
             if (values.Count == 0)
             {
-                tree.RemoveAttribute(ValuesKey);
+                tree.RemoveAttribute(VALUES_KEY);
             }
 
             if (tree.Count == 1 && tree.HasAttribute("version"))

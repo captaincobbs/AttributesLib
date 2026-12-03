@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using System.Diagnostics.CodeAnalysis;
 using System.Reflection;
 using System.Reflection.Emit;
 
@@ -14,6 +15,7 @@ namespace AttributesLib.PlayerStats.Effects
     [HarmonyPatch(typeof(BEBehaviorFruitingBush), "SetHarvested")]
     internal static class FruitingBushCuttingPatch
     {
+        [SuppressMessage("CodeQuality", "IDE0051")]
         private static IEnumerable<CodeInstruction> Transpiler(IEnumerable<CodeInstruction> instructions)
         {
             List<CodeInstruction> editedInstructions = [.. instructions];
@@ -38,7 +40,7 @@ namespace AttributesLib.PlayerStats.Effects
             if (player is IServerPlayer serverPlayer)
             {
                 EntityPlayer entity = serverPlayer.Entity;
-                float multiplier = entity.Stats.GetBlended(PlayerStatCodes.CuttingYieldMul);
+                float multiplier = entity.Stats.GetBlended(PlayerStatCodes.CUTTING_YIELD_MUL);
                 if (multiplier > 1f)
                 {
                     cutting.StackSize = GameMath.RoundRandom(entity.World.Rand, cutting.StackSize * multiplier);

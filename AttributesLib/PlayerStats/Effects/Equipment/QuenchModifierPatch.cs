@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Diagnostics.CodeAnalysis;
 using System.Linq;
 using System.Reflection;
 using System.Reflection.Emit;
@@ -15,8 +16,8 @@ namespace AttributesLib.PlayerStats.Effects
 {
     internal static class QuenchModifierPatch
     {
-        private const string DurabilityKey = "cobbsclasses:quenchDurabilityFactor";
-        private const string ShatterKey = "cobbsclasses:quenchShatterAdjustment";
+        private const string DURABILITY_KEY = "cobbsclasses:quenchDurabilityFactor";
+        private const string SHATTER_KEY = "cobbsclasses:quenchShatterAdjustment";
 
         internal static void Register(Harmony harmony)
         {
@@ -29,6 +30,8 @@ namespace AttributesLib.PlayerStats.Effects
         [HarmonyPatch(typeof(BlockEntityGroundStorage), "OnPlayerInteractStart")]
         private static class RecordPlacement
         {
+            [SuppressMessage("CodeQuality", "IDE0051")]
+            [SuppressMessage("Style", "IDE1006:Naming Styles")]
             private static void Prefix(BlockEntityGroundStorage __instance, IPlayer __0, out HashSet<ItemStack>? __state)
             {
                 __state = null;
@@ -47,6 +50,8 @@ namespace AttributesLib.PlayerStats.Effects
                 }
             }
 
+            [SuppressMessage("CodeQuality", "IDE0051")]
+            [SuppressMessage("Style", "IDE1006:Naming Styles")]
             private static void Postfix(BlockEntityGroundStorage __instance, IPlayer __0, bool __result, HashSet<ItemStack>? __state)
             {
                 if (!__result || __state is null)
@@ -62,16 +67,16 @@ namespace AttributesLib.PlayerStats.Effects
                     }
 
                     Clear(stack);
-                    float durability = Multiplier(__0.Entity, PlayerStatCodes.ExtraTemperingDurability);
-                    float shatter = __0.Entity.Stats.GetBlended(PlayerStatCodes.QuenchingShatterChance) - 1f;
+                    float durability = Multiplier(__0.Entity, PlayerStatCodes.EXTRA_TEMPERING_DURABILITY);
+                    float shatter = __0.Entity.Stats.GetBlended(PlayerStatCodes.QUENCHING_SHATTER_CHANCE) - 1f;
                     if (durability != 1f)
                     {
-                        stack.Attributes.SetFloat(DurabilityKey, durability);
+                        stack.Attributes.SetFloat(DURABILITY_KEY, durability);
                     }
 
                     if (shatter != 0f)
                     {
-                        stack.Attributes.SetFloat(ShatterKey, shatter);
+                        stack.Attributes.SetFloat(SHATTER_KEY, shatter);
                     }
 
                     slot.MarkDirty();
@@ -83,6 +88,7 @@ namespace AttributesLib.PlayerStats.Effects
         [HarmonyPatch(typeof(CollectibleBehaviorQuenchable), "IsGettingCooled")]
         private static class ShatterRoll
         {
+            [SuppressMessage("CodeQuality", "IDE0051")]
             private static IEnumerable<CodeInstruction> Transpiler(IEnumerable<CodeInstruction> instructions)
             {
                 List<CodeInstruction> body = [.. instructions];
@@ -98,7 +104,7 @@ namespace AttributesLib.PlayerStats.Effects
 
             private static float AdjustChance(float chance, ItemSlot slot)
             {
-                float adjustment = slot.Itemstack?.Attributes.GetFloat(ShatterKey) ?? 0f;
+                float adjustment = slot.Itemstack?.Attributes.GetFloat(SHATTER_KEY) ?? 0f;
                 return adjustment == 0f ? chance : Math.Clamp(chance + adjustment, 0f, 1f);
             }
         }
@@ -106,6 +112,7 @@ namespace AttributesLib.PlayerStats.Effects
         [HarmonyPatch(typeof(CollectibleBehaviorQuenchable), "applyQuenchedStats")]
         private static class DurabilityGain
         {
+            [SuppressMessage("CodeQuality", "IDE0051")]
             private static IEnumerable<CodeInstruction> Transpiler(IEnumerable<CodeInstruction> instructions)
             {
                 List<CodeInstruction> body = [.. instructions];
@@ -129,12 +136,14 @@ namespace AttributesLib.PlayerStats.Effects
                 return body;
             }
 
-            private static float AdjustBonus(float bonus, ItemStack stack) => bonus * stack.Attributes.GetFloat(DurabilityKey, 1f);
+            private static float AdjustBonus(float bonus, ItemStack stack) => bonus * stack.Attributes.GetFloat(DURABILITY_KEY, 1f);
         }
 
         [HarmonyPatch(typeof(CollectibleBehaviorQuenchable), "trySettleWorkItem")]
         private static class ClearOnSettlement
         {
+            [SuppressMessage("CodeQuality", "IDE0051")]
+            [SuppressMessage("Style", "IDE1006:Naming Styles")]
             private static void Postfix(IWorldAccessor __0, ItemStack __1, string __3)
             {
                 if (__0.Side == EnumAppSide.Server && __3 != "settled" && __1.Attributes.GetString("metalworkingstate", "settled") == "settled")
@@ -146,8 +155,8 @@ namespace AttributesLib.PlayerStats.Effects
 
         private static void Clear(ItemStack stack)
         {
-            stack.Attributes.RemoveAttribute(DurabilityKey);
-            stack.Attributes.RemoveAttribute(ShatterKey);
+            stack.Attributes.RemoveAttribute(DURABILITY_KEY);
+            stack.Attributes.RemoveAttribute(SHATTER_KEY);
         }
     }
 }

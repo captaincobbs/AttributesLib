@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Diagnostics.CodeAnalysis;
 
 using HarmonyLib;
 
@@ -11,7 +12,7 @@ namespace AttributesLib.PlayerStats.Effects
 {
     internal static class EggYieldPatch
     {
-        private const string LaidKey = "cobbsclasses:laidInHenBox";
+        private const string LAID_KEY = "cobbsclasses:laidInHenBox";
 
         internal static void Register(Harmony harmony)
         {
@@ -22,11 +23,12 @@ namespace AttributesLib.PlayerStats.Effects
         [HarmonyPatch(typeof(BlockEntityHenBox), nameof(BlockEntityHenBox.TryAddEgg))]
         private static class LayEgg
         {
+            [SuppressMessage("Style", "IDE1006:Naming Styles")]
             private static void Postfix(BlockEntityHenBox __instance, ItemStack __0, bool __result)
             {
                 if (__result && __instance.Api?.Side == EnumAppSide.Server)
                 {
-                    __0.Attributes.SetBool(LaidKey, true);
+                    __0.Attributes.SetBool(LAID_KEY, true);
                     __instance.MarkDirty();
                 }
             }
@@ -35,6 +37,7 @@ namespace AttributesLib.PlayerStats.Effects
         [HarmonyPatch(typeof(BlockEntityHenBox), nameof(BlockEntityHenBox.OnInteract))]
         private static class CollectEgg
         {
+            [SuppressMessage("Style", "IDE1006:Naming Styles")]
             private static void Prefix(BlockEntityHenBox __instance, IWorldAccessor __0, IPlayer __1, BlockSelection __2, out Dictionary<int, ItemStack>? __state)
             {
                 __state = null;
@@ -48,12 +51,12 @@ namespace AttributesLib.PlayerStats.Effects
                 for (int index = 0; index < __instance.Inventory.Count; index++)
                 {
                     ItemStack? stack = __instance.Inventory[index].Itemstack;
-                    if (stack?.Attributes.GetBool(LaidKey) == true)
+                    if (stack?.Attributes.GetBool(LAID_KEY) == true)
                     {
                         __state[index] = stack.Clone();
                         if (!placing)
                         {
-                            stack.Attributes.RemoveAttribute(LaidKey);
+                            stack.Attributes.RemoveAttribute(LAID_KEY);
                         }
                     }
                 }
@@ -64,6 +67,7 @@ namespace AttributesLib.PlayerStats.Effects
                 }
             }
 
+            [SuppressMessage("Style", "IDE1006:Naming Styles")]
             private static void Postfix(BlockEntityHenBox __instance, IWorldAccessor __0, IPlayer __1, bool __result, Dictionary<int, ItemStack>? __state)
             {
                 if (__state is null)
@@ -79,9 +83,9 @@ namespace AttributesLib.PlayerStats.Effects
                         if (!__state.ContainsKey(index))
                         {
                             ItemSlot inserted = __instance.Inventory[index];
-                            if (inserted.Itemstack?.Attributes.HasAttribute(LaidKey) == true)
+                            if (inserted.Itemstack?.Attributes.HasAttribute(LAID_KEY) == true)
                             {
-                                inserted.Itemstack.Attributes.RemoveAttribute(LaidKey);
+                                inserted.Itemstack.Attributes.RemoveAttribute(LAID_KEY);
                                 inserted.MarkDirty();
                                 __instance.MarkDirty();
                             }
@@ -91,14 +95,14 @@ namespace AttributesLib.PlayerStats.Effects
                     return;
                 }
 
-                float extra = Math.Clamp(__1.Entity.Stats.GetBlended(PlayerStatCodes.EggYieldMul) - 1f, 0f, 10f);
+                float extra = Math.Clamp(__1.Entity.Stats.GetBlended(PlayerStatCodes.EGG_YIELD_MUL) - 1f, 0f, 10f);
                 foreach ((int index, ItemStack original) in __state)
                 {
                     ItemSlot slot = __instance.Inventory[index];
                     int removed = Math.Max(0, original.StackSize - slot.StackSize);
                     if (!slot.Empty)
                     {
-                        slot.Itemstack.Attributes.SetBool(LaidKey, true);
+                        slot.Itemstack.Attributes.SetBool(LAID_KEY, true);
                         slot.MarkDirty();
                     }
 
@@ -114,7 +118,7 @@ namespace AttributesLib.PlayerStats.Effects
                     }
 
                     ItemStack bonus = original.Clone();
-                    bonus.Attributes.RemoveAttribute(LaidKey);
+                    bonus.Attributes.RemoveAttribute(LAID_KEY);
                     bonus.Attributes.RemoveAttribute("chick");
                     bonus.StackSize = count;
                     if (!__1.InventoryManager.TryGiveItemstack(bonus))

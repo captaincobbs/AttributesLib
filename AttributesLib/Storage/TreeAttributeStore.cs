@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Diagnostics.CodeAnalysis;
 
 using AttributesLib.API;
 using AttributesLib.Definitions;
@@ -138,6 +139,7 @@ namespace AttributesLib.Storage
             return values;
         }
 
+        [SuppressMessage("CodeQuality", "IDE0051")]
         private static string GetPositionKey(BlockPos position) => $"{position.dimension}:{position.X}:{position.Y}:{position.Z}";
 
         public void SetModifier<T>(AttributeDefinition<T> definition, AttributeModifier<T> modifier)

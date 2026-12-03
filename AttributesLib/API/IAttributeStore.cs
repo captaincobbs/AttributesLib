@@ -1,3 +1,5 @@
+using System;
+
 using AttributesLib.Definitions;
 
 namespace AttributesLib.API
@@ -13,6 +15,7 @@ namespace AttributesLib.API
         /// <summary>Read the definition-specific default, ignoring stored instance values.</summary>
         bool TryGetInherited<T>(AttributeDefinition<T> definition, out T value)
         {
+            ArgumentNullException.ThrowIfNull(definition, nameof(definition));
             value = definition.DefaultValue;
             return false;
         }

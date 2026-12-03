@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Diagnostics.CodeAnalysis;
 using System.Linq;
 using System.Reflection;
 using System.Reflection.Emit;
@@ -26,11 +27,12 @@ namespace AttributesLib.PlayerStats.Effects
         [HarmonyPatch(typeof(GlobalConstants), nameof(GlobalConstants.FoodSpoilageSatLossMul))]
         private static class Spoilage
         {
+            [SuppressMessage("Style", "IDE1006:Naming Styles")]
             private static void Postfix(EntityAgent __2, ref float __result)
             {
                 if (__2 is EntityPlayer player)
                 {
-                    float resistance = Math.Clamp(player.Stats.GetBlended(PlayerStatCodes.SpoiltFoodPenalty) - 1f, 0f, 1f);
+                    float resistance = Math.Clamp(player.Stats.GetBlended(PlayerStatCodes.SPOILT_FOOD_PENALTY) - 1f, 0f, 1f);
                     __result += (1f - __result) * resistance;
                 }
             }
@@ -39,6 +41,7 @@ namespace AttributesLib.PlayerStats.Effects
         [HarmonyPatch(typeof(CollectibleObject), "tryEatStop")]
         private static class Eating
         {
+            [SuppressMessage("CodeQuality", "IDE0051")]
             private static IEnumerable<CodeInstruction> Transpiler(IEnumerable<CodeInstruction> instructions)
             {
                 CodeInstruction[] body = [.. instructions];
@@ -94,10 +97,10 @@ namespace AttributesLib.PlayerStats.Effects
                         || path.StartsWith("fruit-", StringComparison.Ordinal));
                 if (raw)
                 {
-                    amount *= Multiplier(eater, PlayerStatCodes.RawFoodSatiety);
+                    amount *= Multiplier(eater, PlayerStatCodes.RAW_FOOD_SATIETY);
                 }
 
-                return basic ? amount * Multiplier(eater, PlayerStatCodes.BasicFoodSatiety) : amount;
+                return basic ? amount * Multiplier(eater, PlayerStatCodes.BASIC_FOOD_SATIETY) : amount;
             }
 
             private static float AdjustPsychedelic(float amount, EntityAgent eater)
@@ -107,8 +110,8 @@ namespace AttributesLib.PlayerStats.Effects
                     return amount;
                 }
 
-                float resistance = Math.Clamp(player.Stats.GetBlended(PlayerStatCodes.HallucinationResistance) - 1f, 0f, 1f);
-                return amount * (1f - resistance) * Multiplier(eater, PlayerStatCodes.HallucinogenPenalty);
+                float resistance = Math.Clamp(player.Stats.GetBlended(PlayerStatCodes.HALLUCINATION_RESISTANCE) - 1f, 0f, 1f);
+                return amount * (1f - resistance) * Multiplier(eater, PlayerStatCodes.HALLUCINOGEN_PENALTY);
             }
         }
     }

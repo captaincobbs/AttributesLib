@@ -84,13 +84,13 @@ namespace AttributesLib.PlayerStats.Compatibility.Integrations
 
         private static float Speed(float native, IPlayer player, object workstation)
         {
-            string stat = IsHook(workstation) ? PlayerStatCodes.SkinningSpeedMul : PlayerStatCodes.ButcherSpeedMul;
+            string stat = IsHook(workstation) ? PlayerStatCodes.SKINNING_SPEED_MUL : PlayerStatCodes.BUTCHER_SPEED_MUL;
             return native * Math.Max(0.05f, player?.Entity?.Stats?.GetBlended(stat) ?? 1f);
         }
 
         private static float Yield(float native, IPlayer player, object workstation)
         {
-            string stat = IsHook(workstation) ? PlayerStatCodes.SkinningBonus : PlayerStatCodes.ButcherBonus;
+            string stat = IsHook(workstation) ? PlayerStatCodes.SKINNING_BONUS : PlayerStatCodes.BUTCHER_BONUS;
             return native * Math.Max(0f, player?.Entity?.Stats?.GetBlended(stat) ?? 1f);
         }
 

@@ -12,30 +12,30 @@ namespace AttributesLib.Tests
         {
             EntityStats nativeStats = new(new EntityPlayer());
             CharacterAttributeStore stats = new(nativeStats);
-            stats.SetModifier(PlayerStatCodes.WalkSpeed, "other-mod", 0.2f);
-            stats.SetModifier(PlayerStatCodes.WalkSpeed, "cobbsclasses-conditional", 0.1f, persistent: false);
+            stats.SetModifier(PlayerStatCodes.WALK_SPEED, "other-mod", 0.2f);
+            stats.SetModifier(PlayerStatCodes.WALK_SPEED, "cobbsclasses-conditional", 0.1f, persistent: false);
 
-            Vintagestory.API.Datastructures.OrderedDictionary<string, EntityStat<float>> entries = nativeStats.Single(entry => entry.Key == PlayerStatCodes.WalkSpeed).Value.ValuesByKey;
+            Vintagestory.API.Datastructures.OrderedDictionary<string, EntityStat<float>> entries = nativeStats.Single(entry => entry.Key == PlayerStatCodes.WALK_SPEED).Value.ValuesByKey;
             Assert.Multiple(() =>
             {
                 Assert.That(entries["other-mod"].Persistent, Is.True);
                 Assert.That(entries["cobbsclasses-conditional"].Persistent, Is.False);
-                Assert.That(stats.GetEffective(PlayerStatCodes.WalkSpeed), Is.EqualTo(1.3f).Within(0.0001f));
+                Assert.That(stats.GetEffective(PlayerStatCodes.WALK_SPEED), Is.EqualTo(1.3f).Within(0.0001f));
 
-                Assert.That(stats.RemoveModifier(PlayerStatCodes.WalkSpeed, "cobbsclasses-conditional"), Is.True);
+                Assert.That(stats.RemoveModifier(PlayerStatCodes.WALK_SPEED, "cobbsclasses-conditional"), Is.True);
             });
-            Assert.That(stats.GetEffective(PlayerStatCodes.WalkSpeed), Is.EqualTo(1.2f).Within(0.0001f));
+            Assert.That(stats.GetEffective(PlayerStatCodes.WALK_SPEED), Is.EqualTo(1.2f).Within(0.0001f));
         }
 
         [Test]
         public void DurabilityCombinesEachStatOnce()
         {
             EntityStats stats = new(new EntityPlayer());
-            stats.Set(PlayerStatCodes.GlobalDurabilityLoss, "test", -0.25f);
-            stats.Set(PlayerStatCodes.ToolDurabilityLoss, "test", -0.125f);
+            stats.Set(PlayerStatCodes.GLOBAL_DURABILITY_LOSS, "test", -0.25f);
+            stats.Set(PlayerStatCodes.TOOL_DURABILITY_LOSS, "test", -0.125f);
 
             Assert.That(PlayerStatHooks.CombineDurabilityStats(stats,
-                [PlayerStatCodes.GlobalDurabilityLoss, PlayerStatCodes.ToolDurabilityLoss, PlayerStatCodes.ToolDurabilityLoss, null]),
+                [PlayerStatCodes.GLOBAL_DURABILITY_LOSS, PlayerStatCodes.TOOL_DURABILITY_LOSS, PlayerStatCodes.TOOL_DURABILITY_LOSS, null]),
                 Is.EqualTo(0.625d));
         }
 

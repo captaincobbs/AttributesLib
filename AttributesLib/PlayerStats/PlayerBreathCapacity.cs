@@ -9,9 +9,9 @@ namespace AttributesLib.PlayerStats
 {
     internal static class PlayerBreathCapacity
     {
-        private const string StateKey = "attributeslib:breath";
-        private const int DefaultCapacity = 40000;
-        private static readonly ConditionalWeakTable<EntityBehaviorBreathe, CapacityState> States = [];
+        private const string STATE_KEY = "attributeslib:breath";
+        private const int DEFAULT_CAPACITY = 40000;
+        private static readonly ConditionalWeakTable<EntityBehaviorBreathe, CapacityState> _states = [];
 
         private sealed class CapacityState
         {
@@ -21,22 +21,22 @@ namespace AttributesLib.PlayerStats
 
         internal static void Initialize(EntityBehaviorBreathe breathing, EntityPlayer player, JsonObject properties)
         {
-            CapacityState state = States.GetOrCreateValue(breathing);
+            CapacityState state = _states.GetOrCreateValue(breathing);
             state.ConfiguredCapacity = properties["maxoxygen"].AsFloat(GetConfiguredCapacity(player));
             state.FirstRefresh = true;
         }
 
         internal static void Refresh(EntityBehaviorBreathe breathing, EntityPlayer player)
         {
-            CapacityState state = States.GetValue(breathing, _ => new CapacityState { ConfiguredCapacity = GetConfiguredCapacity(player) });
+            CapacityState state = _states.GetValue(breathing, _ => new CapacityState { ConfiguredCapacity = GetConfiguredCapacity(player) });
             float actual = breathing.MaxOxygen;
             if (!float.IsFinite(actual) || actual <= 0f)
             {
                 return;
             }
 
-            float multiplier = Math.Max(0.01f, PlayerStatHooks.ReadStat(player.Stats, PlayerStatCodes.BreathCapacity));
-            ITreeAttribute? saved = player.Attributes.GetTreeAttribute(StateKey);
+            float multiplier = Math.Max(0.01f, PlayerStatHooks.ReadStat(player.Stats, PlayerStatCodes.BREATH_CAPACITY));
+            ITreeAttribute? saved = player.Attributes.GetTreeAttribute(STATE_KEY);
             float unmodified = actual;
             if (saved is not null && saved.GetFloat("applied") == actual && saved.GetFloat("base") is > 0f and < float.PositiveInfinity)
             {
@@ -63,17 +63,17 @@ namespace AttributesLib.PlayerStats
 
             if (multiplier == 1f)
             {
-                player.Attributes.RemoveAttribute(StateKey);
+                player.Attributes.RemoveAttribute(STATE_KEY);
             }
             else if (saved?.GetFloat("base") != unmodified || saved.GetFloat("applied") != maximum)
             {
-                ITreeAttribute record = player.Attributes.GetOrAddTreeAttribute(StateKey);
+                ITreeAttribute record = player.Attributes.GetOrAddTreeAttribute(STATE_KEY);
                 record.SetFloat("base", unmodified);
                 record.SetFloat("applied", maximum);
             }
         }
 
-        private static float GetConfiguredCapacity(EntityPlayer player) => player.World.Config.GetAsInt("lungCapacity", DefaultCapacity);
+        private static float GetConfiguredCapacity(EntityPlayer player) => player.World.Config.GetAsInt("lungCapacity", DEFAULT_CAPACITY);
 
         private static float ScaleCapacity(float baseline, float multiplier) => (float)Math.Clamp((double)baseline * multiplier, 0d, float.MaxValue);
     }

@@ -186,8 +186,8 @@ namespace AttributesLib.Diagnostics
                 }
 
                 bool isResistance = DamageResistancePatch.IsResistanceStat(code);
-                float minimum = isResistance ? DamageResistancePatch.MinimumResistance : -float.MaxValue;
-                float maximum = isResistance ? DamageResistancePatch.MaximumResistance : float.MaxValue;
+                float minimum = isResistance ? DamageResistancePatch.MINIMUM_RESISTANCE : -float.MaxValue;
+                float maximum = isResistance ? DamageResistancePatch.MAXIMUM_RESISTANCE : float.MaxValue;
                 if (!double.IsFinite(value) || value < minimum || value > maximum)
                 {
                     return TextCommandResult.Error($"{DiagnosticValue.Format(code)} is out of range. Enter a value from {DiagnosticValue.Format(minimum)} to {DiagnosticValue.Format(maximum)}.");

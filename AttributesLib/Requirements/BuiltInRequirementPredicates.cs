@@ -13,8 +13,8 @@ namespace AttributesLib.Requirements
 {
     internal static class BuiltInRequirementPredicates
     {
-        private const string Prefix = "attributeslib:";
-        private static readonly Dictionary<string, System.Func<AttributeRequirementContext, string, object?>> Values = new(StringComparer.Ordinal)
+        private const string PREFIX = "attributeslib:";
+        private static readonly Dictionary<string, System.Func<AttributeRequirementContext, string, object?>> _values = new(StringComparer.Ordinal)
         {
             ["item-code"] = (context, target) => context.GetItemSlot(target)?.Itemstack?.Collectible?.Code?.ToString(),
             ["item-domain"] = (context, target) => context.GetItemSlot(target)?.Itemstack?.Collectible?.Code?.Domain,
@@ -42,8 +42,8 @@ namespace AttributesLib.Requirements
 
         internal static bool Contains(string code)
         {
-            return code.StartsWith(Prefix, StringComparison.Ordinal) &&
-                (Values.ContainsKey(code[Prefix.Length..]) || code is Prefix + "item-tag" or Prefix + "block-tag" or Prefix + "entity-tag");
+            return code.StartsWith(PREFIX, StringComparison.Ordinal) &&
+                (_values.ContainsKey(code[PREFIX.Length..]) || code is PREFIX + "item-tag" or PREFIX + "block-tag" or PREFIX + "entity-tag");
         }
 
         internal static bool TryEvaluate(string code, AttributeRequirement requirement, AttributeRequirementContext context, out bool? result)
@@ -59,10 +59,10 @@ namespace AttributesLib.Requirements
                 return true;
             }
 
-            string name = code[Prefix.Length..];
+            string name = code[PREFIX.Length..];
             try
             {
-                if (Values.TryGetValue(name, out System.Func<AttributeRequirementContext, string, object?>? read))
+                if (_values.TryGetValue(name, out System.Func<AttributeRequirementContext, string, object?>? read))
                 {
                     object? actual = read(context, requirement.Target);
                     result = name is "item-code" or "block-code" or "entity-code"
@@ -175,12 +175,9 @@ namespace AttributesLib.Requirements
             }
 
             int index = Array.FindIndex(transitions, transition => transition?.Type == EnumTransitionType.Perish);
-            if (index < 0)
-            {
-                return null;
-            }
-
-            return stack.Attributes.GetTreeAttribute("transitionstate") is not { } state
+            return index < 0
+                ? null
+                : stack.Attributes.GetTreeAttribute("transitionstate") is not { } state
                 ? 1
                 : state["freshHours"] is not FloatArrayAttribute { value: { } fresh } ||
                 state["transitionedHours"] is not FloatArrayAttribute { value: { } elapsed } ||

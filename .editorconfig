@@ -172,9 +172,6 @@ dotnet_diagnostic.CA1822.severity = warning
 # Avoid unnecessary public APIs.
 dotnet_diagnostic.CA1515.severity = warning
 
-# Avoid exposing arrays through public APIs.
-dotnet_diagnostic.CA1819.severity = warning
-
 ##############################
 # Code Organization
 ##############################

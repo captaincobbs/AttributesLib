@@ -12,13 +12,13 @@ namespace AttributesLib.Processing
 {
     internal sealed class MealAttributeService : IMealAttributeService
     {
-        private readonly IAttributeTransferService transfers;
-        private readonly System.Func<ItemStack, IAttributeStore> getStore;
+        private readonly IAttributeTransferService _transfers;
+        private readonly System.Func<ItemStack, IAttributeStore> _getStore;
 
         internal MealAttributeService(IAttributeTransferService transfers, System.Func<ItemStack, IAttributeStore> getStore)
         {
-            this.transfers = transfers;
-            this.getStore = getStore;
+            this._transfers = transfers;
+            this._getStore = getStore;
         }
 
         public bool TryGetAggregate<T>(IEnumerable<ItemStack> ingredients, AttributeDefinition<T> definition,
@@ -44,7 +44,7 @@ namespace AttributesLib.Processing
                         return false;
                     }
 
-                    inputs.Add(new(getStore(ingredient.Clone()), ingredientWeight));
+                    inputs.Add(new(_getStore(ingredient.Clone()), ingredientWeight));
                 }
             }
 
@@ -53,8 +53,8 @@ namespace AttributesLib.Processing
                 return false;
             }
 
-            IAttributeStore destination = getStore(new ItemStack { Attributes = new Vintagestory.API.Datastructures.TreeAttribute() });
-            if (!transfers.Transfer(new AttributeTransferMapping<T>(definition, definition, policy),
+            IAttributeStore destination = _getStore(new ItemStack { Attributes = new Vintagestory.API.Datastructures.TreeAttribute() });
+            if (!_transfers.Transfer(new AttributeTransferMapping<T>(definition, definition, policy),
                 new AttributeTransferContext(inputs, destination, AttributeTransferKind.Generic)))
             {
                 return false;

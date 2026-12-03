@@ -1,3 +1,4 @@
+using System;
 using System.Linq;
 
 using Vintagestory.API.Client;
@@ -12,18 +13,20 @@ namespace AttributesLib.PlayerStats
 
         public override double ExecuteOrder() => 0.6;
 
-        private DarkvisionRenderer? darkvisionRenderer;
-        private ICoreServerAPI? serverAPI;
+        private DarkvisionRenderer? _darkvisionRenderer;
+        private ICoreServerAPI? _serverAPI;
 
         public override void StartClientSide(ICoreClientAPI api)
         {
-            darkvisionRenderer = new(api);
-            api.Event.RegisterRenderer(darkvisionRenderer, EnumRenderStage.Before, "attributeslib-darkvision");
+            ArgumentNullException.ThrowIfNull(api);
+            _darkvisionRenderer = new(api);
+            api.Event.RegisterRenderer(_darkvisionRenderer, EnumRenderStage.Before, "attributeslib-darkvision");
         }
 
         public override void StartServerSide(ICoreServerAPI api)
         {
-            serverAPI = api;
+            ArgumentNullException.ThrowIfNull(api);
+            _serverAPI = api;
             api.Event.PlayerReady += PlayerStatHandler.Refresh;
             api.Event.PlayerRespawn += PlayerStatHandler.Refresh;
             api.Event.PlayerSwitchGameMode += PlayerStatHandler.Refresh;
@@ -34,12 +37,14 @@ namespace AttributesLib.PlayerStats
 
         public override void Start(ICoreAPI api)
         {
+            ArgumentNullException.ThrowIfNull(api);
             api.RegisterCollectibleBehaviorClass("CobbsToolTraits", typeof(ToolTraitBehavior));
             api.RegisterCollectibleBehaviorClass("AttributesLibToolTraits", typeof(ToolTraitBehavior));
         }
 
         public override void AssetsFinalize(ICoreAPI api)
         {
+            ArgumentNullException.ThrowIfNull(api);
             if (api.Side != EnumAppSide.Server)
             {
                 return;
@@ -71,16 +76,16 @@ namespace AttributesLib.PlayerStats
 
         public override void Dispose()
         {
-            if (serverAPI is not null)
+            if (_serverAPI is not null)
             {
-                serverAPI.Event.PlayerReady -= PlayerStatHandler.Refresh;
-                serverAPI.Event.PlayerRespawn -= PlayerStatHandler.Refresh;
-                serverAPI.Event.PlayerSwitchGameMode -= PlayerStatHandler.Refresh;
-                serverAPI.Event.AfterActiveSlotChanged -= OnActiveSlotChanged;
-                serverAPI = null;
+                _serverAPI.Event.PlayerReady -= PlayerStatHandler.Refresh;
+                _serverAPI.Event.PlayerRespawn -= PlayerStatHandler.Refresh;
+                _serverAPI.Event.PlayerSwitchGameMode -= PlayerStatHandler.Refresh;
+                _serverAPI.Event.AfterActiveSlotChanged -= OnActiveSlotChanged;
+                _serverAPI = null;
             }
-            darkvisionRenderer?.Dispose();
-            darkvisionRenderer = null;
+            _darkvisionRenderer?.Dispose();
+            _darkvisionRenderer = null;
             base.Dispose();
         }
     }

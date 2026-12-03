@@ -6,17 +6,17 @@ namespace AttributesLib.Requirements
 {
     public sealed class ModRequirementEvaluator
     {
-        private readonly System.Func<string, bool> isEnabled;
+        private readonly System.Func<string, bool> _isEnabled;
 
         internal ModRequirementEvaluator(ICoreAPI api)
         {
             ArgumentNullException.ThrowIfNull(api);
-            isEnabled = api.ModLoader.IsModEnabled;
+            _isEnabled = api.ModLoader.IsModEnabled;
         }
 
         public ModRequirementEvaluator(System.Func<string, bool> isEnabled)
         {
-            this.isEnabled = isEnabled ?? throw new ArgumentNullException(nameof(isEnabled));
+            this._isEnabled = isEnabled ?? throw new ArgumentNullException(nameof(isEnabled));
         }
 
         public bool Matches(ModRequirement requirement)
@@ -25,7 +25,7 @@ namespace AttributesLib.Requirements
 
             foreach (string mod in requirement.AllOf)
             {
-                if (!isEnabled(mod))
+                if (!_isEnabled(mod))
                 {
                     return false;
                 }
@@ -33,7 +33,7 @@ namespace AttributesLib.Requirements
 
             foreach (string mod in requirement.NoneOf)
             {
-                if (isEnabled(mod))
+                if (_isEnabled(mod))
                 {
                     return false;
                 }
@@ -43,7 +43,7 @@ namespace AttributesLib.Requirements
             {
                 foreach (string mod in requirement.AnyOf)
                 {
-                    if (isEnabled(mod))
+                    if (_isEnabled(mod))
                     {
                         return true;
                     }

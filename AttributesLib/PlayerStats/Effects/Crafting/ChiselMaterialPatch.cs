@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Diagnostics.CodeAnalysis;
 using System.Linq;
 using System.Reflection;
 using System.Reflection.Emit;
@@ -16,6 +17,7 @@ namespace AttributesLib.PlayerStats.Effects
     [HarmonyPatch(typeof(BlockEntityChisel), "SetVoxel", [typeof(Vintagestory.API.MathTools.Vec3i), typeof(bool), typeof(IPlayer), typeof(byte)])]
     internal static class ChiselMaterialPatch
     {
+        [SuppressMessage("CodeQuality", "IDE0051")]
         private static IEnumerable<CodeInstruction> Transpiler(IEnumerable<CodeInstruction> instructions)
         {
             List<CodeInstruction> body = [.. instructions];
@@ -32,7 +34,7 @@ namespace AttributesLib.PlayerStats.Effects
 
         private static int ExpandAllowance(int available, IPlayer? player)
         {
-            float additional = (player?.Entity?.Stats.GetBlended(PlayerStatCodes.ChiselExtraVoxels) ?? 1f) - 1f;
+            float additional = (player?.Entity?.Stats.GetBlended(PlayerStatCodes.CHISEL_EXTRA_VOXELS) ?? 1f) - 1f;
             return available == 0 ? 0 : available + (int)Math.Clamp(additional, 0f, 4096f);
         }
     }

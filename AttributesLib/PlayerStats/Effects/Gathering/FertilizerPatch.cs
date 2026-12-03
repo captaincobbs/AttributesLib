@@ -32,6 +32,6 @@ namespace AttributesLib.PlayerStats.Effects
             }
         }
 
-        private static float Adjust(float amount, IPlayer player) => amount * Multiplier(player?.Entity, PlayerStatCodes.FertilizerEfficiency);
+        private static float Adjust(float amount, IPlayer player) => amount * Multiplier(player?.Entity, PlayerStatCodes.FERTILIZER_EFFICIENCY);
     }
 }

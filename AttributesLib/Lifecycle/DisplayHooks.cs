@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Diagnostics.CodeAnalysis;
 using System.Reflection;
 using System.Reflection.Emit;
 using System.Threading;
@@ -101,6 +102,7 @@ namespace AttributesLib.Lifecycle
         [HarmonyPatch(typeof(ItemStack), nameof(ItemStack.GetDescription))]
         internal static class ItemDescriptionPatch
         {
+            [SuppressMessage("Style", "IDE1006:Naming Styles")]
             private static void Postfix(ItemStack __instance, IWorldAccessor __0, bool __2, ref string __result)
             {
                 if (!TryGet(__0, out AttributesAPI? attributes) || attributes is null || __instance?.Collectible is null)

@@ -59,7 +59,7 @@ namespace AttributesLib.PlayerStats.Effects
                 return output;
             }
 
-            float factor = Multiplier(player, PlayerStatCodes.FishMeatYieldMul);
+            float factor = Multiplier(player, PlayerStatCodes.FISH_MEAT_YIELD_MUL);
             if (factor == 1f)
             {
                 return output;

@@ -90,7 +90,7 @@ namespace AttributesLib.PlayerStats.Effects
 
         private static ItemStack? TakeDrawingPigment(ItemSlot slot, int amount, EntityAgent artist)
         {
-            float multiplier = Multiplier(artist, PlayerStatCodes.PigmentCostReduction);
+            float multiplier = Multiplier(artist, PlayerStatCodes.PIGMENT_COST_REDUCTION);
             int cost = multiplier == 1f ? amount : GameMath.RoundRandom(artist.World.Rand, amount * multiplier);
             return cost > 0 ? slot.TakeOut(cost) : null;
         }
@@ -99,6 +99,6 @@ namespace AttributesLib.PlayerStats.Effects
 
         private static ItemStack? TakeEntityLabelPigment(ItemSlot slot, int amount, EntityAgent player) => FreeLabels(player) ? null : slot.TakeOut(amount);
 
-        private static bool FreeLabels(EntityAgent player) => Multiplier(player, PlayerStatCodes.LabelsFree) > 1f;
+        private static bool FreeLabels(EntityAgent player) => Multiplier(player, PlayerStatCodes.LABELS_FREE) > 1f;
     }
 }
