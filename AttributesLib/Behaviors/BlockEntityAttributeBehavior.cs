@@ -8,7 +8,7 @@ namespace AttributesLib.Behaviors
 {
     public sealed class BlockEntityAttributeBehavior : BlockEntityBehavior
     {
-        private const string STORAGE_KEY = "attributeslib";
+        internal const string STORAGE_KEY = "attributeslib";
         internal TreeAttribute Attributes { get; } = new();
 
         public BlockEntityAttributeBehavior(BlockEntity blockEntity) : base(blockEntity) { }

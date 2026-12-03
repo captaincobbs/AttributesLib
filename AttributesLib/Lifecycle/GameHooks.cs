@@ -53,8 +53,8 @@ namespace AttributesLib.Lifecycle
                         _harmony.CreateClassProcessor(typeof(TransferHooks.BreakScopePatch)).Patch();
                         _harmony.CreateClassProcessor(typeof(TransferHooks.DropsPatch)).Patch();
                         _harmony.CreateClassProcessor(typeof(TransferHooks.CraftingPatch)).Patch();
-                        TryInstallProcessing(api, typeof(ProcessingHooks.SmeltCompatibilityPatch), typeof(ProcessingHooks.SmeltingPatch));
 
+                        TryInstallProcessing(api, typeof(ProcessingHooks.SmeltCompatibilityPatch), typeof(ProcessingHooks.SmeltingPatch));
                         TryInstallProcessing(api, typeof(ProcessingHooks.QuernPatch));
                         TryInstallProcessing(api, typeof(ProcessingHooks.OvenPatch));
                         TryInstallProcessing(api, typeof(VanillaInteractionHooks.BlockPatch), typeof(VanillaInteractionHooks.HeldPatch));

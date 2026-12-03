@@ -1,6 +1,5 @@
 using System;
 using System.Collections.Generic;
-using System.Diagnostics.CodeAnalysis;
 using System.Linq;
 using System.Runtime.CompilerServices;
 
@@ -35,7 +34,6 @@ namespace AttributesLib.PlayerStats
         [HarmonyPatch(typeof(CollectibleObject), nameof(CollectibleObject.DamageItem), [typeof(IWorldAccessor), typeof(Entity), typeof(ItemSlot), typeof(int), typeof(bool)])]
         internal static class DurabilityPatch
         {
-            [SuppressMessage("Style", "IDE1006:Naming Styles")]
             [HarmonyPriority(Priority.Last)]
             private static void Prefix(CollectibleObject __instance, IWorldAccessor __0, Entity? __1, ItemSlot __2, ref int __3)
             {
@@ -56,7 +54,6 @@ namespace AttributesLib.PlayerStats
         [HarmonyPatch(typeof(EntityBehaviorBreathe), nameof(EntityBehaviorBreathe.Initialize))]
         internal static class BreathInitializePatch
         {
-            [SuppressMessage("Style", "IDE1006:Naming Styles")]
             private static void Postfix(EntityBehaviorBreathe __instance, JsonObject __1)
             {
                 if (__instance.entity is EntityPlayer player && player.World?.Side == EnumAppSide.Server)
@@ -69,7 +66,6 @@ namespace AttributesLib.PlayerStats
         [HarmonyPatch(typeof(EntityBehaviorBreathe), nameof(EntityBehaviorBreathe.OnGameTick))]
         internal static class BreathTickPatch
         {
-            [SuppressMessage("Style", "IDE1006:Naming Styles")]
             private static void Prefix(EntityBehaviorBreathe __instance)
             {
                 if (__instance.entity is EntityPlayer player && IsActive(player, player.World))

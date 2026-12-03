@@ -1,6 +1,5 @@
 using System;
 using System.Collections.Generic;
-using System.Diagnostics.CodeAnalysis;
 using System.Linq;
 using System.Reflection;
 using System.Reflection.Emit;
@@ -37,7 +36,6 @@ namespace AttributesLib.Lifecycle
         [HarmonyPatch(typeof(BlockEntityPitKiln), "OnFired")]
         internal static class PitKilnPatch
         {
-            [SuppressMessage("CodeQuality", "IDE0051")]
             private static IEnumerable<CodeInstruction> Transpiler(IEnumerable<CodeInstruction> instructions)
             {
                 List<CodeInstruction> code = [.. instructions];
@@ -63,7 +61,6 @@ namespace AttributesLib.Lifecycle
         [HarmonyPatch(typeof(BlockEntityBeeHiveKiln), "ConvertItemToBurned")]
         internal static class BeehiveKilnPatch
         {
-            [SuppressMessage("CodeQuality", "IDE0051")]
             private static IEnumerable<CodeInstruction> Transpiler(IEnumerable<CodeInstruction> instructions)
             {
                 List<CodeInstruction> code = [.. instructions];
@@ -97,7 +94,6 @@ namespace AttributesLib.Lifecycle
         [HarmonyPatch(typeof(BlockEntityBloomery), "DoSmelt")]
         internal static class BloomeryPatch
         {
-            [SuppressMessage("CodeQuality", "IDE0051")]
             private static IEnumerable<CodeInstruction> Transpiler(IEnumerable<CodeInstruction> instructions)
             {
                 List<CodeInstruction> code = [.. instructions];

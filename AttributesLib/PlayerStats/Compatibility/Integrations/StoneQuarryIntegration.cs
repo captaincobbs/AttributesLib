@@ -1,6 +1,5 @@
 using System;
 using System.Collections.Generic;
-using System.Diagnostics.CodeAnalysis;
 using System.Reflection;
 using System.Reflection.Emit;
 
@@ -27,14 +26,12 @@ namespace AttributesLib.PlayerStats.Compatibility.Integrations
                 transpiler: new(typeof(StoneQuarryIntegration), nameof(AdjustImpact)));
         }
 
-        [SuppressMessage("Style", "IDE1006:Naming Styles")]
         private static void BeginHit(IPlayer __1, out IPlayer? __state)
         {
             __state = _currentPlayer;
             _currentPlayer = __1;
         }
 
-        [SuppressMessage("Style", "IDE1006:Naming Styles")]
         private static void EndHit(IPlayer? __state) => _currentPlayer = __state;
 
         private static List<CodeInstruction> AdjustImpact(IEnumerable<CodeInstruction> instructions)

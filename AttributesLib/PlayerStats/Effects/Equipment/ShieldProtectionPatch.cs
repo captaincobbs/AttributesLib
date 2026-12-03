@@ -1,6 +1,5 @@
 using System;
 using System.Collections.Generic;
-using System.Diagnostics.CodeAnalysis;
 using System.Linq;
 using System.Reflection;
 using System.Reflection.Emit;
@@ -17,7 +16,6 @@ namespace AttributesLib.PlayerStats.Effects
     [HarmonyPatch(typeof(ModSystemWearableStats), "applyShieldProtection")]
     internal static class ShieldProtectionPatch
     {
-        [SuppressMessage("CodeQuality", "IDE0051")]
         private static IEnumerable<CodeInstruction> Transpiler(IEnumerable<CodeInstruction> instructions)
         {
             List<CodeInstruction> body = [.. instructions];

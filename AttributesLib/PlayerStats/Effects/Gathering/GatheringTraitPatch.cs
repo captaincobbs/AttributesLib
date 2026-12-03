@@ -1,6 +1,5 @@
 using System;
 using System.Collections.Generic;
-using System.Diagnostics.CodeAnalysis;
 
 using HarmonyLib;
 
@@ -26,7 +25,6 @@ namespace AttributesLib.PlayerStats.Effects
         [HarmonyPatch(typeof(BlockCrop), nameof(BlockCrop.GetDrops))]
         private static class CropYield
         {
-            [SuppressMessage("Style", "IDE1006:Naming Styles")]
             private static void Postfix(IWorldAccessor __0, BlockPos __1, IPlayer? __2, ref ItemStack[] __result)
             {
                 if (__0.Side != EnumAppSide.Server || __2?.Entity is not { } player || __0.BlockAccessor.GetBlockEntity(__1.DownCopy()) is not BlockEntityFarmland)
@@ -41,7 +39,6 @@ namespace AttributesLib.PlayerStats.Effects
         [HarmonyPatch(typeof(Block), nameof(Block.GetDrops), [typeof(IWorldAccessor), typeof(BlockPos), typeof(IPlayer), typeof(float)])]
         private static class LogYield
         {
-            [SuppressMessage("Style", "IDE1006:Naming Styles")]
             private static void Postfix(Block __instance, IWorldAccessor __0, IPlayer? __2, ref ItemStack[] __result)
             {
                 if (__0.Side != EnumAppSide.Server || __2?.Entity is not { } player || __instance.Code.Domain != "game")
@@ -104,7 +101,6 @@ namespace AttributesLib.PlayerStats.Effects
         [HarmonyPatch(typeof(EntityBehaviorMilkable), nameof(EntityBehaviorMilkable.MilkingComplete))]
         private static class MilkYield
         {
-            [SuppressMessage("Style", "IDE1006:Naming Styles")]
             private static void Prefix(EntityBehaviorMilkable __instance, EntityAgent __1, ref float ___yieldLitres, out float __state)
             {
                 __state = ___yieldLitres;
@@ -114,7 +110,6 @@ namespace AttributesLib.PlayerStats.Effects
                 }
             }
 
-            [SuppressMessage("Style", "IDE1006:Naming Styles")]
             private static Exception? Finalizer(ref float ___yieldLitres, float __state, Exception? __exception)
             {
                 ___yieldLitres = __state;
@@ -125,7 +120,6 @@ namespace AttributesLib.PlayerStats.Effects
         [HarmonyPatch(typeof(CollectibleBehaviorWearable), nameof(CollectibleBehaviorWearable.OnDamageItem))]
         private static class ClothingWear
         {
-            [SuppressMessage("Style", "IDE1006:Naming Styles")]
             private static void Prefix(CollectibleBehaviorWearable __instance, IWorldAccessor __0, Entity __1, ItemSlot __2, ref int __3)
             {
                 if (__0.Side == EnumAppSide.Server && __1 is EntityPlayer player && __3 > 0 && __2.Itemstack is not null && !__instance.IsArmorType(__2))

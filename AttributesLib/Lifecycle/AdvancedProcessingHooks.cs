@@ -39,8 +39,7 @@ namespace AttributesLib.Lifecycle
         }
 
         // Vanilla retains at most one partially consumed input; all other slots are replaced.
-        internal static List<ProcessingInput> BarrelInputs(
-            IReadOnlyList<(ItemSlot Slot, BarrelRecipeIngredient Ingredient)> pairs, int outputQuantity, int batchOutput)
+        internal static List<ProcessingInput> BarrelInputs(IReadOnlyList<(ItemSlot Slot, BarrelRecipeIngredient Ingredient)> pairs, int outputQuantity, int batchOutput)
         {
             List<ProcessingInput> inputs = [];
             int[] quantities = BarrelConsumption.Calculate([.. pairs.Select(pair => (pair.Slot.Itemstack?.StackSize ?? 0, pair.Ingredient.ConsumeQuantity))], outputQuantity, batchOutput);

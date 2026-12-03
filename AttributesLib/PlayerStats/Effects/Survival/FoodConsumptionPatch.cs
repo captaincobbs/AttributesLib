@@ -1,6 +1,5 @@
 using System;
 using System.Collections.Generic;
-using System.Diagnostics.CodeAnalysis;
 using System.Linq;
 using System.Reflection;
 using System.Reflection.Emit;
@@ -27,7 +26,6 @@ namespace AttributesLib.PlayerStats.Effects
         [HarmonyPatch(typeof(GlobalConstants), nameof(GlobalConstants.FoodSpoilageSatLossMul))]
         private static class Spoilage
         {
-            [SuppressMessage("Style", "IDE1006:Naming Styles")]
             private static void Postfix(EntityAgent __2, ref float __result)
             {
                 if (__2 is EntityPlayer player)
@@ -41,7 +39,6 @@ namespace AttributesLib.PlayerStats.Effects
         [HarmonyPatch(typeof(CollectibleObject), "tryEatStop")]
         private static class Eating
         {
-            [SuppressMessage("CodeQuality", "IDE0051")]
             private static IEnumerable<CodeInstruction> Transpiler(IEnumerable<CodeInstruction> instructions)
             {
                 CodeInstruction[] body = [.. instructions];

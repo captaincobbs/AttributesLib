@@ -1,5 +1,4 @@
 using System;
-using System.Diagnostics.CodeAnalysis;
 
 using HarmonyLib;
 
@@ -32,8 +31,6 @@ namespace AttributesLib.PlayerStats.Effects
         [HarmonyPatch(typeof(BlockSkep), "getHarvestableDrops")]
         private static class Skep
         {
-            [SuppressMessage("CodeQuality", "IDE0051")]
-            [SuppressMessage("Style", "IDE1006:Naming Styles")]
             private static void Postfix(IPlayer? __2, ItemStack[]? __result)
             {
                 foreach (ItemStack stack in __result ?? [])

@@ -1,6 +1,5 @@
 using System;
 using System.Collections.Generic;
-using System.Diagnostics.CodeAnalysis;
 using System.Runtime.CompilerServices;
 
 using AttributesLib.Lifecycle;
@@ -56,7 +55,6 @@ namespace AttributesLib.PlayerStats.Combat
         }
 
         private static readonly ConditionalWeakTable<ICoreAPI, DamageSourceTags> _tags = [];
-        [SuppressMessage("Style", "IDE1006:Naming Styles")]
         private static void Prefix(EntityBehaviorHealth __instance, DamageSource? damageSource, ref float damage)
         {
             if (__instance.entity is not EntityPlayer player || player.Stats is null || player.World?.Side != EnumAppSide.Server || !GameHooks.TryGet(player.World, out _) || !(damage > 0f) || damageSource is null || damageSource.Type == EnumDamageType.Heal)

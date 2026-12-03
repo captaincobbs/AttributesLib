@@ -1,6 +1,5 @@
 using System;
 using System.Collections.Generic;
-using System.Diagnostics.CodeAnalysis;
 using System.Reflection;
 using System.Reflection.Emit;
 
@@ -25,10 +24,8 @@ namespace AttributesLib.PlayerStats.Compatibility.Integrations
 
         private static float Speed(IPlayer? player, string stat) => Math.Max(0.05f, player?.Entity?.Stats?.GetBlended(stat) ?? 1f);
 
-        [SuppressMessage("Style", "IDE1006:Naming Styles")]
         private static void Debark(ref float __0, IPlayer __1) => __0 *= Speed(__1, PlayerStatCodes.DEBARKING_SPEED_MUL);
 
-        [SuppressMessage("Style", "IDE1006:Naming Styles")]
         private static void BoardYield(ItemStack __0, ref int __1, ref int __2, IPlayer __3)
         {
             if (__3?.Entity?.World is not IWorldAccessor world || world.Side != EnumAppSide.Server || __0?.Collectible?.Code?.Path.StartsWith("board-", StringComparison.Ordinal) != true || __1 <= 0)

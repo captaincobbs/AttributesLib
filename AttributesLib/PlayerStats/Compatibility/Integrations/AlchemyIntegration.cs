@@ -1,6 +1,5 @@
 using System;
 using System.Collections.Generic;
-using System.Diagnostics.CodeAnalysis;
 using System.Linq;
 using System.Reflection;
 using System.Reflection.Emit;
@@ -54,10 +53,8 @@ namespace AttributesLib.PlayerStats.Compatibility.Integrations
                 : string.Join("|", inventory.CookingSlots.Select(slot => slot?.Itemstack is ItemStack stack ? $"{stack.Collectible.Code}:{stack.StackSize}" : ""));
         }
 
-        [SuppressMessage("Style", "IDE1006:Naming Styles")]
         private static void BeforeIngredients(BlockEntityFirepit __instance, out string? __state) => __state = Ingredients(__instance);
 
-        [SuppressMessage("Style", "IDE1006:Naming Styles")]
         private static void AfterIngredients(BlockEntityFirepit __instance, IPlayer __0, string? __state)
         {
             if (__state is not null && __state != Ingredients(__instance) && __0?.Entity?.World?.Side == EnumAppSide.Server)
@@ -67,10 +64,8 @@ namespace AttributesLib.PlayerStats.Compatibility.Integrations
             }
         }
 
-        [SuppressMessage("Style", "IDE1006:Naming Styles")]
         private static void BeforeHeat(BlockEntityFirepit __instance, float ___inputStackCookingTime, out float __state) => __state = ___inputStackCookingTime;
 
-        [SuppressMessage("Style", "IDE1006:Naming Styles")]
         private static void AfterHeat(BlockEntityFirepit __instance, ref float ___inputStackCookingTime, float __state)
         {
             if (___inputStackCookingTime > __state && IsCauldron(__instance)
@@ -80,7 +75,6 @@ namespace AttributesLib.PlayerStats.Compatibility.Integrations
             }
         }
 
-        [SuppressMessage("Style", "IDE1006:Naming Styles")]
         private static void SaveBrew(BlockEntityFirepit __instance, ITreeAttribute __0)
         {
             if (IsCauldron(__instance) && _brews.TryGetValue(__instance, out BrewState? state))
@@ -89,7 +83,6 @@ namespace AttributesLib.PlayerStats.Compatibility.Integrations
             }
         }
 
-        [SuppressMessage("Style", "IDE1006:Naming Styles")]
         private static void LoadBrew(BlockEntityFirepit __instance, ITreeAttribute __0)
         {
             if (IsCauldron(__instance))

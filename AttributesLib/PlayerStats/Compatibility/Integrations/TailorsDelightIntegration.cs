@@ -1,5 +1,4 @@
 using System;
-using System.Diagnostics.CodeAnalysis;
 using System.Linq;
 
 using HarmonyLib;
@@ -19,7 +18,6 @@ namespace AttributesLib.PlayerStats.Compatibility.Integrations
                 prefix: new(typeof(TailorsDelightIntegration), nameof(AdjustConsumption)));
         }
 
-        [SuppressMessage("Style", "IDE1006:Naming Styles")]
         private static bool AdjustConsumption(ItemSlot[] __0, ItemSlot __1, IRecipeBase __2, IRecipeIngredient __3, IPlayer __4, ref int __5)
         {
             if (__4?.Entity?.World is not IWorldAccessor world || world.Side != EnumAppSide.Server || __2 is not GridRecipe recipe || __1?.Itemstack?.Collectible?.Code is not AssetLocation code || recipe.Ingredients is null || !recipe.Ingredients.Values.Any(slot => slot?.Code is AssetLocation ingredient && ingredient.Domain == "tailorsdelight" && (ingredient.Path.StartsWith("needle-") || ingredient.Path.StartsWith("awl-"))) || __3.ReturnedStack is not null || !__3.ConsumeProperties.Consume || __3.ConsumeProperties.DurabilityCost != 0 || __5 <= 0)

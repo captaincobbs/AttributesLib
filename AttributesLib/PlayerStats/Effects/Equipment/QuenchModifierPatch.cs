@@ -1,6 +1,5 @@
 using System;
 using System.Collections.Generic;
-using System.Diagnostics.CodeAnalysis;
 using System.Linq;
 using System.Reflection;
 using System.Reflection.Emit;
@@ -30,8 +29,6 @@ namespace AttributesLib.PlayerStats.Effects
         [HarmonyPatch(typeof(BlockEntityGroundStorage), "OnPlayerInteractStart")]
         private static class RecordPlacement
         {
-            [SuppressMessage("CodeQuality", "IDE0051")]
-            [SuppressMessage("Style", "IDE1006:Naming Styles")]
             private static void Prefix(BlockEntityGroundStorage __instance, IPlayer __0, out HashSet<ItemStack>? __state)
             {
                 __state = null;
@@ -50,8 +47,6 @@ namespace AttributesLib.PlayerStats.Effects
                 }
             }
 
-            [SuppressMessage("CodeQuality", "IDE0051")]
-            [SuppressMessage("Style", "IDE1006:Naming Styles")]
             private static void Postfix(BlockEntityGroundStorage __instance, IPlayer __0, bool __result, HashSet<ItemStack>? __state)
             {
                 if (!__result || __state is null)
@@ -88,7 +83,6 @@ namespace AttributesLib.PlayerStats.Effects
         [HarmonyPatch(typeof(CollectibleBehaviorQuenchable), "IsGettingCooled")]
         private static class ShatterRoll
         {
-            [SuppressMessage("CodeQuality", "IDE0051")]
             private static IEnumerable<CodeInstruction> Transpiler(IEnumerable<CodeInstruction> instructions)
             {
                 List<CodeInstruction> body = [.. instructions];
@@ -112,7 +106,6 @@ namespace AttributesLib.PlayerStats.Effects
         [HarmonyPatch(typeof(CollectibleBehaviorQuenchable), "applyQuenchedStats")]
         private static class DurabilityGain
         {
-            [SuppressMessage("CodeQuality", "IDE0051")]
             private static IEnumerable<CodeInstruction> Transpiler(IEnumerable<CodeInstruction> instructions)
             {
                 List<CodeInstruction> body = [.. instructions];
@@ -142,8 +135,6 @@ namespace AttributesLib.PlayerStats.Effects
         [HarmonyPatch(typeof(CollectibleBehaviorQuenchable), "trySettleWorkItem")]
         private static class ClearOnSettlement
         {
-            [SuppressMessage("CodeQuality", "IDE0051")]
-            [SuppressMessage("Style", "IDE1006:Naming Styles")]
             private static void Postfix(IWorldAccessor __0, ItemStack __1, string __3)
             {
                 if (__0.Side == EnumAppSide.Server && __3 != "settled" && __1.Attributes.GetString("metalworkingstate", "settled") == "settled")

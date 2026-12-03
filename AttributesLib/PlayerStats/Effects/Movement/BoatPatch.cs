@@ -1,5 +1,3 @@
-using System.Diagnostics.CodeAnalysis;
-
 using HarmonyLib;
 
 using Vintagestory.API.Common.Entities;
@@ -12,8 +10,6 @@ namespace AttributesLib.PlayerStats.Effects
     [HarmonyPatch(typeof(EntityBoat), nameof(EntityBoat.SpeedMultiplier), MethodType.Getter)]
     internal static class BoatPatch
     {
-        [SuppressMessage("CodeQuality", "IDE0051")]
-        [SuppressMessage("Style", "IDE1006:Naming Styles")]
         private static void Postfix(EntityBoat __instance, ref float __result)
         {
             Entity? driver = __instance.GetBehavior<EntityBehaviorSeatable>()?.Controller;

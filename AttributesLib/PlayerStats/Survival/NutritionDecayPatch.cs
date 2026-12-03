@@ -1,5 +1,4 @@
 using System;
-using System.Diagnostics.CodeAnalysis;
 
 using HarmonyLib;
 
@@ -12,8 +11,6 @@ namespace AttributesLib.PlayerStats.Survival
     [HarmonyPatch(typeof(EntityBehaviorHunger), "ReduceSaturation")]
     internal static class NutritionDecayPatch
     {
-        [SuppressMessage("CodeQuality", "IDE0051")]
-        [SuppressMessage("Style", "IDE1006:Naming Styles")]
         private static void Prefix(EntityBehaviorHunger __instance, out float[]? __state)
         {
             __state = null;
@@ -23,8 +20,6 @@ namespace AttributesLib.PlayerStats.Survival
             }
         }
 
-        [SuppressMessage("CodeQuality", "IDE0051")]
-        [SuppressMessage("Style", "IDE1006:Naming Styles")]
         private static void Postfix(EntityBehaviorHunger __instance, float[]? __state)
         {
             if (__state is null)

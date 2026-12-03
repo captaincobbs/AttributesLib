@@ -1,6 +1,5 @@
 using System;
 using System.Collections.Generic;
-using System.Diagnostics.CodeAnalysis;
 using System.Linq;
 using System.Reflection;
 using System.Reflection.Emit;
@@ -19,7 +18,6 @@ namespace AttributesLib.PlayerStats.Survival
     [HarmonyPatch(typeof(EntityBehaviorBodyTemperature), "updateBodyTemperature")]
     internal static class TemperatureTolerancePatch
     {
-        [SuppressMessage("CodeQuality", "IDE0051")]
         private static IEnumerable<CodeInstruction> Transpiler(IEnumerable<CodeInstruction> instructions)
         {
             FieldInfo originalField = AccessTools.Field(typeof(EntityBehaviorBodyTemperature), "bodyTemperatureResistance");

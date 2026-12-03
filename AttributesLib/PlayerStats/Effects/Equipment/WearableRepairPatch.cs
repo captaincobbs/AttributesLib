@@ -1,4 +1,3 @@
-using System.Diagnostics.CodeAnalysis;
 using System.Linq;
 
 using HarmonyLib;
@@ -13,7 +12,6 @@ namespace AttributesLib.PlayerStats.Effects
     [HarmonyPatch(typeof(CollectibleBehaviorWearable), nameof(CollectibleBehaviorWearable.CalculateRepairValue))]
     internal static class WearableRepairPatch
     {
-        [SuppressMessage("Style", "IDE1006:Naming Styles")]
         private static void Postfix(CollectibleBehaviorWearable __instance, ItemSlot[] __0, ItemSlot __1, ref float __2)
         {
             IPlayer? player = (__1.Inventory as InventoryBasePlayer)?.Player;

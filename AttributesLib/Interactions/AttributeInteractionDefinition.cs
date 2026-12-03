@@ -13,8 +13,12 @@ namespace AttributesLib.Interactions
         public Func<AttributeInteractionContext, bool> IsApplicable { get; }
         public Func<AttributeInteractionContext, bool> Execute { get; }
 
-        /// <param name="isApplicable">Side-effect-free check of target and material applicability.</param>
+        /// <param name="code">Unique identifier for this interaction.</param>
+        /// <param name="trigger">The event that can start this interaction.</param>
         /// <param name="execute">Revalidate and perform the action. Return false only if no changes were made.</param>
+        /// <param name="requirements">Conditions that must pass before the action can run.</param>
+        /// <param name="isApplicable">Side-effect-free check of target and material applicability.</param>
+        /// <param name="priority">The order in which matching interactions are considered.</param>
         public AttributeInteractionDefinition(string code, string trigger, Func<AttributeInteractionContext, bool> execute, AttributeRequirementGroup? requirements = null, Func<AttributeInteractionContext, bool>? isApplicable = null, int priority = 0)
         {
             ArgumentException.ThrowIfNullOrWhiteSpace(code);

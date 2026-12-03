@@ -1,6 +1,5 @@
 using System;
 using System.Collections.Generic;
-using System.Diagnostics.CodeAnalysis;
 using System.Linq;
 using System.Reflection;
 using System.Reflection.Emit;
@@ -33,7 +32,6 @@ namespace AttributesLib.PlayerStats.Effects
         [HarmonyPatch(typeof(BlockEntityBloomery), nameof(BlockEntityBloomery.TryAdd))]
         private static class LoadFuel
         {
-            [SuppressMessage("Style", "IDE1006:Naming Styles")]
             private static void Prefix(BlockEntityBloomery __instance, out int __state)
             {
                 __state = _getFuelSlot(__instance).StackSize;
@@ -43,7 +41,6 @@ namespace AttributesLib.PlayerStats.Effects
                 }
             }
 
-            [SuppressMessage("Style", "IDE1006:Naming Styles")]
             private static void Postfix(BlockEntityBloomery __instance, IPlayer __0, int __state)
             {
                 int added = _getFuelSlot(__instance).StackSize - __state;
@@ -80,7 +77,6 @@ namespace AttributesLib.PlayerStats.Effects
         [HarmonyPatch(typeof(BlockEntityBloomery), nameof(BlockEntityBloomery.ToTreeAttributes))]
         private static class Save
         {
-            [SuppressMessage("Style", "IDE1006:Naming Styles")]
             private static void Postfix(BlockEntityBloomery __instance, ITreeAttribute __0)
             {
                 if (_getFuelSlot(__instance).StackSize > 0 && _credits.TryGetValue(__instance, out FuelCredit? credit))
@@ -93,7 +89,6 @@ namespace AttributesLib.PlayerStats.Effects
         [HarmonyPatch(typeof(BlockEntityBloomery), nameof(BlockEntityBloomery.FromTreeAttributes))]
         private static class Load
         {
-            [SuppressMessage("Style", "IDE1006:Naming Styles")]
             private static void Postfix(BlockEntityBloomery __instance, ITreeAttribute __0)
             {
                 double amount = __0.GetDouble(CREDIT_KEY);
@@ -111,8 +106,6 @@ namespace AttributesLib.PlayerStats.Effects
         [HarmonyPatch(typeof(BlockEntityBloomery), "DoSmelt")]
         private static class Smelt
         {
-            [SuppressMessage("CodeQuality", "IDE0051")]
-            [SuppressMessage("Style", "IDE1006:Naming Styles")]
             private static void Postfix(BlockEntityBloomery __instance)
             {
                 if (_getFuelSlot(__instance).StackSize == 0)

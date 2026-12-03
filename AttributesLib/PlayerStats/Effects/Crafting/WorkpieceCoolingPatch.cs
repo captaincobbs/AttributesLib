@@ -1,6 +1,5 @@
 using System;
 using System.Collections.Generic;
-using System.Diagnostics.CodeAnalysis;
 using System.Linq;
 using System.Reflection;
 using System.Reflection.Emit;
@@ -30,8 +29,6 @@ namespace AttributesLib.PlayerStats.Effects
         [HarmonyPatch(typeof(BlockEntityAnvil), "OnUseOver", [typeof(IPlayer), typeof(Vec3i), typeof(BlockSelection)])]
         private static class AnvilStrike
         {
-            [SuppressMessage("Style", "IDE1006:Naming Styles")]
-            [SuppressMessage("CodeQuality", "IDE0051")]
             private static void Prefix(BlockEntityAnvil __instance, IPlayer __0, Vec3i? __1)
             {
                 if (__1 is null || __instance.WorkItemStack is not { } stack || __instance.Api?.World is not { } world)
@@ -64,7 +61,6 @@ namespace AttributesLib.PlayerStats.Effects
         [HarmonyPatch(typeof(CollectibleObject), nameof(CollectibleObject.GetTemperature), [typeof(IWorldAccessor), typeof(ItemStack), typeof(double)])]
         private static class PassiveCooling
         {
-            [SuppressMessage("CodeQuality", "IDE0051")]
             private static IEnumerable<CodeInstruction> Transpiler(IEnumerable<CodeInstruction> instructions)
             {
                 List<CodeInstruction> body = [.. instructions];

@@ -54,20 +54,34 @@ namespace AttributesLib.PlayerStats.Effects
 
         private static double AdjustChange(double change, EntityBehaviorTemporalStabilityAffected behavior, float elapsed)
         {
-            if (behavior.entity is not EntityPlayer player)
+            if (behavior.entity is not EntityPlayer { Stats: { } stats } player)
             {
                 return change;
             }
 
             if (change < 0d)
             {
-                float resistance = player.Stats.GetBlended(PlayerStatCodes.STABILITY_LOSS_RESISTANCE) - 1f;
-                float environment = player.Stats.GetBlended(PlayerStatCodes.ENVIRONMENT_STABILITY_RESISTANCE) - 1f;
+                float resistance = stats.GetBlended(PlayerStatCodes.STABILITY_LOSS_RESISTANCE) - 1f;
+                float environment = stats.GetBlended(PlayerStatCodes.ENVIRONMENT_STABILITY_RESISTANCE) - 1f;
                 change *= 1f - Math.Clamp(resistance + environment, 0f, 1f);
             }
+            else if (change > 0d)
+            {
+                change *= Math.Max(0f, PlayerStatHooks.ReadStat(stats, PlayerStatCodes.STABILITY_PASSIVE_RECOVERY));
+            }
 
-            double rate = player.Stats.GetBlended(PlayerStatCodes.ENVIRONMENT_STABILITY_CHANGE) - 1f;
+            double rate = stats.GetBlended(PlayerStatCodes.ENVIRONMENT_STABILITY_CHANGE) - 1f;
             double additionalChange = PerSecondChange(rate, elapsed);
+            if (change < 0d || additionalChange < 0d)
+            {
+                float stormResistance = PlayerStatHooks.ReadStat(stats, PlayerStatCodes.STABILITY_RESIST_DURING_STORM) - 1f;
+                if (stormResistance > 0f && player.Api?.ModLoader.GetModSystem<SystemTemporalStability>()?.StormData?.nowStormActive == true)
+                {
+                    float lossMultiplier = 1f - Math.Min(stormResistance, 1f);
+                    change = change < 0d ? change * lossMultiplier : change;
+                    additionalChange = additionalChange < 0d ? additionalChange * lossMultiplier : additionalChange;
+                }
+            }
 
             // Stability is predicted by client, maintained by server, use server samples
             if (player.World.Side == EnumAppSide.Server && _diagnostics.TryGetValue(player.World.Api, out DiagnosticSettings? settings) && settings.Enabled)

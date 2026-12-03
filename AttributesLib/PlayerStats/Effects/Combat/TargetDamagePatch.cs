@@ -1,4 +1,3 @@
-using System.Diagnostics.CodeAnalysis;
 using System.Linq;
 
 using HarmonyLib;
@@ -24,7 +23,6 @@ namespace AttributesLib.PlayerStats.Effects
             _rustedTag = api.EntityTagRegistry.CreateTagSet("rust-creature");
         }
 
-        [SuppressMessage("Style", "IDE1006:Naming Styles")]
         private static void Prefix(EntityBehaviorHealth __instance, DamageSource? damageSource, ref float damage)
         {
             Entity target = __instance.entity;

@@ -1,5 +1,4 @@
 using System.Collections.Generic;
-using System.Diagnostics.CodeAnalysis;
 using System.Reflection;
 using System.Reflection.Emit;
 
@@ -15,7 +14,6 @@ namespace AttributesLib.PlayerStats.Effects
     [HarmonyPatch(typeof(BEBehaviorFruitingBush), "SetHarvested")]
     internal static class FruitingBushCuttingPatch
     {
-        [SuppressMessage("CodeQuality", "IDE0051")]
         private static IEnumerable<CodeInstruction> Transpiler(IEnumerable<CodeInstruction> instructions)
         {
             List<CodeInstruction> editedInstructions = [.. instructions];

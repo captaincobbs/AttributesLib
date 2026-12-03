@@ -1,6 +1,5 @@
 using System;
 using System.Collections.Generic;
-using System.Diagnostics.CodeAnalysis;
 using System.Linq;
 using System.Reflection;
 using System.Reflection.Emit;
@@ -63,18 +62,14 @@ namespace AttributesLib.Lifecycle
         [HarmonyPatch(typeof(BlockEntityAnvil), "TryPut")]
         internal static class AnvilMaterialPatch
         {
-            [SuppressMessage("CodeQuality", "IDE0051")]
             private static IEnumerable<CodeInstruction> Transpiler(IEnumerable<CodeInstruction> instructions) => AfterTakeOut(instructions, nameof(RecordAnvil));
         }
 
-        private static void RecordAnvil(ItemStack taken, BlockEntityAnvil anvil) =>
-            // Native ItemWorkItem.TryPlaceOn clones the resumed workpiece, including its ledger.
-            Record(anvil, "game:smithing", anvil.WorkItemStack, taken, taken?.Collectible is ItemWorkItem);
+        private static void RecordAnvil(ItemStack taken, BlockEntityAnvil anvil) => Record(anvil, "game:smithing", anvil.WorkItemStack, taken, taken?.Collectible is ItemWorkItem); // Native ItemWorkItem.TryPlaceOn clones the resumed workpiece, including its ledger.
 
         [HarmonyPatch(typeof(BlockEntityClayForm), "PutClay")]
         internal static class ClayMaterialPatch
         {
-            [SuppressMessage("CodeQuality", "IDE0051")]
             private static IEnumerable<CodeInstruction> Transpiler(IEnumerable<CodeInstruction> instructions) => AfterTakeOut(instructions, nameof(RecordClay));
         }
 

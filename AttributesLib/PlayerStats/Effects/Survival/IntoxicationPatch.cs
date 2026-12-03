@@ -1,5 +1,4 @@
 using System.Collections.Generic;
-using System.Diagnostics.CodeAnalysis;
 using System.Linq;
 using System.Reflection;
 using System.Reflection.Emit;
@@ -16,7 +15,6 @@ namespace AttributesLib.PlayerStats.Effects
     [HarmonyPatch]
     internal static class IntoxicationPatch
     {
-        [SuppressMessage("CodeQuality", "IDE0051")]
         private static IEnumerable<MethodBase> TargetMethods()
         {
             yield return AccessTools.DeclaredMethod(typeof(CollectibleObject), "tryEatStop");
@@ -24,7 +22,6 @@ namespace AttributesLib.PlayerStats.Effects
             yield return AccessTools.DeclaredMethod(typeof(BlockMeal), "Consume");
         }
 
-        [SuppressMessage("CodeQuality", "IDE0051")]
         private static IEnumerable<CodeInstruction> Transpiler(IEnumerable<CodeInstruction> instructions, MethodBase original)
         {
             List<CodeInstruction> body = [.. instructions];

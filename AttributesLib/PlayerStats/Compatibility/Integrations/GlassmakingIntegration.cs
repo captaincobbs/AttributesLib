@@ -1,5 +1,4 @@
 using System;
-using System.Diagnostics.CodeAnalysis;
 
 using HarmonyLib;
 
@@ -22,7 +21,6 @@ namespace AttributesLib.PlayerStats.Compatibility.Integrations
             }
         }
 
-        [SuppressMessage("Style", "IDE1006:Naming Styles")]
         private static void AdjustTime(ref float __0, EntityAgent __2) => __0 *= Math.Max(0.05f, __2?.Stats?.GetBlended(PlayerStatCodes.GLASSWORKING_SPEED_MUL) ?? 1f);
     }
 }

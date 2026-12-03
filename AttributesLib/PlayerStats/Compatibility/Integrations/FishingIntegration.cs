@@ -1,6 +1,5 @@
 using System;
 using System.Collections.Generic;
-using System.Diagnostics.CodeAnalysis;
 using System.Reflection;
 using System.Reflection.Emit;
 using System.Runtime.CompilerServices;
@@ -75,7 +74,6 @@ namespace AttributesLib.PlayerStats.Compatibility.Integrations
 
         private static float TrapInterval(float original, BlockEntity trap) => _traps.TryGetValue(trap, out TrapState? state) ? original / Math.Max(0.05f, state.Speed) : original;
 
-        [SuppressMessage("Style", "IDE1006:Naming Styles")]
         private static void SaveTrap(BlockEntity __instance, ITreeAttribute __0)
         {
             if (_traps.TryGetValue(__instance, out TrapState? state))
@@ -84,7 +82,6 @@ namespace AttributesLib.PlayerStats.Compatibility.Integrations
             }
         }
 
-        [SuppressMessage("Style", "IDE1006:Naming Styles")]
         private static void LoadTrap(BlockEntity __instance, ITreeAttribute __0) => _traps.GetOrCreateValue(__instance).Speed = PlayerEffectPersistence.ReadVersionedFloat(__0, TRAP_SPEED_KEY, 1f, 0.05f, float.MaxValue);
 
         private static List<CodeInstruction> NetWear(IEnumerable<CodeInstruction> instructions)
@@ -111,7 +108,6 @@ namespace AttributesLib.PlayerStats.Compatibility.Integrations
             return (int)Math.Floor(amount) + (player.World.Rand.NextDouble() < amount % 1d ? 1 : 0);
         }
 
-        [SuppressMessage("Style", "IDE1006:Naming Styles")]
         private static void BeginWormPickup(EntityBehavior __instance, EntityAgent __0, ref ItemStack ___collectedStack, out ItemStack? __state)
         {
             __state = null;
@@ -132,7 +128,6 @@ namespace AttributesLib.PlayerStats.Compatibility.Integrations
             ___collectedStack.StackSize = (int)Math.Floor(amount) + (player.World.Rand.NextDouble() < amount % 1d ? 1 : 0);
         }
 
-        [SuppressMessage("Style", "IDE1006:Naming Styles")]
         private static void EndWormPickup(ref ItemStack ___collectedStack, ItemStack? __state)
         {
             if (__state is not null)

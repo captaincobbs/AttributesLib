@@ -1,6 +1,5 @@
 using System;
 using System.Collections.Generic;
-using System.Diagnostics.CodeAnalysis;
 
 using HarmonyLib;
 
@@ -23,7 +22,6 @@ namespace AttributesLib.PlayerStats.Effects
         [HarmonyPatch(typeof(BlockEntityHenBox), nameof(BlockEntityHenBox.TryAddEgg))]
         private static class LayEgg
         {
-            [SuppressMessage("Style", "IDE1006:Naming Styles")]
             private static void Postfix(BlockEntityHenBox __instance, ItemStack __0, bool __result)
             {
                 if (__result && __instance.Api?.Side == EnumAppSide.Server)
@@ -37,7 +35,6 @@ namespace AttributesLib.PlayerStats.Effects
         [HarmonyPatch(typeof(BlockEntityHenBox), nameof(BlockEntityHenBox.OnInteract))]
         private static class CollectEgg
         {
-            [SuppressMessage("Style", "IDE1006:Naming Styles")]
             private static void Prefix(BlockEntityHenBox __instance, IWorldAccessor __0, IPlayer __1, BlockSelection __2, out Dictionary<int, ItemStack>? __state)
             {
                 __state = null;
@@ -67,7 +64,6 @@ namespace AttributesLib.PlayerStats.Effects
                 }
             }
 
-            [SuppressMessage("Style", "IDE1006:Naming Styles")]
             private static void Postfix(BlockEntityHenBox __instance, IWorldAccessor __0, IPlayer __1, bool __result, Dictionary<int, ItemStack>? __state)
             {
                 if (__state is null)

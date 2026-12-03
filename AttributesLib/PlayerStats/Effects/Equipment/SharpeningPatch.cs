@@ -1,6 +1,5 @@
 using System;
 using System.Collections.Generic;
-using System.Diagnostics.CodeAnalysis;
 using System.Linq;
 using System.Reflection;
 using System.Reflection.Emit;
@@ -30,7 +29,6 @@ namespace AttributesLib.PlayerStats.Effects
         [ThreadStatic]
         private static IPlayer? _checkingPlayer;
 
-        [SuppressMessage("Style", "IDE1006:Naming Styles")]
         private static void Prefix(MethodBase __originalMethod, object[] __args, out IPlayer? __state)
         {
             __state = _checkingPlayer;
@@ -40,7 +38,6 @@ namespace AttributesLib.PlayerStats.Effects
             }
         }
 
-        [SuppressMessage("Style", "IDE1006:Naming Styles")]
         private static void Finalizer(IPlayer? __state) => _checkingPlayer = __state;
 
         private static IEnumerable<CodeInstruction> Transpiler(IEnumerable<CodeInstruction> instructions, MethodBase original)

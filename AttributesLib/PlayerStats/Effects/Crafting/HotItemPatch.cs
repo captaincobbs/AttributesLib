@@ -1,5 +1,4 @@
 using System;
-using System.Diagnostics.CodeAnalysis;
 
 using HarmonyLib;
 
@@ -16,8 +15,6 @@ namespace AttributesLib.PlayerStats.Effects
             return path is not null && path.EndsWith("-cooked", StringComparison.Ordinal) && (collectible.Code?.Domain == "game" && path is "redmeat-cooked" or "bushmeat-cooked" or "poultry-cooked" or "fish-cooked" or "fishchunk-cooked" || Array.Exists(collectible.Attributes?["foodTags"].AsArray<string>() ?? [], tag => tag == "meat"));
         }
 
-        [SuppressMessage("CodeQuality", "IDE0051")]
-        [SuppressMessage("Style", "IDE1006:Naming Styles")]
         private static bool Prefix(ItemSlot __0, IPlayer? __1)
         {
             if (__0?.Itemstack?.Collectible is { } collectible && IsCookedMeat(collectible))

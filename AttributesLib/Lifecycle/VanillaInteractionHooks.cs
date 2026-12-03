@@ -1,5 +1,4 @@
 using System;
-using System.Diagnostics.CodeAnalysis;
 using System.Linq;
 
 using AttributesLib.Interactions;
@@ -133,7 +132,6 @@ namespace AttributesLib.Lifecycle
         [HarmonyPatch(typeof(Block), nameof(Block.OnBlockInteractStart))]
         internal static class BlockPatch
         {
-            [SuppressMessage("Style", "IDE1006:Naming Styles")]
             private static bool Prefix(Block __instance, IWorldAccessor __0, IPlayer __1, BlockSelection __2, ref bool __result)
             {
                 if (__1 is null || __2?.Position is null || !IsEnabled(__instance, BLOCK_TRIGGER) || __0.BlockAccessor.GetBlock(__2.Position).BlockId != __instance.BlockId || !Dispatch(__0, __1, __1.InventoryManager?.ActiveHotbarSlot, __2, BLOCK_TRIGGER))
@@ -145,7 +143,6 @@ namespace AttributesLib.Lifecycle
                 return false;
             }
 
-            [SuppressMessage("Style", "IDE1006:Naming Styles")]
             private static void Postfix(Block __instance, IWorldAccessor __0, IPlayer __1, BlockSelection __2, ref bool __result)
             {
                 if (!__result && __1 is not null && __2 is not null && HasClientTrigger(__0, __instance, BLOCK_TRIGGER))
@@ -158,7 +155,6 @@ namespace AttributesLib.Lifecycle
         [HarmonyPatch(typeof(CollectibleObject), nameof(CollectibleObject.OnHeldInteractStart))]
         internal static class HeldPatch
         {
-            [SuppressMessage("Style", "IDE1006:Naming Styles")]
             private static bool Prefix(CollectibleObject __instance, ItemSlot __0, EntityAgent __1, BlockSelection? __2, EntitySelection? __3, bool __4, ref EnumHandHandling __5)
             {
                 if (__1 is not EntityPlayer actor || actor.Player is not IPlayer player || __0?.Itemstack is null || !ReferenceEquals(__0.Itemstack.Collectible, __instance) || __5 != EnumHandHandling.NotHandled || !__4 || !ReferenceEquals(__0, player.InventoryManager?.ActiveHotbarSlot))
@@ -176,7 +172,6 @@ namespace AttributesLib.Lifecycle
                 return false;
             }
 
-            [SuppressMessage("Style", "IDE1006:Naming Styles")]
             private static void Postfix(CollectibleObject __instance, ItemSlot __0, EntityAgent __1, BlockSelection? __2, EntitySelection? __3, bool __4, ref EnumHandHandling __5)
             {
                 if (__1 is EntityPlayer actor && actor.Player is IPlayer player && __4 && __0?.Itemstack is not null && ReferenceEquals(__0, player.InventoryManager?.ActiveHotbarSlot) && __5 == EnumHandHandling.NotHandled && HasClientTrigger(actor.World, __instance, SelectHeldTrigger(__2, __3)))
@@ -197,14 +192,12 @@ namespace AttributesLib.Lifecycle
         [HarmonyPatch(typeof(Entity), nameof(Entity.OnInteract))]
         internal static class EntityPatch
         {
-            [SuppressMessage("Style", "IDE1006:Naming Styles")]
             private static bool Prefix(Entity __instance, EntityAgent __0, ItemSlot __1, Vec3d __2, EnumInteractMode __3) => !DispatchEntity(__instance, __0, __1, __2, __3);
         }
 
         [HarmonyPatch(typeof(EntityAgent), nameof(EntityAgent.OnInteract))]
         internal static class EntityAgentPatch
         {
-            [SuppressMessage("Style", "IDE1006:Naming Styles")]
             private static bool Prefix(EntityAgent __instance, EntityAgent __0, ItemSlot __1, Vec3d __2, EnumInteractMode __3) => !DispatchEntity(__instance, __0, __1, __2, __3);
         }
 
@@ -225,7 +218,6 @@ namespace AttributesLib.Lifecycle
         [HarmonyPatch(typeof(ItemSlot), nameof(ItemSlot.ActivateSlot))]
         internal static class InventoryPatch
         {
-            [SuppressMessage("Style", "IDE1006:Naming Styles")]
             private static bool Prefix(ItemSlot __instance, ItemSlot __0, ref ItemStackMoveOperation __1, out bool __state)
             {
                 __state = false;
@@ -250,7 +242,6 @@ namespace AttributesLib.Lifecycle
                 return false;
             }
 
-            [SuppressMessage("Style", "IDE1006:Naming Styles")]
             private static void Postfix(ItemSlot __instance, ItemSlot __0, bool __state)
             {
                 if (__state)

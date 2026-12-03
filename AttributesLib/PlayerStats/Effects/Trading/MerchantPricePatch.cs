@@ -1,5 +1,4 @@
 using System;
-using System.Diagnostics.CodeAnalysis;
 
 using HarmonyLib;
 
@@ -37,34 +36,24 @@ namespace AttributesLib.PlayerStats.Effects
         [HarmonyPatch(typeof(InventoryTrader), "TryBuySell")]
         private static class Transaction
         {
-            [SuppressMessage("CodeQuality", "IDE0051")]
-            [SuppressMessage("Style", "IDE1006:Naming Styles")]
             private static void Prefix(IPlayer __0, out EntityPlayer? __state) => Begin(__0, out __state);
 
-            [SuppressMessage("CodeQuality", "IDE0051")]
-            [SuppressMessage("Style", "IDE1006:Naming Styles")]
             private static Exception? Finalizer(EntityPlayer? __state, Exception? __exception) => End(__state, __exception);
         }
 
         [HarmonyPatch(typeof(InventoryTrader), nameof(InventoryTrader.HasPlayerEnoughAssets))]
         private static class Affordability
         {
-            [SuppressMessage("Style", "IDE1006:Naming Styles")]
             private static void Prefix(IPlayer __0, out EntityPlayer? __state) => Begin(__0, out __state);
 
-            [SuppressMessage("Style", "IDE1006:Naming Styles")]
             private static Exception? Finalizer(EntityPlayer? __state, Exception? __exception) => End(__state, __exception);
         }
 
         [HarmonyPatch(typeof(InventoryTrader), "HandleMoneyTransaction")]
         private static class Payment
         {
-            [SuppressMessage("CodeQuality", "IDE0051")]
-            [SuppressMessage("Style", "IDE1006:Naming Styles")]
             private static void Prefix(IPlayer __0, out EntityPlayer? __state) => Begin(__0, out __state);
 
-            [SuppressMessage("CodeQuality", "IDE0051")]
-            [SuppressMessage("Style", "IDE1006:Naming Styles")]
             private static Exception? Finalizer(EntityPlayer? __state, Exception? __exception) => End(__state, __exception);
         }
 
@@ -85,14 +74,12 @@ namespace AttributesLib.PlayerStats.Effects
         [HarmonyPatch(typeof(InventoryTrader), nameof(InventoryTrader.GetTotalCost))]
         private static class Cost
         {
-            [SuppressMessage("Style", "IDE1006:Naming Styles")]
             private static void Postfix(InventoryTrader __instance, ref int __result) => __result = Adjust(__instance, __result, PlayerStatCodes.MERCHANT_BUY_MODIFIER);
         }
 
         [HarmonyPatch(typeof(InventoryTrader), nameof(InventoryTrader.GetTotalGain))]
         private static class Gain
         {
-            [SuppressMessage("Style", "IDE1006:Naming Styles")]
             private static void Postfix(InventoryTrader __instance, ref int __result) => __result = Adjust(__instance, __result, PlayerStatCodes.MERCHANT_SELL_MODIFIER);
         }
     }

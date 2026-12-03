@@ -1,6 +1,5 @@
 using System;
 using System.Collections.Generic;
-using System.Diagnostics.CodeAnalysis;
 using System.Reflection;
 using System.Reflection.Emit;
 using System.Threading;
@@ -94,15 +93,11 @@ namespace AttributesLib.Lifecycle
             }
         }
 
-        internal static string Append(string? original, string? extra)
-        {
-            return string.IsNullOrEmpty(extra) ? original ?? "" : string.IsNullOrEmpty(original) ? extra : original.TrimEnd() + "\n" + extra;
-        }
+        internal static string Append(string? original, string? extra) => string.IsNullOrEmpty(extra) ? original ?? "" : string.IsNullOrEmpty(original) ? extra : original.TrimEnd() + "\n" + extra;
 
         [HarmonyPatch(typeof(ItemStack), nameof(ItemStack.GetDescription))]
         internal static class ItemDescriptionPatch
         {
-            [SuppressMessage("Style", "IDE1006:Naming Styles")]
             private static void Postfix(ItemStack __instance, IWorldAccessor __0, bool __2, ref string __result)
             {
                 if (!TryGet(__0, out AttributesAPI? attributes) || attributes is null || __instance?.Collectible is null)
@@ -121,8 +116,7 @@ namespace AttributesLib.Lifecycle
             }
         }
 
-        // Wrap the actual virtual calls from the HUD, not every Block/Entity subclass.
-        // The original methods still execute exactly once, including mod overrides.
+        // Wrap the actual virtual calls from the HUD, not every Block/Entity subclass,  the original methods still execute exactly once, including mod overrides.
         [HarmonyPatch]
         internal static class WorldOverlayPatch
         {
