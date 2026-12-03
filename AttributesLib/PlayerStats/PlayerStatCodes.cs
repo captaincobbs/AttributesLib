@@ -5,7 +5,10 @@ namespace AttributesLib.PlayerStats
         public const string WalkSpeed = "walkspeed";
         public const string MiningSpeed = "miningSpeedMul";
         public const string HungerRate = "hungerrate";
-        public const string FallDamageResistance = "gravityResistance";
+        public const string GravityResistance = "gravityResistance";
+        public const string FallDamageResistance = GravityResistance;
+        public const string LandingDamageResistance = "fallDamageResistance";
+        public const string FallingBlockResistance = "fallingBlockResistance";
         public const string BreathCapacity = "breathCapacity";
         public const string GlobalDurabilityLoss = "globalDurabilityLoss";
         public const string ToolDurabilityLoss = "toolDurabilityLoss";
