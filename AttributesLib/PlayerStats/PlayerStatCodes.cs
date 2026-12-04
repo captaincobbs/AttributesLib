@@ -259,7 +259,6 @@ namespace AttributesLib.PlayerStats
         public const string WRITING_REACH = "writingReach";
         public const string WORK_IN_PROGRESS = "workInProgress";
         public const string GLOBAL_SPEED_MUL = "globalSpeedMul";
-        public const string TOOL_SPEED = "toolSpeed";
         public const string TOOL_SPEED_MUL = "toolSpeedMul";
         public const string CAN_MERCHANT_RELATION = "canMerchantRelation";
         public const string ANIMAL_LOOT_DROP_RATE = "animalLootDropRate";
