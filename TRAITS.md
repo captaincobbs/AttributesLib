@@ -50,6 +50,7 @@ If a description is empty then that means it isn't implemented yet.
 | Key | Valid range | Requirements| Description |
 | --- | --- | --- | --- |
 | `cuttingSpoilageRate` | — | No |  |
+| `fireclayBrickBloomeryBreakReduction` | `-1` to `0` | No | Reduces brick loss when dismantling bloomery parts made from your fireclay bricks. Mixed brick batches average the bonus. |
 | `dismantleFurniture` | — | No |  |
 | `seasoningSlot` | — | No |  |
 | `butcherBonus` | `-1` or higher | `butchering` | Percent bonus to drops from the butcher workstation. |
@@ -149,6 +150,7 @@ If a description is empty then that means it isn't implemented yet.
 | `berryYieldMul`             | `-1` or higher    | No | Percent bonus to berries picked from bushes.                                     |
 | `canSalvageMetal`           | `0` or `1`        | No | At `1`, lets you recover components from slain mechanical enemies.               |
 | `cropDropRate`              | `-1` or higher    | No | Percent bonus to drops from harvested crops.                                     |
+| `cuttingGrowthRate`         | `-0.95` or higher | No | Percent change to the rooting speed of fruiting bush cuttings you plant. |
 | `cuttingYieldMul`           | `-1` or higher    | No | Percent bonus to cuttings collected from fruiting bushes and fruit trees.        |
 | `domesticatedAnimalNoFlee`  | `0` or `1`        | No | At `1`, domesticated non-predators stop fleeing from you unless you attack them. |
 | `eggYieldMul`               | `-1` or higher    | No | Percent bonus to eggs collected from egg boxes.                                  |
@@ -180,7 +182,7 @@ If a description is empty then that means it isn't implemented yet.
 | Key | Valid range | Requirements| Description |
 | --- | --- | --- | --- |
 | `storageVesselExtraSlots` | Whole numbers `0` to `64` | No | Extra slots in storage vessels you shape. |
-| `potteryFoodPreservation` | `0` to `9` | No | Percent bonus to food shelf life in crocks and storage vessels you shape. Nested bonuses multiply. |
+| `potteryFoodPreservation` | `-1` to `0` | No | Percent reduction to food perish speed in crocks and storage vessels you shape. Nested bonuses multiply. |
 | `potteryHeatRate` | `0` to `9` | No | Percent bonus to firepit heating speed for cooking pots and crucibles you shape. |
 | `animalInventoryMultiplier` | `0` or higher | No | Percent bonus to storage slots on mounts you equip. |
 | `backpackInventoryMultiplier` | `0` or higher | No | Percent bonus to the storage slots provided by equipped bags. |
@@ -326,5 +328,5 @@ If a description is empty then that means it isn't implemented yet.
 | `eatReagents` | `0` or `1` | `alchemy` |  |
 | `heavyCarryMovespeedAffectedness` | `-1` or higher | `butchering` | Percent change to your walking speed while carrying a heavy carcass. |
 | `poisonPenalty` | — | `alchemy` |  |
-| `ruinedCarcassPenalty` | — | `butchering` |  |
+| `ruinedCarcassPenalty` | `-1` to `0` | `butchering` for carried carcasses | Reduces the vanilla yield penalty from crushing, acid, or other damaging kills when dressing or butchering. |
 | `trackdecay` | `-0.99` or higher | `footprints` | Percent change to how long your footprints last. |

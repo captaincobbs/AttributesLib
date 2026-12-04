@@ -301,6 +301,7 @@ namespace AttributesLib.Presentation
                 AttributeDisplayFormat.SignedNumber => Signed(number),
                 AttributeDisplayFormat.Percentage => FormatNumber(number * 100) + "%",
                 AttributeDisplayFormat.SignedPercentage => Signed(number * 100) + "%",
+                AttributeDisplayFormat.ReductionPercentage => FormatNumber(-Math.Clamp(number, 0m, 1m) * 100m) + "%",
                 AttributeDisplayFormat.Multiplier => "×" + FormatNumber(number),
                 AttributeDisplayFormat.RelativeMultiplier => Signed((number - 1) * 100) + "%",
                 AttributeDisplayFormat.Temperature => FormatNumber(number) + "°C",
@@ -365,7 +366,6 @@ namespace AttributesLib.Presentation
         }
 
         // Treat localization, custom formatters and saved strings as plain text.
-        private static string Escape(string value) =>
-            new string([.. value.Select(character => char.IsControl(character) ? ' ' : character)]).Replace("<", "&lt;").Replace(">", "&gt;");
+        private static string Escape(string value) => new string([.. value.Select(character => char.IsControl(character) ? ' ' : character)]).Replace("<", "&lt;").Replace(">", "&gt;");
     }
 }

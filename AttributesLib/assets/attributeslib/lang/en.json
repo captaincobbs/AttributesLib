@@ -8,6 +8,7 @@
   "display-attributes": "Attributes",
   "display-from": "from",
   "display-extra-storage-slots": "storage slots",
-  "display-pottery-food-preservation": "shelf life",
-  "display-pottery-heat-rate": "heating rate"
+  "display-pottery-food-preservation": "food perish speed",
+  "display-pottery-heat-rate": "heating rate",
+  "display-fireclay-brick-recovery": "bloomery brick loss"
 }

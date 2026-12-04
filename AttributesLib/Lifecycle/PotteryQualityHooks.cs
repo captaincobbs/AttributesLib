@@ -1,4 +1,7 @@
 using System;
+using System.Collections.Generic;
+using System.Reflection;
+using System.Reflection.Emit;
 using System.Runtime.CompilerServices;
 
 using AttributesLib.API;
@@ -46,7 +49,9 @@ namespace AttributesLib.Lifecycle
             bool preservation = kind is Ceramic.Vessel or Ceramic.Crock;
             string code = preservation ? PRESERVATION : HEAT_RATE;
             string stat = preservation ? PlayerStatCodes.POTTERY_FOOD_PRESERVATION : PlayerStatCodes.POTTERY_HEAT_RATE;
-            float bonus = Math.Clamp(PlayerStatHooks.ReadStat(stats, stat) - 1f, 0f, MAX_BONUS);
+            float change = PlayerStatHooks.ReadStat(stats, stat) - 1f;
+            // Keep the stored magnitude compatible with pottery made before the stat became negative.
+            float bonus = preservation ? Math.Clamp(Math.Abs(change), 0f, 1f) : Math.Clamp(change, 0f, MAX_BONUS);
             if (bonus == 0f || !attributes.Registry.TryGet(code, out AttributeDefinition<float>? definition) || definition is null)
             {
                 return;
@@ -63,13 +68,10 @@ namespace AttributesLib.Lifecycle
 
         internal static float GetHeatRate(ICoreAPI? api, ItemStack? stack)
         {
-            if (stack is not null && (GetCeramic(stack.Collectible) is Ceramic.CookingPot or Ceramic.Crucible) &&
-                AttributeStackingService.HasData(stack) && GameHooks.TryGet(api, out AttributesAPI? attributes) && attributes is not null)
-            {
-                return GetFactor(attributes, attributes.GetStore(stack), HEAT_RATE);
-            }
-
-            return 1f;
+            return stack is not null && (GetCeramic(stack.Collectible) is Ceramic.CookingPot or Ceramic.Crucible) &&
+                AttributeStackingService.HasData(stack) && GameHooks.TryGet(api, out AttributesAPI? attributes) && attributes is not null
+                ? 1f + GetBonus(attributes, attributes.GetStore(stack), HEAT_RATE)
+                : 1f;
         }
 
         internal static void TransferReplacedStack(IWorldAccessor? world, ItemStack? oldStack, ItemSlot? slot)
@@ -119,24 +121,28 @@ namespace AttributesLib.Lifecycle
             return path.StartsWith("crucible-", StringComparison.Ordinal) ? Ceramic.Crucible : Ceramic.Other;
         }
 
-        private static float GetFactor(AttributesAPI attributes, IAttributeStore store, string code)
+        private static float GetBonus(AttributesAPI attributes, IAttributeStore store, string code)
         {
             if (attributes.Registry.TryGet(code, out AttributeDefinition<float>? definition) && definition is not null)
             {
                 float bonus = store.Get(definition);
                 if (float.IsFinite(bonus))
                 {
-                    return 1f + Math.Clamp(bonus, 0f, MAX_BONUS);
+                    return Math.Clamp(bonus, 0f, MAX_BONUS);
                 }
             }
 
-            return 1f;
+            return 0f;
         }
+
+        private static float GetPerishRate(AttributesAPI attributes, IAttributeStore store) => 1f - Math.Clamp(GetBonus(attributes, store, PRESERVATION), 0f, 1f);
+
+        private static float GetPlacedPerishRate(BlockEntity? container) => container?.GetBehavior<BlockEntityAttributeBehavior>() is not null && GameHooks.TryGet(container.Api, out AttributesAPI? attributes) && attributes is not null ? GetPerishRate(attributes, attributes.GetStore(container)) : 1f;
 
         private static bool TransferQuality(AttributesAPI attributes, IAttributeStore from, IAttributeStore to, AttributeTransferKind transfer, Ceramic kind)
         {
             string code = kind is Ceramic.Vessel or Ceramic.Crock ? PRESERVATION : HEAT_RATE;
-            if (!attributes.Registry.TryGet(code, out AttributeDefinition<float>? quality) || quality is null || GetFactor(attributes, from, code) <= 1f)
+            if (!attributes.Registry.TryGet(code, out AttributeDefinition<float>? quality) || quality is null || GetBonus(attributes, from, code) <= 0f)
             {
                 return false;
             }
@@ -197,12 +203,44 @@ namespace AttributesLib.Lifecycle
 
                 internal VesselRate(BlockEntityGenericTypedContainer vessel) => _vessel = vessel;
 
-                internal float GetMultiplier(EnumTransitionType type, ItemStack stack, float current)
+                internal float GetMultiplier(EnumTransitionType type, ItemStack stack, float current) => type == EnumTransitionType.Perish ? GetPlacedPerishRate(_vessel) : 1f;
+            }
+        }
+
+        [HarmonyPatch(typeof(BlockEntityContainer), nameof(BlockEntityContainer.GetBlockInfo))]
+        internal static class VesselPerishTooltipPatch
+        {
+            internal static List<CodeInstruction> Transpiler(IEnumerable<CodeInstruction> instructions)
+            {
+                List<CodeInstruction> body = [.. instructions];
+                MethodInfo getPerishRate = AccessTools.Method(typeof(InWorldContainer), nameof(InWorldContainer.GetPerishRate));
+                int call = body.FindIndex(instruction => instruction.Calls(getPerishRate));
+                if (call < 0 || body.FindLastIndex(instruction => instruction.Calls(getPerishRate)) != call)
                 {
-                    return type == EnumTransitionType.Perish && _vessel.GetBehavior<BlockEntityAttributeBehavior>() is not null &&
-                        GameHooks.TryGet(_vessel.Api, out AttributesAPI? attributes) && attributes is not null
-                        ? 1f / GetFactor(attributes, attributes.GetStore(_vessel), PRESERVATION)
-                        : 1f;
+                    throw new InvalidOperationException("Could not find the native container perish rate.");
+                }
+
+                body.InsertRange(call + 1,
+                [
+                    new(OpCodes.Ldarg_0),
+                    new(OpCodes.Call, AccessTools.Method(typeof(VesselPerishTooltipPatch), nameof(ScalePerishRate)))
+                ]);
+                return body;
+            }
+
+            private static float ScalePerishRate(float rate, BlockEntityContainer container)
+                => GetCeramic(container.Block) == Ceramic.Vessel ? rate * GetPlacedPerishRate(container) : rate;
+        }
+
+        [HarmonyPatch(typeof(BlockCookedContainerBase), nameof(BlockCookedContainerBase.GetContainedInfo))]
+        internal static class CrockContainedInfoPatch
+        {
+            internal static void Postfix(BlockCookedContainerBase __instance, ItemSlot __0, ICoreAPI ___api, ref string __result)
+            {
+                if (__instance is BlockCrock && ___api?.Side == EnumAppSide.Client && __0.Itemstack is { } crock &&
+                    AttributeStackingService.HasData(crock) && GameHooks.TryGet(___api, out AttributesAPI? attributes) && attributes is not null)
+                {
+                    __result = DisplayHooks.Append(__result, attributes.HoverDisplays.GetHoverText(true, false, attributes.GetStore(crock)));
                 }
             }
         }
@@ -215,7 +253,7 @@ namespace AttributesLib.Lifecycle
                 if (__2 == EnumTransitionType.Perish && __1?.Itemstack is { } crock && AttributeStackingService.HasData(crock) &&
                     GameHooks.TryGet(__0, out AttributesAPI? attributes) && attributes is not null)
                 {
-                    __result /= GetFactor(attributes, attributes.GetStore(crock), PRESERVATION);
+                    __result *= GetPerishRate(attributes, attributes.GetStore(crock));
                 }
             }
         }
@@ -225,10 +263,9 @@ namespace AttributesLib.Lifecycle
         {
             private static void Postfix(IWorldAccessor __0, BlockPos __1, EnumTransitionType __2, ref float __result)
             {
-                if (__2 == EnumTransitionType.Perish && GameHooks.TryGet(__0, out AttributesAPI? attributes) && attributes is not null &&
-                    __0.BlockAccessor.GetBlockEntity(__1) is BlockEntityCrock crock && crock.GetBehavior<BlockEntityAttributeBehavior>() is not null)
+                if (__2 == EnumTransitionType.Perish && __0.BlockAccessor.GetBlockEntity(__1) is BlockEntityCrock crock)
                 {
-                    __result /= GetFactor(attributes, attributes.GetStore(crock), PRESERVATION);
+                    __result *= GetPlacedPerishRate(crock);
                 }
             }
         }

@@ -28,7 +28,7 @@ namespace AttributesLib.Lifecycle
                 MethodInfo changeTemperature = AccessTools.DeclaredMethod(typeof(BlockEntityFirepit), "changeTemperature");
                 RequireMatches(body.FindAll(instruction => instruction.Calls(changeTemperature)).Count, 1, "firepit container heating");
                 int call = body.FindIndex(instruction => instruction.Calls(changeTemperature));
-                MethodInfo getSlot = AccessTools.PropertyGetter(typeof(BlockEntityFirepit), original.Name == "heatInput" ? "inputSlot" : "outputSlot");
+                MethodInfo getStack = AccessTools.PropertyGetter(typeof(BlockEntityFirepit), original.Name == "heatInput" ? "inputStack" : "outputStack");
                 CodeInstruction loadFirepit = new(OpCodes.Ldarg_0);
                 loadFirepit.labels.AddRange(body[call].labels);
                 body[call].labels.Clear();
@@ -36,15 +36,14 @@ namespace AttributesLib.Lifecycle
                 [
                     loadFirepit,
                     new(OpCodes.Ldarg_0),
-                    new(OpCodes.Call, getSlot),
+                    new(OpCodes.Call, getStack),
                     new(OpCodes.Call, AccessTools.Method(typeof(PotteryHeatHooks), nameof(ScaleHeatingStep)))
                 ]);
                 return body;
             }
         }
 
-        private static float ScaleHeatingStep(float step, BlockEntityFirepit firepit, ItemSlot slot)
-            => step * PotteryQualityHooks.GetHeatRate(firepit.Api, slot.Itemstack);
+        private static float ScaleHeatingStep(float step, BlockEntityFirepit firepit, ItemStack? ceramic) => step * PotteryQualityHooks.GetHeatRate(firepit.Api, ceramic);
 
         [HarmonyPatch]
         internal static class FirepitProductPatch
@@ -85,9 +84,25 @@ namespace AttributesLib.Lifecycle
         [HarmonyPatch(typeof(BlockCookedContainerBase), "ServeIntoStack")]
         internal static class FilledCrockPatch
         {
-            private static void Prefix(ItemSlot __0, out ItemStack? __state) => __state = __0.Itemstack;
+            internal static List<CodeInstruction> Transpiler(IEnumerable<CodeInstruction> instructions) => CarryAtReplacement(
+                instructions, OpCodes.Ldarg_1, OpCodes.Ldarg_3, AccessTools.Method(typeof(PotteryHeatHooks), nameof(CarryQuality)),
+                "crock filled from an item");
+        }
 
-            private static void Postfix(ItemSlot __0, IWorldAccessor __2, ItemStack? __state) => PotteryQualityHooks.TransferReplacedStack(__2, __state, __0);
+        private static ItemStack CarryQuality(ItemStack product, ItemSlot oldSlot, IWorldAccessor? world)
+        {
+            PotteryQualityHooks.CopyItemQuality(world, oldSlot.Itemstack, product);
+            return product;
+        }
+
+        private static List<CodeInstruction> CarryAtReplacement(IEnumerable<CodeInstruction> instructions, OpCode slot, OpCode context, MethodInfo transfer, string operation)
+        {
+            List<CodeInstruction> body = [.. instructions];
+            ConstructorInfo constructor = AccessTools.Constructor(typeof(ItemStack), [typeof(Block), typeof(int)]);
+            List<CodeInstruction> matches = body.FindAll(instruction => instruction.opcode == OpCodes.Newobj && Equals(instruction.operand, constructor));
+            RequireMatches(matches.Count, 1, operation);
+            body.InsertRange(body.IndexOf(matches[0]) + 1, [new(slot), new(context), new(OpCodes.Call, transfer)]);
+            return body;
         }
 
         [HarmonyPatch]
@@ -99,34 +114,18 @@ namespace AttributesLib.Lifecycle
                 yield return AccessTools.DeclaredMethod(typeof(BlockEntityCrock), nameof(BlockEntityCrock.ServeInto));
             }
 
-            private static IEnumerable<CodeInstruction> Transpiler(IEnumerable<CodeInstruction> instructions)
-            {
-                List<CodeInstruction> body = [.. instructions];
-                ConstructorInfo constructor = AccessTools.Constructor(typeof(ItemStack), [typeof(Block), typeof(int)]);
-                List<CodeInstruction> matches = body.FindAll(instruction => instruction.opcode == OpCodes.Newobj && Equals(instruction.operand, constructor));
-                RequireMatches(matches.Count, 1, "crock filled from a placed meal container");
-                body.InsertRange(body.IndexOf(matches[0]) + 1,
-                [
-                    new(OpCodes.Ldarg_2),
-                    new(OpCodes.Ldarg_0),
-                    new(OpCodes.Call, AccessTools.Method(typeof(PlacedMealServingPatch), nameof(CarryCrockQuality)))
-                ]);
-                return body;
-            }
+            private static IEnumerable<CodeInstruction> Transpiler(IEnumerable<CodeInstruction> instructions) => CarryAtReplacement(instructions, OpCodes.Ldarg_2, OpCodes.Ldarg_0, AccessTools.Method(typeof(PlacedMealServingPatch), nameof(CarryCrockQuality)), "crock filled from a placed meal container");
 
             private static ItemStack CarryCrockQuality(ItemStack filled, ItemSlot target, BlockEntityContainer meal)
-            {
-                PotteryQualityHooks.CopyItemQuality(meal.Api?.World, target.Itemstack, filled);
-                return filled;
-            }
+                => CarryQuality(filled, target, meal.Api?.World);
         }
 
         [HarmonyPatch(typeof(BlockSmeltedContainer), nameof(BlockSmeltedContainer.OnHeldInteractStep))]
         internal static class EmptyCruciblePatch
         {
-            private static void Prefix(ItemSlot __1, out ItemStack? __state) => __state = __1.Itemstack;
+            internal static List<CodeInstruction> Transpiler(IEnumerable<CodeInstruction> instructions) => CarryAtReplacement(instructions, OpCodes.Ldarg_2, OpCodes.Ldarg_3, AccessTools.Method(typeof(EmptyCruciblePatch), nameof(CarryCrucibleQuality)), "crucible emptied after pouring");
 
-            private static void Postfix(ItemSlot __1, EntityAgent __2, ItemStack? __state) => PotteryQualityHooks.TransferReplacedStack(__2.World, __state, __1);
+            private static ItemStack CarryCrucibleQuality(ItemStack empty, ItemSlot slot, EntityAgent player) => CarryQuality(empty, slot, player.World);
         }
 
         [HarmonyPatch(typeof(BlockCookedContainer), "OnSmeltAttempt")]
@@ -144,4 +143,3 @@ namespace AttributesLib.Lifecycle
         }
     }
 }
-

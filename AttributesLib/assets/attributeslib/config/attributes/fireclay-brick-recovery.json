@@ -1,0 +1,20 @@
+[
+  {
+    "code": "fireclay-brick-recovery",
+    "type": "float",
+    "defaultValue": 0,
+    "minimum": 0,
+    "maximum": 1,
+    "targets": ["ItemStack", "Block"],
+    "transferPolicies": {
+      "Processing": "Copy",
+      "Placement": "Copy"
+    },
+    "display": {
+      "name": "attributeslib:display-fireclay-brick-recovery",
+      "format": "ReductionPercentage",
+      "precision": 0,
+      "valueFirst": true
+    }
+  }
+]

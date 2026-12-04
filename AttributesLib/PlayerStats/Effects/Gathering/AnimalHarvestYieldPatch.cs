@@ -28,8 +28,11 @@ namespace AttributesLib.PlayerStats.Effects
         private static IEnumerable<CodeInstruction> Transpiler(IEnumerable<CodeInstruction> instructions)
         {
             MethodInfo roll = AccessTools.Method(typeof(BlockDropItemStack), nameof(BlockDropItemStack.GetNextItemStack), [typeof(float)]);
+            MethodInfo nativePenalty = AccessTools.PropertyGetter(typeof(EntityBehaviorHarvestable), "dropQuantityMultiplier");
+            MethodInfo adjustPenalty = AccessTools.Method(typeof(AnimalHarvestYieldPatch), nameof(AdjustCarcassPenalty));
             MethodInfo adjustedRoll = AccessTools.Method(typeof(AnimalHarvestYieldPatch), nameof(RollAnimalDrop));
             int matches = 0;
+            int penaltyMatches = 0;
             foreach (CodeInstruction instruction in instructions)
             {
                 if (instruction.Calls(roll))
@@ -42,11 +45,22 @@ namespace AttributesLib.PlayerStats.Effects
                 else
                 {
                     yield return instruction;
+                    if (instruction.Calls(nativePenalty))
+                    {
+                        penaltyMatches++;
+                        yield return new CodeInstruction(OpCodes.Ldarg_0);
+                        yield return new CodeInstruction(OpCodes.Ldarg_1);
+                        yield return new CodeInstruction(OpCodes.Call, adjustPenalty);
+                    }
                 }
             }
 
             RequireMatches(matches, 1, "animal harvest yield");
+            RequireMatches(penaltyMatches, 1, "ruined carcass yield");
         }
+
+        private static float AdjustCarcassPenalty(float nativeFactor, EntityBehaviorHarvestable harvest, IPlayer? player)
+            => harvest.entity.Tags.Overlaps(_animalTag) ? RuinedCarcass.Adjust(nativeFactor, player) : nativeFactor;
 
         private static ItemStack? RollAnimalDrop(BlockDropItemStack drop, float multiplier, EntityBehaviorHarvestable harvest, IPlayer? harvester)
         {

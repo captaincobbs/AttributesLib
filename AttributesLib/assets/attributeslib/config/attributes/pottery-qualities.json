@@ -13,7 +13,7 @@
     },
     "display": {
       "name": "attributeslib:display-pottery-food-preservation",
-      "format": "SignedPercentage",
+      "format": "ReductionPercentage",
       "precision": 0,
       "valueFirst": true,
       "sourceAttribute": "attributeslib:pottery-source"

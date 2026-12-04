@@ -1,11 +1,16 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using System.Reflection;
 using System.Reflection.Emit;
+
+using AttributesLib.PlayerStats.Effects;
 
 using HarmonyLib;
 
 using Vintagestory.API.Common;
+using Vintagestory.API.Common.Entities;
+using Vintagestory.GameContent;
 
 namespace AttributesLib.PlayerStats.Compatibility.Integrations
 {
@@ -22,6 +27,8 @@ namespace AttributesLib.PlayerStats.Compatibility.Integrations
             registrar.Patch("Butchering.src.common.block.BlockButcherWorkstation", "OnBlockInteractStep", transpiler: speed);
             registrar.Patch("Butchering.src.common.blockentity.BlockEntityButcherWorkstation", "OnInteract", transpiler: speed);
             registrar.Patch("Butchering.src.common.blockentity.BlockEntityButcherWorkstation", "DropLoot", transpiler: new HarmonyMethod(typeof(ButcheringIntegration), nameof(AdjustYield)));
+            registrar.Patch("Butchering.src.common.entitybehavior.EntityBehaviorButcherable", "OnInteract", transpiler: new HarmonyMethod(typeof(ButcheringIntegration), nameof(CaptureCarcassCondition)));
+            registrar.Patch("Butchering.src.common.blockentity.BlockEntityButcherHook", "cloneStack", postfix: new HarmonyMethod(typeof(ButcheringIntegration), nameof(CopyCarcassCondition)));
         }
 
         private static List<CodeInstruction> AdjustCarry(IEnumerable<CodeInstruction> instructions)
@@ -63,7 +70,7 @@ namespace AttributesLib.PlayerStats.Compatibility.Integrations
         private static double DrainStart(double original, BlockEntity hook, IPlayer player)
         {
             float speed = player?.Entity?.Stats?.GetBlended("carcassDrainRate") ?? 1f;
-            if (speed <= 1f || hook is not Vintagestory.GameContent.BlockEntityContainer container)
+            if (speed <= 1f || hook is not BlockEntityContainer container)
             {
                 return original;
             }
@@ -91,7 +98,53 @@ namespace AttributesLib.PlayerStats.Compatibility.Integrations
         private static float Yield(float native, IPlayer player, object workstation)
         {
             string stat = IsHook(workstation) ? PlayerStatCodes.SKINNING_BONUS : PlayerStatCodes.BUTCHER_BONUS;
+            if (workstation is BlockEntityContainer container &&
+                container.Inventory?[0]?.Itemstack is { } carcass)
+            {
+                float factor = carcass.Attributes.GetFloat(RuinedCarcass.CONDITION_KEY, 1f);
+                if (float.IsFinite(factor) && factor is >= 0f and < 1f)
+                {
+                    native *= RuinedCarcass.Adjust(factor, player);
+                }
+            }
+
             return native * Math.Max(0f, player?.Entity?.Stats?.GetBlended(stat) ?? 1f);
+        }
+
+        internal static List<CodeInstruction> CaptureCarcassCondition(IEnumerable<CodeInstruction> instructions)
+        {
+            List<CodeInstruction> body = [.. instructions];
+            ConstructorInfo constructor = AccessTools.Constructor(typeof(ItemStack), [typeof(CollectibleObject), typeof(int)]);
+            CodeInstruction creation = body.Single(instruction => instruction.opcode == OpCodes.Newobj && Equals(instruction.operand, constructor));
+            body.InsertRange(body.IndexOf(creation) + 1,
+            [
+                new(OpCodes.Dup), new(OpCodes.Ldarg_0),
+                new(OpCodes.Call, AccessTools.Method(typeof(ButcheringIntegration), nameof(RecordCarcassCondition)))
+            ]);
+            return body;
+        }
+
+        private static void RecordCarcassCondition(ItemStack carcass, EntityBehavior behavior)
+        {
+            if (behavior.entity.World.Side != EnumAppSide.Server ||
+                behavior.entity.GetBehavior<EntityBehaviorHarvestable>() is not { } harvest)
+            {
+                return;
+            }
+
+            float factor = RuinedCarcass.ReadNativeYieldFactor(harvest);
+            if (float.IsFinite(factor) && factor is >= 0f and < 1f)
+            {
+                carcass.Attributes.SetFloat(RuinedCarcass.CONDITION_KEY, factor);
+            }
+        }
+
+        internal static void CopyCarcassCondition(ItemStack? __0, ItemStack? __result)
+        {
+            if (__result is not null && __0?.Attributes.GetFloat(RuinedCarcass.CONDITION_KEY, 1f) is >= 0f and < 1f and float factor)
+            {
+                __result.Attributes.SetFloat(RuinedCarcass.CONDITION_KEY, factor);
+            }
         }
 
         private static IEnumerable<CodeInstruction> AdjustSpeed(IEnumerable<CodeInstruction> instructions, MethodBase original) => Adjust(instructions, original, true);

@@ -86,6 +86,7 @@ namespace AttributesLib.PlayerStats
         public const string COATING_DURATION = "coatingDuration";
         public const string CROCK_FRESHNESS = "crockFreshness";
         public const string CROP_DROP_RATE = "cropDropRate";
+        public const string CUTTING_GROWTH_RATE = "cuttingGrowthRate";
         public const string CUTTING_YIELD_MUL = "cuttingYieldMul";
         public const string DARKVISION_STRENGTH = "darkvisionStrength";
         public const string DEBARKING_SPEED_MUL = "debarkingSpeedMul";
@@ -96,6 +97,7 @@ namespace AttributesLib.PlayerStats
         public const string ENVIRONMENT_STABILITY_RESISTANCE = "environmentStabilityResistance";
         public const string EXTRA_TEMPERING_DURABILITY = "extraTemperingDurability";
         public const string FERTILIZER_EFFICIENCY = "fertilizerEfficiency";
+        public const string FIRECLAY_BRICK_BLOOMERY_BREAK_REDUCTION = "fireclayBrickBloomeryBreakReduction";
         public const string FISH_MEAT_YIELD = "fishMeatYield";
         public const string FISH_MEAT_YIELD_MUL = "fishMeatYieldMul";
         public const string FISH_TRAP_SPEED_MUL = "fishTrapSpeedMul";

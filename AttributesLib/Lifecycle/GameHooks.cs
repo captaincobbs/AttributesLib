@@ -72,10 +72,16 @@ namespace AttributesLib.Lifecycle
                         TryInstallProcessing(api, typeof(StorageVesselHooks.PlacementPatch), typeof(StorageVesselHooks.LoadPatch), typeof(StorageVesselHooks.PickupPatch));
                         TryInstallProcessing(api, typeof(StorageVesselHooks.TooltipPatch));
                         TryInstallProcessing(api, typeof(PotteryQualityHooks.VesselInventoryPatch));
+                        TryInstallProcessing(api, typeof(PotteryQualityHooks.VesselPerishTooltipPatch));
                         TryInstallProcessing(api, typeof(PotteryQualityHooks.ContainedCrockRatePatch), typeof(PotteryQualityHooks.PlacedCrockRatePatch), typeof(PotteryQualityHooks.CrockPlacementPatch), typeof(PotteryQualityHooks.CrockPickupPatch));
+                        TryInstallProcessing(api, typeof(PotteryQualityHooks.CrockContainedInfoPatch));
                         TryInstallProcessing(api, typeof(PotteryHeatHooks.HeatingPatch));
                         TryInstallProcessing(api, typeof(PotteryHeatHooks.PlacedMealServingPatch));
-                        TryInstallProcessing(api, typeof(PotteryHeatHooks.FirepitProductPatch), typeof(PotteryHeatHooks.MealItemChangePatch), typeof(PotteryHeatHooks.FilledCrockPatch), typeof(PotteryHeatHooks.EmptyCruciblePatch), typeof(PotteryHeatHooks.DirtyPotPatch));
+                        TryInstallProcessing(api, typeof(PotteryHeatHooks.FilledCrockPatch));
+                        TryInstallProcessing(api, typeof(PotteryHeatHooks.FirepitProductPatch));
+                        TryInstallProcessing(api, typeof(PotteryHeatHooks.MealItemChangePatch));
+                        TryInstallProcessing(api, typeof(PotteryHeatHooks.EmptyCruciblePatch));
+                        TryInstallProcessing(api, typeof(PotteryHeatHooks.DirtyPotPatch));
                         TryInstallProcessing(api, typeof(FiringHooks.BloomeryPatch));
                         TryInstallProcessing(api, typeof(DamageResistancePatch));
                         TryInstallProcessing(api, typeof(ArrowBreakChancePatch));
@@ -118,7 +124,7 @@ namespace AttributesLib.Lifecycle
 
         private static void RemoveProcessing()
         {
-            foreach (Type patch in new[] { typeof(ProcessingHooks.SmeltCompatibilityPatch), typeof(ProcessingHooks.QuernPatch), typeof(ProcessingHooks.OvenPatch), typeof(VanillaInteractionHooks.BlockPatch), typeof(VanillaInteractionHooks.EntityPatch), typeof(VanillaInteractionHooks.InventoryPatch), typeof(AdvancedProcessingHooks.BarrelPatch), typeof(AdvancedProcessingHooks.CookingPotPatch), typeof(LiquidMealHooks.LiquidPatch), typeof(LiquidMealHooks.MealServingPatch), typeof(WorkpieceHooks.AnvilMaterialPatch), typeof(WorkpieceHooks.ClayMaterialPatch), typeof(WorkpieceHooks.KnappingFinishPatch), typeof(FiringHooks.PitKilnPatch), typeof(FiringHooks.BeehiveKilnPatch), typeof(StorageVesselHooks.PlacementPatch), typeof(StorageVesselHooks.TooltipPatch), typeof(PotteryQualityHooks.VesselInventoryPatch), typeof(PotteryQualityHooks.ContainedCrockRatePatch), typeof(PotteryHeatHooks.HeatingPatch), typeof(PotteryHeatHooks.PlacedMealServingPatch), typeof(PotteryHeatHooks.FirepitProductPatch), typeof(FiringHooks.BloomeryPatch), typeof(DamageResistancePatch), typeof(ArrowBreakChancePatch), typeof(BowDrawSpeedPatch), typeof(HealingItemSpeedPatch), typeof(HealingItemEffectivenessPatch), typeof(NutritionDecayPatch), typeof(TemperatureTolerancePatch), typeof(SwimPatch), typeof(PlayerStatHooks.DurabilityPatch), typeof(PlayerStatHooks.BreathInitializePatch) })
+            foreach (Type patch in new[] { typeof(ProcessingHooks.SmeltCompatibilityPatch), typeof(ProcessingHooks.QuernPatch), typeof(ProcessingHooks.OvenPatch), typeof(VanillaInteractionHooks.BlockPatch), typeof(VanillaInteractionHooks.EntityPatch), typeof(VanillaInteractionHooks.InventoryPatch), typeof(AdvancedProcessingHooks.BarrelPatch), typeof(AdvancedProcessingHooks.CookingPotPatch), typeof(LiquidMealHooks.LiquidPatch), typeof(LiquidMealHooks.MealServingPatch), typeof(WorkpieceHooks.AnvilMaterialPatch), typeof(WorkpieceHooks.ClayMaterialPatch), typeof(WorkpieceHooks.KnappingFinishPatch), typeof(FiringHooks.PitKilnPatch), typeof(FiringHooks.BeehiveKilnPatch), typeof(StorageVesselHooks.PlacementPatch), typeof(StorageVesselHooks.TooltipPatch), typeof(PotteryQualityHooks.VesselInventoryPatch), typeof(PotteryQualityHooks.VesselPerishTooltipPatch), typeof(PotteryQualityHooks.ContainedCrockRatePatch), typeof(PotteryQualityHooks.CrockContainedInfoPatch), typeof(PotteryHeatHooks.HeatingPatch), typeof(PotteryHeatHooks.PlacedMealServingPatch), typeof(PotteryHeatHooks.FirepitProductPatch), typeof(PotteryHeatHooks.FilledCrockPatch), typeof(PotteryHeatHooks.MealItemChangePatch), typeof(PotteryHeatHooks.EmptyCruciblePatch), typeof(PotteryHeatHooks.DirtyPotPatch), typeof(FiringHooks.BloomeryPatch), typeof(DamageResistancePatch), typeof(ArrowBreakChancePatch), typeof(BowDrawSpeedPatch), typeof(HealingItemSpeedPatch), typeof(HealingItemEffectivenessPatch), typeof(NutritionDecayPatch), typeof(TemperatureTolerancePatch), typeof(SwimPatch), typeof(PlayerStatHooks.DurabilityPatch), typeof(PlayerStatHooks.BreathInitializePatch) })
             {
                 string id = HARMONY_ID + "." + patch.Name;
                 new Harmony(id).UnpatchAll(id);
