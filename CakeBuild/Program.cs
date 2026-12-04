@@ -23,7 +23,8 @@ namespace CakeBuild
         public static int Main(string[] args) => new CakeHost().UseContext<BuildContext>().Run(args);
     }
 
-    internal sealed class BuildContext : FrostingContext
+#pragma warning disable CA1515
+    public sealed class BuildContext : FrostingContext
     {
         public const string PROJECT_NAME = "AttributesLib";
         public string BuildConfiguration { get; }
@@ -42,10 +43,11 @@ namespace CakeBuild
     }
 
     [TaskName("ValidateJson")]
-    internal sealed class ValidateJsonTask : FrostingTask<BuildContext>
+    public sealed class ValidateJsonTask : FrostingTask<BuildContext>
     {
         public override void Run(BuildContext context)
         {
+            ArgumentNullException.ThrowIfNull(context);
             if (context.SkipJsonValidation)
             {
                 return;
@@ -68,10 +70,11 @@ namespace CakeBuild
 
     [TaskName("Build")]
     [IsDependentOn(typeof(ValidateJsonTask))]
-    internal sealed class BuildTask : FrostingTask<BuildContext>
+    public sealed class BuildTask : FrostingTask<BuildContext>
     {
         public override void Run(BuildContext context)
         {
+            ArgumentNullException.ThrowIfNull(context);
             context.DotNetClean($"../{BuildContext.PROJECT_NAME}/{BuildContext.PROJECT_NAME}.csproj",
                 new DotNetCleanSettings
                 {
@@ -89,10 +92,11 @@ namespace CakeBuild
 
     [TaskName("Package")]
     [IsDependentOn(typeof(BuildTask))]
-    internal sealed class PackageTask : FrostingTask<BuildContext>
+    public sealed class PackageTask : FrostingTask<BuildContext>
     {
         public override void Run(BuildContext context)
         {
+            ArgumentNullException.ThrowIfNull(context);
             context.EnsureDirectoryExists("../Releases");
             context.CleanDirectory("../Releases");
             context.EnsureDirectoryExists($"../Releases/{context.Name}");
@@ -112,7 +116,8 @@ namespace CakeBuild
 
     [TaskName("Default")]
     [IsDependentOn(typeof(PackageTask))]
-    internal sealed class DefaultTask : FrostingTask
+    public sealed class DefaultTask : FrostingTask
     {
     }
+#pragma warning restore CA1515
 }
