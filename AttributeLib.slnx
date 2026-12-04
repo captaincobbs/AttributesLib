@@ -3,6 +3,7 @@
     <File Path=".editorconfig" />
     <File Path="DESIGN.md" />
     <File Path="README.md" />
+    <File Path="TRAITS.md" />
   </Folder>
   <Project Path="AttributesLib.Tests/AttributesLib.Tests.csproj" />
   <Project Path="AttributesLib/AttributesLib.csproj" />

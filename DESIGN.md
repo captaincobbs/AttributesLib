@@ -16,7 +16,7 @@
 #### Safety and Error Handling
 - Never suppress nullable warnings with `!` without a documented reason.
 - Validate public method arguments and throw `ArgumentNullException` or `ArgumentException` when invalid arguments are provided, prefer `ArgumentException.ThrowIf` methods when possible.
-- Throw specific exception types whenever possible. If no suitable system exception type exists, create a new one.
+- Throw specific exception types whenever possible. If No suitable system exception type exists, create a new one.
 - Exception messages should be clear and descriptive. Use `nameof` arguments when the exception type supports it, if possible.
 - Do not silently swallow exceptions without a documented reason. Log exceptions and rethrow them if they cannot be handled.
 - Preserve the original exception when rethrowing. Use `throw;` instead of `throw ex;`.
