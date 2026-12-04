@@ -23,6 +23,11 @@ namespace AttributesLib.PlayerStats.Compatibility
             new CulinaryArtilleryIntegration()
         ];
 
+        private readonly IModIntegration[] _clientIntegrations =
+        [
+            new ExtraInfoIntegration()
+        ];
+
         private readonly IModIntegration[] _sharedIntegrations =
         [
             new ButcheringIntegration(),
@@ -71,6 +76,13 @@ namespace AttributesLib.PlayerStats.Compatibility
                 if (api.Side == EnumAppSide.Server)
                 {
                     foreach (IModIntegration integration in _serverIntegrations)
+                    {
+                        Register(api, integration);
+                    }
+                }
+                else
+                {
+                    foreach (IModIntegration integration in _clientIntegrations)
                     {
                         Register(api, integration);
                     }

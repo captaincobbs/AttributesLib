@@ -1,8 +1,11 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using System.Reflection;
 using System.Reflection.Emit;
 using System.Runtime.CompilerServices;
+
+using Cairo;
 
 using HarmonyLib;
 
@@ -20,6 +23,7 @@ namespace AttributesLib.PlayerStats.Effects
     {
         private const int VANILLA_MODE_COUNT = 4;
         private const int VANILLA_BRUSH_MODE = 2;
+        private const int COPY_LAYER_MODE = 3;
         private const int FOUR_WIDE_MODE = 4;
         private const int FIVE_WIDE_MODE = 5;
         private const int MINIMUM_BRUSH_WIDTH = 4;
@@ -31,6 +35,7 @@ namespace AttributesLib.PlayerStats.Effects
         private static readonly Func<BlockEntityClayForm, int, Vec3i, BlockFacing, int, bool> _onRemove = AccessTools.MethodDelegate<Func<BlockEntityClayForm, int, Vec3i, BlockFacing, int, bool>>(AccessTools.DeclaredMethod(typeof(BlockEntityClayForm), "OnRemove", _strokeParameters));
         private static readonly System.Func<BlockEntityClayForm, int, Cuboidi> _layerBounds = AccessTools.MethodDelegate<System.Func<BlockEntityClayForm, int, Cuboidi>>(AccessTools.DeclaredMethod(typeof(BlockEntityClayForm), "LayerBounds", [typeof(int)]));
         private static readonly System.Func<BlockEntityClayForm, Vec3i, Cuboidi, bool> _inBounds = AccessTools.MethodDelegate<System.Func<BlockEntityClayForm, Vec3i, Cuboidi, bool>>(AccessTools.DeclaredMethod(typeof(BlockEntityClayForm), "InBounds", [typeof(Vec3i), typeof(Cuboidi)]));
+        private static readonly System.Func<BlockEntityClayForm, int, int> _nextLayer = AccessTools.MethodDelegate<System.Func<BlockEntityClayForm, int, int>>(AccessTools.DeclaredMethod(typeof(BlockEntityClayForm), "NextNotMatchingRecipeLayer", [typeof(int)]));
 
         internal static void Register(Harmony harmony)
         {
@@ -61,14 +66,41 @@ namespace AttributesLib.PlayerStats.Effects
 
         private static bool IsAvailable(int mode, EntityPlayer? player) => (mode is FOUR_WIDE_MODE or FIVE_WIDE_MODE) && mode <= MaximumMode(player);
 
+        private static int CopyLayerIndex(EntityPlayer? player) => Math.Max(COPY_LAYER_MODE, MaximumMode(player));
+
+        private static int ToActionMode(int menuIndex, EntityPlayer? player)
+        {
+            int copyIndex = CopyLayerIndex(player);
+            if (menuIndex == copyIndex)
+            {
+                return COPY_LAYER_MODE;
+            }
+
+            return menuIndex >= COPY_LAYER_MODE && menuIndex < copyIndex ? menuIndex + 1 : menuIndex;
+        }
+
         private static IEnumerable<CodeInstruction> PatchStroke(IEnumerable<CodeInstruction> instructions)
         {
+            MethodInfo originalMode = AccessTools.DeclaredMethod(typeof(CollectibleObject), nameof(CollectibleObject.GetToolMode), [typeof(ItemSlot), typeof(IPlayer), typeof(BlockSelection)]);
+            MethodInfo readActionMode = AccessTools.DeclaredMethod(typeof(ClayBrushPatch), nameof(ReadActionMode));
+            List<CodeInstruction> body = [.. instructions];
+            RequireMatches(body.Count(instruction => instruction.Calls(originalMode)), 1, "clay brush action mode");
+            int modeCall = body.FindIndex(instruction => instruction.Calls(originalMode));
+            body[modeCall].opcode = OpCodes.Call;
+            body[modeCall].operand = readActionMode;
+
             MethodInfo originalAdd = AccessTools.DeclaredMethod(typeof(BlockEntityClayForm), "OnAdd", _strokeParameters);
             MethodInfo originalRemove = AccessTools.DeclaredMethod(typeof(BlockEntityClayForm), "OnRemove", _strokeParameters);
-            IEnumerable<CodeInstruction> addPatched = ReplaceCall(instructions, originalAdd,
+            IEnumerable<CodeInstruction> addPatched = ReplaceCall(body, originalAdd,
                 AccessTools.Method(typeof(ClayBrushPatch), nameof(Add)), OpCodes.Ldarg_1, "clay brush placement");
             return ReplaceCall(addPatched, originalRemove,
                 AccessTools.Method(typeof(ClayBrushPatch), nameof(Remove)), OpCodes.Ldarg_1, "clay brush removal");
+        }
+
+        private static int ReadActionMode(CollectibleObject collectible, ItemSlot slot, IPlayer player, BlockSelection selection)
+        {
+            int mode = collectible.GetToolMode(slot, player, selection);
+            return collectible is ItemClay ? ToActionMode(mode, player.Entity) : mode;
         }
 
         private static void AddToolModes(ItemClay __instance, IClientPlayer __1, ICoreAPI ___api, ref SkillItem[]? __result)
@@ -84,7 +116,9 @@ namespace AttributesLib.PlayerStats.Effects
                 NewMode(api, FOUR_WIDE_MODE),
                 NewMode(api, FIVE_WIDE_MODE)
             ]);
-            __result = MaximumMode(player) == FIVE_WIDE_MODE ? [.. vanilla, .. modes] : [.. vanilla, modes[0]];
+            __result = MaximumMode(player) == FIVE_WIDE_MODE
+                ? [vanilla[0], vanilla[1], vanilla[2], .. modes, vanilla[COPY_LAYER_MODE]]
+                : [vanilla[0], vanilla[1], vanilla[2], modes[0], vanilla[COPY_LAYER_MODE]];
         }
 
         private static SkillItem NewMode(ICoreClientAPI api, int width)
@@ -94,8 +128,38 @@ namespace AttributesLib.PlayerStats.Effects
                 Code = new AssetLocation("attributeslib", $"claybrush-{width}"),
                 Name = Lang.Get("attributeslib:claybrush-name", width)
             };
-            mode.WithLetterIcon(api, $"{width}");
+            mode.WithIcon(api, (context, x, y, iconWidth, iconHeight, color) =>
+                DrawBrushIcon(context, x, y, iconWidth, iconHeight, color, width));
             return mode;
+        }
+
+        private static void DrawBrushIcon(Context context, int x, int y, float iconWidth, float iconHeight, double[] color, int brushWidth)
+        {
+            double spacing = Math.Min(iconWidth, iconHeight) * 0.9 / brushWidth;
+            double squareSize = spacing * 0.8;
+            double gridSize = (brushWidth - 1) * spacing + squareSize;
+            double left = x + (iconWidth - gridSize) / 2;
+            double top = y + (iconHeight - gridSize) / 2;
+
+            context.Save();
+            try
+            {
+                context.SetSourceRGBA(color);
+                context.NewPath();
+                for (int row = 0; row < brushWidth; row++)
+                {
+                    for (int column = 0; column < brushWidth; column++)
+                    {
+                        context.Rectangle(left + column * spacing, top + row * spacing, squareSize, squareSize);
+                    }
+                }
+
+                context.Fill();
+            }
+            finally
+            {
+                context.Restore();
+            }
         }
 
         private static void DisposeToolModes(ItemClay __instance)
@@ -114,7 +178,11 @@ namespace AttributesLib.PlayerStats.Effects
         {
             if (__result == VANILLA_BRUSH_MODE && GetSelectedWidth(__0, __1?.Entity) is >= MINIMUM_BRUSH_WIDTH and var width)
             {
-                __result = width;
+                __result = width - 1;
+            }
+            else if (__result == COPY_LAYER_MODE)
+            {
+                __result = CopyLayerIndex(__1?.Entity);
             }
         }
 
@@ -125,19 +193,17 @@ namespace AttributesLib.PlayerStats.Effects
                 return;
             }
 
-            if (IsAvailable(__3, __1?.Entity))
+            int actionMode = ToActionMode(__3, __1?.Entity);
+            if (IsAvailable(actionMode, __1?.Entity))
             {
-                stack.Attributes.SetInt(BRUSH_ATTRIBUTE, __3);
+                stack.Attributes.SetInt(BRUSH_ATTRIBUTE, actionMode);
             }
             else
             {
                 stack.Attributes.RemoveAttribute(BRUSH_ATTRIBUTE);
             }
 
-            if (__3 is FOUR_WIDE_MODE or FIVE_WIDE_MODE)
-            {
-                __3 = VANILLA_BRUSH_MODE;
-            }
+            __3 = VanillaMode(actionMode);
         }
 
         private static bool Add(BlockEntityClayForm form, int layer, Vec3i position, BlockFacing face, int mode, IPlayer player)
@@ -148,62 +214,97 @@ namespace AttributesLib.PlayerStats.Effects
                 return _onAdd(form, layer, position, face, VanillaMode(mode));
             }
 
+            Vec3i center = GetPlacementCenter(form.Voxels, layer, position, face);
+            return TryGetPlacementArea(form, layer, position, center, mode, out Cuboidi area) &&
+                PlaceVoxels(form, area, slot, player.Entity);
+        }
+
+        internal static bool TryGetPreviewArea(BlockEntityClayForm form, Vec3i position, BlockFacing face, int width, bool removing,
+            out Cuboidi area)
+        {
+            area = default!;
+            if (form.SelectedRecipe is null || !form.CanWorkCurrent)
+            {
+                return false;
+            }
+
+            int layer = _nextLayer(form, 0);
             bool[,,] voxels = form.Voxels;
             if ((uint)layer >= (uint)voxels.GetLength(1))
             {
                 return false;
             }
 
-            Cuboidi bounds = _layerBounds(form, layer);
-            Vec3i center = position;
-            if ((position.Y != layer || !face.IsVertical) && Contains(voxels, position) && voxels[position.X, position.Y, position.Z])
-            {
-                center = position.AddCopy(face);
-                if (!_inBounds(form, center, bounds))
-                {
-                    return false;
-                }
-            }
-
-            return center.Y == layer && PlaceVoxels(form, center, bounds, mode, slot, player.Entity);
+            Vec3i center = removing ? position : GetPlacementCenter(voxels, layer, position, face);
+            return removing
+                ? position.Y == layer && TryGetBrushArea(voxels, center, width, null, out area)
+                : TryGetPlacementArea(form, layer, position, center, width, out area);
         }
 
-        private static bool PlaceVoxels(BlockEntityClayForm form, Vec3i center, Cuboidi bounds, int width, ItemSlot slot, EntityPlayer player)
+        private static Vec3i GetPlacementCenter(bool[,,] voxels, int layer, Vec3i position, BlockFacing face)
+        {
+            if ((position.Y != layer || !face.IsVertical) && Contains(voxels, position) && voxels[position.X, position.Y, position.Z])
+            {
+                return position.AddCopy(face);
+            }
+
+            return position;
+        }
+
+        private static bool TryGetPlacementArea(BlockEntityClayForm form, int layer, Vec3i position, Vec3i center, int width, out Cuboidi area)
+        {
+            area = default!;
+            bool[,,] voxels = form.Voxels;
+            if ((uint)layer >= (uint)voxels.GetLength(1) || center.Y != layer)
+            {
+                return false;
+            }
+
+            Cuboidi bounds = _layerBounds(form, layer);
+            return (ReferenceEquals(center, position) || _inBounds(form, center, bounds)) &&
+                TryGetBrushArea(voxels, center, width, bounds, out area);
+        }
+
+        private static bool TryGetBrushArea(bool[,,] voxels, Vec3i center, int width, Cuboidi? bounds, out Cuboidi area)
+        {
+            int start = -(width / 2);
+            int end = start + width - 1;
+            int minX = Math.Max(center.X + start, Math.Max(0, bounds?.X1 ?? 0));
+            int maxX = Math.Min(center.X + end, Math.Min(voxels.GetLength(0) - 1, bounds?.X2 ?? int.MaxValue));
+            int minZ = Math.Max(center.Z + start, Math.Max(0, bounds?.Z1 ?? 0));
+            int maxZ = Math.Min(center.Z + end, Math.Min(voxels.GetLength(2) - 1, bounds?.Z2 ?? int.MaxValue));
+            area = minX <= maxX && minZ <= maxZ ? new Cuboidi(minX, center.Y, minZ, maxX, center.Y, maxZ) : default!;
+            return area is not null;
+        }
+
+        private static bool PlaceVoxels(BlockEntityClayForm form, Cuboidi area, ItemSlot slot, EntityPlayer player)
         {
             bool changed = false;
             bool[,,] voxels = form.Voxels;
-            int start = -(width / 2);
-            int end = start + width;
-            Vec3i candidate = center.Clone();
-            for (int offsetX = start; offsetX < end; offsetX++)
+            int layer = area.Y1;
+            for (int x = area.X1; x <= area.X2; x++)
             {
-                candidate.X = center.X + offsetX;
-                for (int offsetZ = start; offsetZ < end; offsetZ++)
+                for (int z = area.Z1; z <= area.Z2; z++)
                 {
-                    candidate.Z = center.Z + offsetZ;
-                    if (!Contains(voxels, candidate) || !_inBounds(form, candidate, bounds) || voxels[candidate.X, candidate.Y, candidate.Z])
+                    if (voxels[x, layer, z])
                     {
                         continue;
                     }
 
                     if (form.AvailableVoxels <= 0)
                     {
-                        // Only refill at the start of a stroke, when the first eligible voxel needs clay.
-                        if (changed || slot.TakeOut(1) is null)
+                        int refill = ClayVoxelYieldPatch.AdjustVoxelAmount(ClayVoxelYieldPatch.VANILLA_VOXELS, player);
+                        if (refill <= 0 || slot.TakeOut(1) is null)
                         {
                             return changed;
                         }
 
                         slot.MarkDirty();
-                        form.AvailableVoxels += ClayVoxelYieldPatch.AdjustVoxelAmount(ClayVoxelYieldPatch.VANILLA_VOXELS, player);
-                        if (form.AvailableVoxels <= 0)
-                        {
-                            return false;
-                        }
+                        form.AvailableVoxels = refill;
                     }
 
                     form.AvailableVoxels--;
-                    voxels[candidate.X, candidate.Y, candidate.Z] = true;
+                    voxels[x, layer, z] = true;
                     changed = true;
                 }
             }

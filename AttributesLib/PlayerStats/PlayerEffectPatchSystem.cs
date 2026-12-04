@@ -56,6 +56,7 @@ namespace AttributesLib.PlayerStats
             new AttributedPatch(typeof(FireclayBrickQuality.RecoveryPatch)),
             new AttributedPatch(typeof(ClayVoxelYieldPatch)),
             new RegisteredPatch(nameof(ClayBrushPatch), ClayBrushPatch.Register),
+            new RegisteredPatch(nameof(ClayBrushPreviewPatch), ClayBrushPreviewPatch.Register),
             new AttributedPatch(typeof(ClayFormingSpeedPatch)),
             new RegisteredPatch(nameof(ClayRecoveryPatch), ClayRecoveryPatch.Register),
             new RegisteredPatch(nameof(BloomeryFuelPatch), BloomeryFuelPatch.Register),
