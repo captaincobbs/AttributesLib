@@ -202,6 +202,11 @@ dotnet_diagnostic.IDE0040.severity = warning
 # Formatting
 ##############################
 
+# Switch statements.
+csharp_indent_switch_labels = true
+csharp_indent_case_contents = true
+csharp_indent_case_contents_when_block = true
+
 # Opening braces on their own lines.
 csharp_new_line_before_open_brace = all
 
