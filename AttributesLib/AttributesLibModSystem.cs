@@ -11,6 +11,8 @@ using AttributesLib.Lifecycle;
 using AttributesLib.Presentation;
 using AttributesLib.Storage;
 
+using RequirementLib;
+
 using Vintagestory.API.Common;
 using Vintagestory.API.Server;
 
@@ -23,9 +25,18 @@ namespace AttributesLib
         private ICoreAPI? _lifecycleApi;
         public IAttributesAPI? Attributes => _attributes ?? throw new InvalidOperationException("AttributesLib has not been initialized");
 
+        private const string DefinitionsPath = "config/attributes/";
+        private const string InteractionsPath = "config/interactions/";
+        private const string DisplaysPath = "config/attribute-displays/";
+
         public override double ExecuteOrder() => 0.1;
         public override void Start(ICoreAPI api)
         {
+            ArgumentNullException.ThrowIfNull(api);
+            RequirementLibModSystem requirementLibrary = api.ModLoader.GetModSystem<RequirementLibModSystem>();
+            requirementLibrary.DeferAssetFiltering(DefinitionsPath);
+            requirementLibrary.DeferAssetFiltering(InteractionsPath);
+            requirementLibrary.DeferAssetFiltering(DisplaysPath);
             _attributes = new AttributesAPI(api);
             api.RegisterBlockEntityBehaviorClass("AttributesLibStorage", typeof(BlockEntityAttributeBehavior));
         }
@@ -40,7 +51,7 @@ namespace AttributesLib
             }
 
             JsonAttributeDefinitionLoader loader = new(_attributes.Registry, _attributes.Requirements, _attributes.Displays);
-            foreach (IAsset asset in api.Assets.GetMany("config/attributes/", null)
+            foreach (IAsset asset in api.Assets.GetMany(DefinitionsPath, null)
                 .Where(asset => asset.Location.Path.EndsWith(".json", StringComparison.OrdinalIgnoreCase))
                 .OrderBy(asset => asset.Location.ToString(), StringComparer.Ordinal))
             {
@@ -91,7 +102,7 @@ namespace AttributesLib
             }
 
             JsonAttributeInteractionLoader loader = new(_attributes.InteractionRegistry, _attributes.ActionRegistry, _attributes.Requirements);
-            foreach (IAsset asset in api.Assets.GetMany("config/interactions/", null)
+            foreach (IAsset asset in api.Assets.GetMany(InteractionsPath, null)
                 .Where(asset => asset.Location.Path.EndsWith(".json", StringComparison.OrdinalIgnoreCase))
                 .OrderBy(asset => asset.Location.ToString(), StringComparer.Ordinal))
             {
@@ -108,7 +119,7 @@ namespace AttributesLib
             }
 
             JsonAttributeDisplayLoader displayLoader = new(_attributes.Displays, _attributes.Requirements);
-            foreach (IAsset asset in api.Assets.GetMany("config/attribute-displays/", null)
+            foreach (IAsset asset in api.Assets.GetMany(DisplaysPath, null)
                 .Where(asset => asset.Location.Path.EndsWith(".json", StringComparison.OrdinalIgnoreCase))
                 .OrderBy(asset => asset.Location.ToString(), StringComparer.Ordinal))
             {

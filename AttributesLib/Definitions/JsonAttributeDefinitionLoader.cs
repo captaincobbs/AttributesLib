@@ -86,31 +86,9 @@ namespace AttributesLib.Definitions
                 }
             }
 
-            if (definition.TryGetValue("requiresMods", out JToken? dependency))
+            if (!_requirements.MatchesCondition(definition["requiresMods"]))
             {
-                if (dependency is not JObject dependencyObject)
-                {
-                    throw new ArgumentException("requiresMods must be an object.");
-                }
-
-                foreach (JProperty property in dependencyObject.Properties())
-                {
-                    if (property.Name is not ("allOf" or "anyOf" or "noneOf") ||
-                        property.Value is not JArray array)
-                    {
-                        throw new ArgumentException("Invalid mod requirement.");
-                    }
-
-                    foreach (JToken mod in array)
-                    {
-                        ReadString(mod);
-                    }
-                }
-
-                if (!_requirements.Matches(dependencyObject.ToObject<ModRequirement>()!))
-                {
-                    return false;
-                }
+                return false;
             }
 
             string code = ReadString(definition["code"]);

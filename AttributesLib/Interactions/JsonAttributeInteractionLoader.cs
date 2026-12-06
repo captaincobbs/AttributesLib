@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.IO;
 
@@ -88,7 +88,7 @@ namespace AttributesLib.Interactions
                 }
             }
 
-            if (entry["requiresMods"] is JToken dependencies && !_mods.Matches(ReadMods(dependencies)))
+            if (!_mods.MatchesCondition(entry["requiresMods"]))
             {
                 return false;
             }
@@ -122,35 +122,24 @@ namespace AttributesLib.Interactions
                 }
 
                 ValidateRequirementShape(requirementObject);
-                requirements = requirementObject.ToObject<AttributeRequirementGroup>(_serializer) ?? throw new ArgumentException("Invalid requirements.");
+                JObject attributeRules = (JObject)requirementObject.DeepClone();
+                attributeRules.Remove("requiresMods");
+                requirements = attributeRules.ToObject<AttributeRequirementGroup>(_serializer) ?? throw new ArgumentException("Invalid requirements.");
+                if (requirementObject["requiresMods"] is { } modCondition)
+                {
+                    requirements = new AttributeRequirementGroup
+                    {
+                        AllOf = requirements.AllOf,
+                        AnyOf = requirements.AnyOf,
+                        NoneOf = requirements.NoneOf,
+                        RequiresMods = ModRequirement.FromJson(modCondition)
+                    };
+                }
             }
 
             AttributeInteractionAction callbacks = _actions.Bind(action, parameters);
             _registry.Register(new AttributeInteractionDefinition(code, trigger, callbacks.Execute, requirements, callbacks.IsApplicable, priority));
             return true;
-        }
-
-        private ModRequirement ReadMods(JToken token)
-        {
-            if (token is not JObject dependency)
-            {
-                throw new ArgumentException("requiresMods must be an object.");
-            }
-
-            foreach (JProperty property in dependency.Properties())
-            {
-                if (property.Name is not ("allOf" or "anyOf" or "noneOf") || property.Value is not JArray list)
-                {
-                    throw new ArgumentException("Invalid mod requirement.");
-                }
-
-                foreach (JToken item in list)
-                {
-                    ReadString(item);
-                }
-            }
-
-            return dependency.ToObject<ModRequirement>(_serializer)!;
         }
 
         private void ValidateRequirementShape(JObject group)
@@ -159,7 +148,7 @@ namespace AttributesLib.Interactions
             {
                 if (property.Name == "requiresMods")
                 {
-                    ReadMods(property.Value);
+                    _mods.MatchesCondition(property.Value);
                     continue;
                 }
 

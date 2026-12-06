@@ -44,6 +44,21 @@ namespace AttributesLib.Tests
         }
 
         [Test]
+        public void NestedModRequirementStillControlsExecution()
+        {
+            Assert.That(Load("""
+                [{"code":"prepare","trigger":"use","action":"increment","parameters":{"amount":1},
+                  "requirements":{"requiresMods":"absent"}}]
+                """), Is.EqualTo(1));
+            AttributeInteractionService service = new(registry, requirements, EnumAppSide.Server);
+
+            Assert.That(service.TryExecuteFirst("test:use", new AttributeInteractionContext(new AttributeRequirementContext())),
+                Is.EqualTo(AttributeInteractionResult.RequirementsNotMet));
+            Assert.That(executed, Is.Zero);
+            Assert.That(warnings, Is.Empty);
+        }
+
+        [Test]
         public void ParametersAndRequirementsBindToRegisteredAction()
         {
             bool allowed = false;

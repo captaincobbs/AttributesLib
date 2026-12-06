@@ -1,60 +1,49 @@
 using System;
 
+using Newtonsoft.Json.Linq;
+
+using RequirementLib;
+
 using Vintagestory.API.Common;
 
 namespace AttributesLib.Requirements
 {
     public sealed class ModRequirementEvaluator
     {
-        private readonly System.Func<string, bool> _isEnabled;
+        private readonly ModRequirements _requirements;
 
         internal ModRequirementEvaluator(ICoreAPI api)
         {
             ArgumentNullException.ThrowIfNull(api);
-            _isEnabled = api.ModLoader.IsModEnabled;
+            _requirements = new ModRequirements(api.ModLoader);
         }
 
         public ModRequirementEvaluator(System.Func<string, bool> isEnabled)
         {
-            this._isEnabled = isEnabled ?? throw new ArgumentNullException(nameof(isEnabled));
+            _requirements = new ModRequirements(isEnabled);
         }
 
         public bool Matches(ModRequirement requirement)
         {
             ArgumentNullException.ThrowIfNull(requirement);
-
-            foreach (string mod in requirement.AllOf)
+            if (requirement.JsonCondition is { } condition)
             {
-                if (!_isEnabled(mod))
-                {
-                    return false;
-                }
+                return _requirements.Matches(condition);
             }
 
-            foreach (string mod in requirement.NoneOf)
+            JObject groups = new()
             {
-                if (_isEnabled(mod))
-                {
-                    return false;
-                }
+                ["allOf"] = new JArray(requirement.AllOf),
+                ["noneOf"] = new JArray(requirement.NoneOf)
+            };
+            if (requirement.AnyOf is { } anyOf)
+            {
+                groups["anyOf"] = new JArray(anyOf);
             }
 
-            if (requirement.AnyOf is not null)
-            {
-                foreach (string mod in requirement.AnyOf)
-                {
-                    if (_isEnabled(mod))
-                    {
-                        return true;
-                    }
-                }
-
-                return false;
-            }
-
-            return true;
+            return _requirements.Matches(groups);
         }
+
+        internal bool MatchesCondition(JToken? condition) => _requirements.Matches(condition);
     }
 }
-
-

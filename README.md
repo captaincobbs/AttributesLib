@@ -1,5 +1,8 @@
 # AttributesLib
 
+AttributesLib 0.4.2 requires RequirementLib 0.4.0 or later. JSON definitions, displays, and interactions use RequirementLib for their mod checks. Existing C# calls to AttributesLib's `ModRequirementEvaluator` still work. A mod check inside an interaction's `requirements` is evaluated when the action is tried.
+
+
 AttributesLib is a Vintage Story library for adding player bonuses, storing values on items and blocks, class-specific json interactions, and managing class + trait mod compatibility. See [TRAITS.md](TRAITS.md) for the attributes traits can grant, their ranges, and any mods they require. The purpose of this mod is to make creating class mods as easy as possible.
 
 ## Building

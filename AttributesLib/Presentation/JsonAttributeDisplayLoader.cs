@@ -50,35 +50,12 @@ namespace AttributesLib.Presentation
                         code = domain + ":" + code;
                     }
 
-                    if (options["requiresMods"] is JToken dependencies)
+                    if (!requirements.MatchesCondition(options["requiresMods"]))
                     {
-                        if (dependencies is not JObject dependencyObject)
-                        {
-                            throw new ArgumentException("requiresMods must be an object.");
-                        }
-
-                        foreach (JProperty property in dependencyObject.Properties())
-                        {
-                            if (property.Name is not ("allOf" or "anyOf" or "noneOf") || property.Value is not JArray list)
-                            {
-                                throw new ArgumentException("Invalid mod dependency.");
-                            }
-
-                            foreach (JToken mod in list)
-                            {
-                                if (mod.Type != JTokenType.String || string.IsNullOrWhiteSpace(mod.Value<string>()))
-                                {
-                                    throw new ArgumentException("Mod dependency must be a nonempty string.");
-                                }
-                            }
-                        }
-
-                        options.Remove("requiresMods");
-                        if (!requirements.Matches(dependencyObject.ToObject<ModRequirement>()!))
-                        {
-                            continue;
-                        }
+                        continue;
                     }
+
+                    options.Remove("requiresMods");
 
                     displays.Register(Parse(code, options));
                     count++;
