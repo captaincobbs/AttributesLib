@@ -46,7 +46,7 @@ namespace AttributesLib.Tests
             });
         }
 
-        private static readonly int[] expected = [1, 2];
+        private static readonly int[] _expected = [1, 2];
 
         [Test]
         public void StructureAggregationAndMappedAssemblyUseActualBlockStores()
@@ -107,7 +107,7 @@ namespace AttributesLib.Tests
             Assert.Multiple(() =>
             {
                 Assert.That(attributes.Structures.TryCollect(shape, first, out IReadOnlyList<StructureComponent>? collected), Is.True);
-                Assert.That(collected.Select(component => component.Position.X), Is.EqualTo(expected));
+                Assert.That(collected.Select(component => component.Position.X), Is.EqualTo(_expected));
                 Assert.That(attributes.Structures.TryAggregate(collected, quality, out float shapeQuality), Is.True);
                 Assert.That(shapeQuality, Is.EqualTo(1.2f).Within(0.00001f));
             });
@@ -122,7 +122,7 @@ namespace AttributesLib.Tests
             });
         }
 
-        internal class Stub : DispatchProxy
+        internal sealed class Stub : DispatchProxy
         {
             public Dictionary<string, object> Values { get; } = [];
 

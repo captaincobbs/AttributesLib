@@ -6,16 +6,16 @@ namespace AttributesLib.Tests
 {
     internal sealed class JsonAttributeDefinitionTests
     {
-        private AttributeRegistry registry = null!;
-        private JsonAttributeDefinitionLoader loader = null!;
-        private List<string> warnings = null!;
+        private AttributeRegistry _registry = null!;
+        private JsonAttributeDefinitionLoader _loader = null!;
+        private List<string> _warnings = null!;
 
         [SetUp]
         public void Setup()
         {
-            registry = new();
-            loader = new(registry, new ModRequirementEvaluator(code => code == "installed"));
-            warnings = [];
+            _registry = new();
+            _loader = new(_registry, new ModRequirementEvaluator(code => code == "installed"));
+            _warnings = [];
         }
 
         [Test]
@@ -27,13 +27,13 @@ namespace AttributesLib.Tests
             [{"code":"quality","type":"float","defaultValue":1.0,"minimum":0,"maximum":2,
               "targets":["ItemStack","BlockEntity"],"transferPolicy":"WeightedAverage"}]
             """), Is.EqualTo(1));
-                Assert.That(registry.TryGet("test:quality", out AttributeDefinition<float>? definition), Is.True);
+                Assert.That(_registry.TryGet("test:quality", out AttributeDefinition<float>? definition), Is.True);
                 Assert.That(definition!.Targets, Is.EqualTo(AttributeTarget.ItemStack | AttributeTarget.BlockEntity));
                 Assert.That(definition.TransferPolicy, Is.EqualTo(AttributeTransferPolicy.WeightedAverage));
                 Assert.That(definition.IsValid(2f), Is.True);
                 Assert.That(definition.IsValid(2.1f), Is.False);
                 Assert.That(definition.IsValid(float.NaN), Is.False);
-                Assert.That(warnings, Is.Empty);
+                Assert.That(_warnings, Is.Empty);
             });
         }
 
@@ -51,12 +51,12 @@ namespace AttributesLib.Tests
               {"code":"s","type":"string","defaultValue":"2026-01-01T00:00:00Z","targets":["Entity"]}
             ]
             """), Is.EqualTo(5));
-                Assert.That(registry.TryGet<int>("test:i", out _), Is.True);
-                Assert.That(registry.TryGet("test:l", out AttributeDefinition<long>? large), Is.True);
+                Assert.That(_registry.TryGet<int>("test:i", out _), Is.True);
+                Assert.That(_registry.TryGet("test:l", out AttributeDefinition<long>? large), Is.True);
                 Assert.That(large!.DefaultValue, Is.EqualTo(long.MaxValue));
-                Assert.That(registry.TryGet<double>("test:d", out _), Is.True);
-                Assert.That(registry.TryGet<bool>("test:b", out _), Is.True);
-                Assert.That(registry.TryGet("test:s", out AttributeDefinition<string>? label), Is.True);
+                Assert.That(_registry.TryGet<double>("test:d", out _), Is.True);
+                Assert.That(_registry.TryGet<bool>("test:b", out _), Is.True);
+                Assert.That(_registry.TryGet("test:s", out AttributeDefinition<string>? label), Is.True);
                 Assert.That(label!.DefaultValue, Is.EqualTo("2026-01-01T00:00:00Z"));
             });
         }
@@ -73,10 +73,10 @@ namespace AttributesLib.Tests
               {"code":"c","type":"int","defaultValue":3,"targets":["Entity"],"requiresMods":{"noneOf":["absent"]}}
             ]
             """), Is.EqualTo(2));
-                Assert.That(registry.Contains("test:a"), Is.True);
-                Assert.That(registry.Contains("test:b"), Is.False);
-                Assert.That(registry.Contains("test:c"), Is.True);
-                Assert.That(warnings, Is.Empty);
+                Assert.That(_registry.Contains("test:a"), Is.True);
+                Assert.That(_registry.Contains("test:b"), Is.False);
+                Assert.That(_registry.Contains("test:c"), Is.True);
+                Assert.That(_warnings, Is.Empty);
             });
         }
 
@@ -99,8 +99,8 @@ namespace AttributesLib.Tests
               {"code":"good","type":"int","defaultValue":3,"targets":["Entity"]}
             ]
             """), Is.EqualTo(1));
-                Assert.That(warnings, Has.Count.EqualTo(9));
-                Assert.That(registry.Contains("test:good"), Is.True);
+                Assert.That(_warnings, Has.Count.EqualTo(9));
+                Assert.That(_registry.Contains("test:good"), Is.True);
             });
         }
 
@@ -112,9 +112,9 @@ namespace AttributesLib.Tests
             {
                 Assert.That(Load(json), Is.EqualTo(1));
                 Assert.That(Load(json.Replace(":1", ":2")), Is.Zero);
-                Assert.That(registry.TryGet("test:x", out AttributeDefinition<int>? definition), Is.True);
+                Assert.That(_registry.TryGet("test:x", out AttributeDefinition<int>? definition), Is.True);
                 Assert.That(definition!.DefaultValue, Is.EqualTo(1));
-                Assert.That(warnings, Has.Count.EqualTo(1));
+                Assert.That(_warnings, Has.Count.EqualTo(1));
             });
         }
 
@@ -127,11 +127,11 @@ namespace AttributesLib.Tests
             Assert.Multiple(() =>
             {
                 Assert.That(Load(json), Is.Zero);
-                Assert.That(warnings, Has.Count.EqualTo(1));
-                Assert.That(registry.Definitions, Is.Empty);
+                Assert.That(_warnings, Has.Count.EqualTo(1));
+                Assert.That(_registry.Definitions, Is.Empty);
             });
         }
 
-        private int Load(string json) => loader.Load(json, "test", warnings.Add);
+        private int Load(string json) => _loader.Load(json, "test", _warnings.Add);
     }
 }

@@ -11,22 +11,22 @@ namespace AttributesLib.Tests
 {
     internal sealed class AttributeStackingTests
     {
-        private AttributeRegistry registry = null!;
-        private AttributeSerializerRegistry serializers = null!;
+        private AttributeRegistry _registry = null!;
+        private AttributeSerializerRegistry _serializers = null!;
         private AttributeStackingService _stacking = null!;
         private Item _item = null!;
 
         [SetUp]
         public void Setup()
         {
-            registry = new();
-            serializers = new();
-            BuiltInSerializers.Register(serializers);
-            _stacking = new(registry, serializers);
+            _registry = new();
+            _serializers = new();
+            BuiltInSerializers.Register(_serializers);
+            _stacking = new(_registry, _serializers);
             _item = new Item { ItemId = 123, Code = new AssetLocation("test", "grain") };
         }
 
-        private ItemStackAttributeStore Store(ItemStack stack) => new(registry, serializers, stack);
+        private ItemStackAttributeStore Store(ItemStack stack) => new(_registry, _serializers, stack);
         private ItemStack Stack(int count) => new(_item, count);
 
         private AttributeDefinition<T> Define<T>(T value, AttributeStackingPolicy policy,
@@ -34,7 +34,7 @@ namespace AttributesLib.Tests
         {
             AttributeDefinition<T> definition = new("test:quality", value, AttributeTarget.ItemStack,
                 AttributeTransferPolicy.WeightedAverage, validator, stackingPolicy: policy, customStacking: custom);
-            registry.Register(definition);
+            _registry.Register(definition);
             return definition;
         }
 
@@ -199,14 +199,14 @@ namespace AttributesLib.Tests
         public void JsonDefinitionSupportsStackingPolicy()
         {
             List<string> warnings = [];
-            JsonAttributeDefinitionLoader loader = new(registry, new ModRequirementEvaluator(_ => false));
+            JsonAttributeDefinitionLoader loader = new(_registry, new ModRequirementEvaluator(_ => false));
             Assert.Multiple(() =>
             {
                 Assert.That(loader.Load("""
             [{"code":"quality","type":"float","defaultValue":1,"targets":["ItemStack"],
               "transferPolicy":"Copy","stackingPolicy":"WeightedAverage"}]
             """, "test", warnings.Add), Is.EqualTo(1));
-                Assert.That(registry.TryGet("test:quality", out AttributeDefinition<float>? definition), Is.True);
+                Assert.That(_registry.TryGet("test:quality", out AttributeDefinition<float>? definition), Is.True);
                 Assert.That(definition!.StackingPolicy, Is.EqualTo(AttributeStackingPolicy.WeightedAverage));
                 Assert.That(definition.TransferPolicy, Is.EqualTo(AttributeTransferPolicy.Copy));
                 Assert.That(warnings, Is.Empty);

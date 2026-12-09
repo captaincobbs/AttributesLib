@@ -10,7 +10,7 @@ namespace AttributesLib.Tests
 {
     internal sealed class BuiltInRequirementPredicateTests
     {
-        private readonly AttributeRequirementEvaluator evaluator = new(new AttributeRegistry(), new ModRequirementEvaluator(_ => false));
+        private readonly AttributeRequirementEvaluator _evaluator = new(new AttributeRegistry(), new ModRequirementEvaluator(_ => false));
 
         [TestCase("game:grain-*", true)]
         [TestCase("other:grain-*", false)]
@@ -20,7 +20,7 @@ namespace AttributesLib.Tests
         {
             Item item = new() { ItemId = 1, Code = new AssetLocation("game", "grain-rye") };
             AttributeRequirementContext context = new() { HeldItem = new DummySlot(new ItemStack(item, 3)) };
-            Assert.That(evaluator.Matches(new AttributeRequirement
+            Assert.That(_evaluator.Matches(new AttributeRequirement
             {
                 Target = "heldItem",
                 Predicate = "attributeslib:item-code",
@@ -40,8 +40,8 @@ namespace AttributesLib.Tests
             AttributeRequirementGroup group = new() { NoneOf = [requirement] };
             Assert.Multiple(() =>
             {
-                Assert.That(evaluator.Matches(group, new AttributeRequirementContext()), Is.False);
-                Assert.That(evaluator.Matches(group, new AttributeRequirementContext { TargetItem = new DummySlot() }), Is.True);
+                Assert.That(_evaluator.Matches(group, new AttributeRequirementContext()), Is.False);
+                Assert.That(_evaluator.Matches(group, new AttributeRequirementContext { TargetItem = new DummySlot() }), Is.True);
             });
         }
 
@@ -59,13 +59,13 @@ namespace AttributesLib.Tests
             };
             Assert.Multiple(() =>
             {
-                Assert.That(evaluator.Matches(requirement, context), Is.True);
-                Assert.That(evaluator.Matches(requirement with { Value = new JValue("3") }, context), Is.False);
+                Assert.That(_evaluator.Matches(requirement, context), Is.True);
+                Assert.That(_evaluator.Matches(requirement with { Value = new JValue("3") }, context), Is.False);
             });
         }
 
         [Test]
-        public void ReservedCodesCannotBeOverridden() => Assert.Throws<InvalidOperationException>(() => evaluator.RegisterPredicate("attributeslib:block-code", (_, _) => true));
+        public void ReservedCodesCannotBeOverridden() => Assert.Throws<InvalidOperationException>(() => _evaluator.RegisterPredicate("attributeslib:block-code", (_, _) => true));
 
         [Test]
         public void DiagnosticValuesRejectLossyConversions()

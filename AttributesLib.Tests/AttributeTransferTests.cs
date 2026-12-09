@@ -13,28 +13,28 @@ namespace AttributesLib.Tests
 {
     internal sealed class AttributeTransferTests
     {
-        private AttributeRegistry registry = null!;
-        private AttributeSerializerRegistry serializers = null!;
-        private AttributeTransferHandlerRegistry handlers = null!;
-        private IAttributeTransferService transfers = null!;
+        private AttributeRegistry _registry = null!;
+        private AttributeSerializerRegistry _serializers = null!;
+        private AttributeTransferHandlerRegistry _handlers = null!;
+        private IAttributeTransferService _transfers = null!;
 
         [SetUp]
         public void Setup()
         {
-            registry = new();
-            serializers = new();
-            handlers = new();
-            BuiltInSerializers.Register(serializers);
-            BuiltInTransferHandlers.Register(handlers);
-            transfers = new AttributeTransferService(registry, handlers);
+            _registry = new();
+            _serializers = new();
+            _handlers = new();
+            BuiltInSerializers.Register(_serializers);
+            BuiltInTransferHandlers.Register(_handlers);
+            _transfers = new AttributeTransferService(_registry, _handlers);
         }
 
-        private ItemStackAttributeStore Store() => new(registry, serializers, new ItemStack { Attributes = new TreeAttribute() });
+        private ItemStackAttributeStore Store() => new(_registry, _serializers, new ItemStack { Attributes = new TreeAttribute() });
 
         private AttributeDefinition<T> Define<T>(string code, T value, AttributeTransferPolicy policy, System.Func<T, bool>? validator = null)
         {
             AttributeDefinition<T> definition = new(code, value, AttributeTarget.ItemStack, policy, validator);
-            registry.Register(definition);
+            _registry.Register(definition);
             return definition;
         }
 
@@ -48,7 +48,7 @@ namespace AttributesLib.Tests
             first.Set(quality, 1.25f);
             Assert.Multiple(() =>
             {
-                Assert.That(transfers.Transfer(quality, new([new(first, 4), new(ordinary, 2)], output)), Is.True);
+                Assert.That(_transfers.Transfer(quality, new([new(first, 4), new(ordinary, 2)], output)), Is.True);
                 Assert.That(output.Get(quality), Is.EqualTo(7f / 6f).Within(0.00001f));
                 Assert.That(first.Get(quality), Is.EqualTo(1.25f));
             });
@@ -64,7 +64,7 @@ namespace AttributesLib.Tests
             second.Set(name, "prepared");
             Assert.Multiple(() =>
             {
-                Assert.That(transfers.Transfer(name, new([new(first), new(second)], output)), Is.True);
+                Assert.That(_transfers.Transfer(name, new([new(first), new(second)], output)), Is.True);
                 Assert.That(output.Get(name), Is.EqualTo("prepared"));
             });
         }
@@ -79,7 +79,7 @@ namespace AttributesLib.Tests
             component.Set(brick, 1.25f);
             Assert.Multiple(() =>
             {
-                Assert.That(transfers.Transfer(new AttributeTransferMapping<float>(brick, kiln, AttributeTransferPolicy.WeightedAverage), new([new(component, 2)], output, AttributeTransferKind.Assembly)), Is.True);
+                Assert.That(_transfers.Transfer(new AttributeTransferMapping<float>(brick, kiln, AttributeTransferPolicy.WeightedAverage), new([new(component, 2)], output, AttributeTransferKind.Assembly)), Is.True);
                 Assert.That(output.Get(kiln), Is.EqualTo(1.25f));
                 Assert.That(output.Contains(brick.Code), Is.False);
             });
@@ -95,8 +95,8 @@ namespace AttributesLib.Tests
             input.Set(ignored, 2);
             Assert.Multiple(() =>
             {
-                Assert.That(transfers.Transfer(quality, new([new(input)], output)), Is.False);
-                Assert.That(transfers.Transfer(ignored, new([new(input)], output)), Is.False);
+                Assert.That(_transfers.Transfer(quality, new([new(input)], output)), Is.False);
+                Assert.That(_transfers.Transfer(ignored, new([new(input)], output)), Is.False);
                 Assert.That(output.Contains(quality.Code), Is.False);
                 Assert.That(output.Contains(ignored.Code), Is.False);
             });
@@ -106,9 +106,9 @@ namespace AttributesLib.Tests
         public void CustomCallbackCanComputeWithoutExplicitValues()
         {
             AttributeDefinition<string> definition = new("test:custom", "default", AttributeTarget.ItemStack, AttributeTransferPolicy.Custom, customTransfer: context => context.Kind.ToString());
-            registry.Register(definition);
+            _registry.Register(definition);
             ItemStackAttributeStore output = Store();
-            AttributeTransferService serviceWithoutHandlers = new(registry, new AttributeTransferHandlerRegistry());
+            AttributeTransferService serviceWithoutHandlers = new(_registry, new AttributeTransferHandlerRegistry());
             Assert.Multiple(() =>
             {
                 Assert.That(serviceWithoutHandlers.Transfer(definition, new([new(Store())], output, AttributeTransferKind.Processing)), Is.True);
@@ -124,8 +124,8 @@ namespace AttributesLib.Tests
             ItemStackAttributeStore input = Store();
             ItemStackAttributeStore output = Store();
             input.Set(inputDefinition, 3f);
-            Assert.That(transfers.Transfer(new AttributeTransferMapping<float>(inputDefinition, outputDefinition, AttributeTransferPolicy.Copy), new([new(input)], output)), Is.False);
-            Assert.Throws<ArgumentOutOfRangeException>(() => transfers.Transfer(inputDefinition, new([new(input, double.NaN)], output)));
+            Assert.That(_transfers.Transfer(new AttributeTransferMapping<float>(inputDefinition, outputDefinition, AttributeTransferPolicy.Copy), new([new(input)], output)), Is.False);
+            Assert.Throws<ArgumentOutOfRangeException>(() => _transfers.Transfer(inputDefinition, new([new(input, double.NaN)], output)));
             Assert.That(output.Contains(outputDefinition.Code), Is.False);
         }
 
@@ -139,7 +139,7 @@ namespace AttributesLib.Tests
             input.Set(quality, 1.25f);
             input.SetModifier(quality, new("test:bonus", AttributeOperation.Multiply, 2f));
             input.Set(flag, true);
-            transfers.TransferAll(new([new(input)], output));
+            _transfers.TransferAll(new([new(input)], output));
             Assert.Multiple(() =>
             {
                 Assert.That(output.Get(quality), Is.EqualTo(1.25f));

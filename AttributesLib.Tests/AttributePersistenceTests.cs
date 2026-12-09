@@ -10,77 +10,79 @@ namespace AttributesLib.Tests
 {
     internal sealed class AttributePersistenceTests
     {
-        private AttributeRegistry registry = null!;
-        private AttributeSerializerRegistry serializers = null!;
-        private AttributeDefinition<float> quality = null!;
-        private ItemStack stack = null!;
+        private AttributeRegistry _registry = null!;
+        private AttributeSerializerRegistry _serializers = null!;
+        private AttributeDefinition<float> _quality = null!;
+        private ItemStack _stack = null!;
 
         [SetUp]
         public void Setup()
         {
-            registry = new();
-            serializers = new();
-            BuiltInSerializers.Register(serializers);
-            quality = new("test:quality", 1f, AttributeTarget.ItemStack, AttributeTransferPolicy.Copy, value => float.IsFinite(value) && value >= 0);
-            registry.Register(quality);
-            stack = new ItemStack();
-            stack.Attributes = new TreeAttribute();
+            _registry = new();
+            _serializers = new();
+            BuiltInSerializers.Register(_serializers);
+            _quality = new("test:quality", 1f, AttributeTarget.ItemStack, AttributeTransferPolicy.Copy, value => float.IsFinite(value) && value >= 0);
+            _registry.Register(_quality);
+            _stack = new ItemStack
+            {
+                Attributes = new TreeAttribute()
+            };
         }
 
-        private ItemStackAttributeStore Store() => new(registry, serializers, stack);
+        private ItemStackAttributeStore Store() => new(_registry, _serializers, _stack);
 
         [Test]
         public void MissingAttributeReturnsDefaultWithoutAllocating()
         {
             Assert.Multiple(() =>
             {
-                Assert.That(Store().TryGet(quality, out float value), Is.False);
+                Assert.That(Store().TryGet(_quality, out float value), Is.False);
                 Assert.That(value, Is.EqualTo(1f));
-                Assert.That(stack.Attributes.HasAttribute("attributeslib"), Is.False);
+                Assert.That(_stack.Attributes.HasAttribute("attributeslib"), Is.False);
             });
         }
 
         [Test]
         public void ValuesSurviveReopeningAndBinaryRoundTrip()
         {
-            Store().Set(quality, 1.25f);
-            Assert.That(Store().Get(quality), Is.EqualTo(1.25f));
+            Store().Set(_quality, 1.25f);
+            Assert.That(Store().Get(_quality), Is.EqualTo(1.25f));
             using MemoryStream stream = new();
             using BinaryWriter writer = new(stream);
-            stack.Attributes.ToBytes(writer);
+            _stack.Attributes.ToBytes(writer);
             stream.Position = 0;
             using BinaryReader reader = new(stream);
             TreeAttribute restored = new();
             restored.FromBytes(reader);
-            stack.Attributes = restored;
-            Assert.That(Store().Get(quality), Is.EqualTo(1.25f));
+            _stack.Attributes = restored;
+            Assert.That(Store().Get(_quality), Is.EqualTo(1.25f));
         }
 
         [Test]
         public void WrongStoredTypeFallsBackWithoutDestroyingData()
         {
-            Store().Set(quality, 1.25f);
-            ITreeAttribute values = stack.Attributes.GetTreeAttribute("attributeslib").GetTreeAttribute("values");
-            values[quality.Code] = new StringAttribute("old-format");
+            Store().Set(_quality, 1.25f);
+            ITreeAttribute values = _stack.Attributes.GetTreeAttribute("attributeslib").GetTreeAttribute("values");
+            values[_quality.Code] = new StringAttribute("old-format");
             Assert.Multiple(() =>
             {
-                Assert.That(Store().TryGet(quality, out float value), Is.False);
+                Assert.That(Store().TryGet(_quality, out float value), Is.False);
                 Assert.That(value, Is.EqualTo(1f));
-                Assert.That(values[quality.Code], Is.TypeOf<StringAttribute>());
+                Assert.That(values[_quality.Code], Is.TypeOf<StringAttribute>());
             });
         }
 
         [Test]
         public void InvalidValueIsRejectedAndRemovalCleansUp()
         {
-            stack.Attributes.SetInt("othermod:value", 42);
-            Assert.Throws<ArgumentException>(() => Store().Set(quality, -1f));
-            Store().Set(quality, 1.5f);
+            _stack.Attributes.SetInt("othermod:value", 42);
+            Assert.Throws<ArgumentException>(() => Store().Set(_quality, -1f));
+            Store().Set(_quality, 1.5f);
             Assert.Multiple(() =>
             {
-                Assert.That(Store().Remove(quality.Code), Is.True);
-                Assert.That(stack.Attributes.HasAttribute("attributeslib"), Is.False);
-                Assert.That(stack.Attributes.GetInt("othermod:value"), Is.EqualTo(42));
+                Assert.That(Store().Remove(_quality.Code), Is.True);
+                Assert.That(_stack.Attributes.HasAttribute("attributeslib"), Is.False);
+                Assert.That(_stack.Attributes.GetInt("othermod:value"), Is.EqualTo(42));
             });
         }
 
@@ -89,8 +91,8 @@ namespace AttributesLib.Tests
         {
             TreeAttribute storage = new();
             storage.SetInt("version", 99);
-            stack.Attributes["attributeslib"] = storage;
-            Assert.Throws<InvalidOperationException>(() => Store().Set(quality, 2f));
+            _stack.Attributes["attributeslib"] = storage;
+            Assert.Throws<InvalidOperationException>(() => Store().Set(_quality, 2f));
             Assert.That(storage.GetInt("version"), Is.EqualTo(99));
         }
 
@@ -98,7 +100,7 @@ namespace AttributesLib.Tests
         public void WrongTargetIsRejected()
         {
             AttributeDefinition<int> definition = new("test:entity", 1, AttributeTarget.Entity, AttributeTransferPolicy.Copy, null);
-            registry.Register(definition);
+            _registry.Register(definition);
             Assert.Throws<InvalidOperationException>(() => Store().Set(definition, 2));
         }
     }

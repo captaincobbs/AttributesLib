@@ -20,32 +20,32 @@ namespace AttributesLib.Tests
     [SetCulture("en-US")]
     internal sealed class AttributeDisplayTests
     {
-        private AttributeRegistry registry = null!;
-        private AttributeSerializerRegistry serializers = null!;
-        private AttributeDisplayService displays = null!;
-        private ItemStackAttributeStore store = null!;
-        private AttributeDefinition<float> quality = null!;
-        private List<string> warnings = null!;
+        private AttributeRegistry _registry = null!;
+        private AttributeSerializerRegistry _serializers = null!;
+        private AttributeDisplayService _displays = null!;
+        private ItemStackAttributeStore _store = null!;
+        private AttributeDefinition<float> _quality = null!;
+        private List<string> _warnings = null!;
 
         [SetUp]
         public void Setup()
         {
-            registry = new();
-            serializers = new();
-            BuiltInSerializers.Register(serializers);
-            warnings = [];
-            displays = new(registry, key => key switch
+            _registry = new();
+            _serializers = new();
+            BuiltInSerializers.Register(_serializers);
+            _warnings = [];
+            _displays = new(_registry, key => key switch
             {
                 "test:quality-name" => "Quality",
                 "test:category" => "Craftsmanship",
                 "test:description" => "Improves longevity",
                 "test:seasoned-name" => "Seasoned",
                 _ => null
-            }, warnings.Add);
-            quality = new("test:quality", 1f, AttributeTarget.ItemStack | AttributeTarget.Block, AttributeTransferPolicy.Copy);
-            registry.Register(quality);
+            }, _warnings.Add);
+            _quality = new("test:quality", 1f, AttributeTarget.ItemStack | AttributeTarget.Block, AttributeTransferPolicy.Copy);
+            _registry.Register(_quality);
             Item item = new() { ItemId = 1, Code = new AssetLocation("test", "item") };
-            store = new(registry, serializers, new ItemStack(item));
+            _store = new(_registry, _serializers, new ItemStack(item));
         }
 
         [TestCase(AttributeDisplayFormat.Number, 12.5f, 1, "12.5")]
@@ -61,101 +61,108 @@ namespace AttributesLib.Tests
         [TestCase(AttributeDisplayFormat.Temperature, 250f, 0, "250°C")]
         public void NumericFormatting(AttributeDisplayFormat format, float value, int precision, string expected)
         {
-            displays.Register(new(quality.Code, "test:quality-name") { Format = format, Precision = precision });
-            store.Set(quality, value);
+            _displays.Register(new(_quality.Code, "test:quality-name") { Format = format, Precision = precision });
+            _store.Set(_quality, value);
             Assert.Multiple(() =>
             {
-                Assert.That(displays.GetLines(store).Single().Value, Is.EqualTo(expected));
-                Assert.That(displays.GetText(false, store), Is.EqualTo("Quality: " + expected));
+                Assert.That(_displays.GetLines(_store).Single().Value, Is.EqualTo(expected));
+                Assert.That(_displays.GetText(false, _store), Is.EqualTo("Quality: " + expected));
             });
         }
 
         [Test]
         public void AbsentAndDefaultValuesAreHiddenButModifiersAreShown()
         {
-            displays.Register(new(quality.Code, "test:quality-name") { Format = AttributeDisplayFormat.RelativeMultiplier, Precision = 0 });
-            Assert.That(displays.GetLines(store), Is.Empty);
-            store.Set(quality, 1f);
-            Assert.That(displays.GetLines(store), Is.Empty);
-            store.Remove(quality.Code);
-            store.SetModifier(quality, new("test:bonus", AttributeOperation.Multiply, 1.25f));
-            Assert.That(displays.GetLines(store).Single().Value, Is.EqualTo("+25%"));
+            _displays.Register(new(_quality.Code, "test:quality-name") { Format = AttributeDisplayFormat.RelativeMultiplier, Precision = 0 });
+            Assert.That(_displays.GetLines(_store), Is.Empty);
+            _store.Set(_quality, 1f);
+            Assert.That(_displays.GetLines(_store), Is.Empty);
+            _store.Remove(_quality.Code);
+            _store.SetModifier(_quality, new("test:bonus", AttributeOperation.Multiply, 1.25f));
+            Assert.That(_displays.GetLines(_store).Single().Value, Is.EqualTo("+25%"));
         }
 
         [Test]
         public void BaseValueCanBeDisplayedInsteadOfEffective()
         {
-            displays.Register(new(quality.Code, "test:quality-name") { UseBaseValue = true, Precision = 1 });
-            store.Set(quality, 1.5f);
-            store.SetModifier(quality, new("test:bonus", AttributeOperation.Multiply, 2f));
-            Assert.That(displays.GetLines(store).Single().Value, Is.EqualTo("1.5"));
+            _displays.Register(new(_quality.Code, "test:quality-name") { UseBaseValue = true, Precision = 1 });
+            _store.Set(_quality, 1.5f);
+            _store.SetModifier(_quality, new("test:bonus", AttributeOperation.Multiply, 2f));
+            Assert.That(_displays.GetLines(_store).Single().Value, Is.EqualTo("1.5"));
         }
 
         [Test]
         public void HideAbsentCanBeDisabledIndependently()
         {
-            displays.Register(new(quality.Code, "test:quality-name") { HideDefault = false });
-            Assert.That(displays.GetLines(store), Is.Empty);
-            store.Set(quality, 1f);
-            Assert.That(displays.GetLines(store), Has.Count.EqualTo(1));
-            AttributeDisplayService all = new(registry, _ => null);
-            all.Register(new(quality.Code, "Quality") { HideDefault = false, HideAbsent = false });
-            store.Remove(quality.Code);
-            Assert.That(all.GetLines(store), Has.Count.EqualTo(1));
+            _displays.Register(new(_quality.Code, "test:quality-name") { HideDefault = false });
+            Assert.That(_displays.GetLines(_store), Is.Empty);
+            _store.Set(_quality, 1f);
+            Assert.That(_displays.GetLines(_store), Has.Count.EqualTo(1));
+            AttributeDisplayService all = new(_registry, _ => null);
+            all.Register(new(_quality.Code, "Quality") { HideDefault = false, HideAbsent = false });
+            _store.Remove(_quality.Code);
+            Assert.That(all.GetLines(_store), Has.Count.EqualTo(1));
         }
 
         [Test]
         public void CategoriesLocalizationColorsDescriptionsAndOrdering()
         {
             AttributeDefinition<bool> seasoned = new("test:seasoned", false, AttributeTarget.ItemStack, AttributeTransferPolicy.Copy);
-            registry.Register(seasoned);
-            store.Set(seasoned, true);
-            store.Set(quality, 1.5f);
-            displays.Register(new(quality.Code, "test:quality-name")
+            _registry.Register(seasoned);
+            _store.Set(seasoned, true);
+            _store.Set(_quality, 1.5f);
+            _displays.Register(new(_quality.Code, "test:quality-name")
             {
-                Category = "test:category", Order = 20, Precision = 1, Description = "test:description",
-                ColorRules = [new("#00FF00", Minimum: 1.25m)], Color = "#FFFFFF"
+                Category = "test:category",
+                Order = 20,
+                Precision = 1,
+                Description = "test:description",
+                ColorRules = [new("#00FF00", Minimum: 1.25m)],
+                Color = "#FFFFFF"
             });
-            displays.Register(new(seasoned.Code, "Seasoned")
+            _displays.Register(new(seasoned.Code, "Seasoned")
             {
-                Category = "test:category", Order = 10, Format = AttributeDisplayFormat.Boolean,
-                TrueText = "test:seasoned-name", ValueOnly = true
+                Category = "test:category",
+                Order = 10,
+                Format = AttributeDisplayFormat.Boolean,
+                TrueText = "test:seasoned-name",
+                ValueOnly = true
             });
-            displays.Lock();
-            Assert.That(displays.GetLines(store).Select(line => line.Attribute), Is.EqualTo(new[] { seasoned.Code, quality.Code }));
-            string text = displays.GetText(true, store);
+            _displays.Lock();
+            Assert.That(_displays.GetLines(_store).Select(line => line.Attribute), Is.EqualTo(new[] { seasoned.Code, _quality.Code }));
+            string text = _displays.GetText(true, _store);
             Assert.That(text, Does.StartWith("<strong>Craftsmanship</strong>"));
             Assert.That(text, Does.Contain("Seasoned"));
             Assert.That(text, Does.Contain("Quality: <font color=\"#00FF00\">1.5</font>"));
             Assert.Multiple(() =>
             {
                 Assert.That(text, Does.Contain("Improves longevity"));
-                Assert.That(displays.GetText(false, store), Does.Not.Contain("Improves longevity"));
+                Assert.That(_displays.GetText(false, _store), Does.Not.Contain("Improves longevity"));
             });
-            Assert.Throws<RegistryLockedException>(() => displays.Register(new("test:new", "New")));
+            Assert.Throws<RegistryLockedException>(() => _displays.Register(new("test:new", "New")));
         }
 
         [Test]
         public void VisibilityAndTargetRestriction()
         {
-            store.Set(quality, 1.2f);
-            displays.Register(new(quality.Code, "Quality") { MinimumVisible = 1.25m, Targets = AttributeTarget.ItemStack });
-            Assert.That(displays.GetLines(store), Is.Empty);
-            store.Set(quality, 1.3f);
-            Assert.That(displays.GetLines(store), Has.Count.EqualTo(1));
+            _store.Set(_quality, 1.2f);
+            _displays.Register(new(_quality.Code, "Quality") { MinimumVisible = 1.25m, Targets = AttributeTarget.ItemStack });
+            Assert.That(_displays.GetLines(_store), Is.Empty);
+            _store.Set(_quality, 1.3f);
+            Assert.That(_displays.GetLines(_store), Has.Count.EqualTo(1));
             Block block = new() { Code = new AssetLocation("test", "brick") };
-            BlockDefinitionDisplayStore blockStore = new(registry, serializers, block, null);
-            Assert.That(displays.GetLines(blockStore), Is.Empty);
+            BlockDefinitionDisplayStore blockStore = new(_registry, _serializers, block, null);
+            Assert.That(_displays.GetLines(blockStore), Is.Empty);
         }
 
         [Test]
         public void MarkupInStoredValuesAndNamesIsEscaped()
         {
             AttributeDefinition<string> text = new("test:text", "", AttributeTarget.ItemStack, AttributeTransferPolicy.Copy);
-            registry.Register(text);
-            store.Set(text, "<a href='x'>Épée</a>\n×");
-            displays.Register(new(text.Code, "<Name>") { Format = AttributeDisplayFormat.Text });
-            string rendered = displays.GetText(false, store);
+            _registry.Register(text);
+            _store.Set(text, "<a href='x'>Épée</a>\n×");
+            _displays.Register(new(text.Code, "<Name>") { Format = AttributeDisplayFormat.Text });
+            string rendered = _displays.GetText(false, _store);
             Assert.That(rendered, Does.Contain("&lt;Name&gt;"));
             Assert.That(rendered, Does.Contain("&lt;a href='x'&gt;Épée&lt;/a&gt; ×"));
             Assert.That(rendered, Does.Not.Contain("<a"));
@@ -165,32 +172,32 @@ namespace AttributesLib.Tests
         public void BrokenFormatterDoesNotBreakOtherDisplaysOrFloodLogs()
         {
             AttributeDefinition<bool> other = new("test:other", false, AttributeTarget.ItemStack, AttributeTransferPolicy.Copy);
-            registry.Register(other);
-            store.Set(other, true);
-            store.Set(quality, 1.5f);
-            displays.Register(new(quality.Code, "Quality") { Formatter = _ => throw new InvalidOperationException("broken") });
-            displays.Register(new(other.Code, "Other") { Format = AttributeDisplayFormat.Boolean });
-            Assert.That(displays.GetText(false, store), Is.EqualTo("Other: Yes"));
+            _registry.Register(other);
+            _store.Set(other, true);
+            _store.Set(_quality, 1.5f);
+            _displays.Register(new(_quality.Code, "Quality") { Formatter = _ => throw new InvalidOperationException("broken") });
+            _displays.Register(new(other.Code, "Other") { Format = AttributeDisplayFormat.Boolean });
+            Assert.That(_displays.GetText(false, _store), Is.EqualTo("Other: Yes"));
             Assert.Multiple(() =>
             {
-                Assert.That(displays.GetText(false, store), Is.EqualTo("Other: Yes"));
-                Assert.That(warnings, Has.Count.EqualTo(1));
+                Assert.That(_displays.GetText(false, _store), Is.EqualTo("Other: Yes"));
+                Assert.That(_warnings, Has.Count.EqualTo(1));
             });
         }
 
         [Test]
         public void InvalidDisplayDoesNotDisableAttributeDefinition()
         {
-            JsonAttributeDefinitionLoader loader = new(registry, new ModRequirementEvaluator(_ => false), displays);
+            JsonAttributeDefinitionLoader loader = new(_registry, new ModRequirementEvaluator(_ => false), _displays);
             Assert.Multiple(() =>
             {
                 Assert.That(loader.Load("""
             [{"code":"bad","type":"float","defaultValue":1,"targets":["ItemStack"],
               "display":{"name":"Bad","color":"red"}}]
-            """, "test", warnings.Add), Is.EqualTo(1));
-                Assert.That(registry.Contains("test:bad"), Is.True);
-                Assert.That(displays.Definitions, Is.Empty);
-                Assert.That(warnings, Has.Count.EqualTo(1));
+            """, "test", _warnings.Add), Is.EqualTo(1));
+                Assert.That(_registry.Contains("test:bad"), Is.True);
+                Assert.That(_displays.Definitions, Is.Empty);
+                Assert.That(_warnings, Has.Count.EqualTo(1));
             });
         }
 
@@ -198,20 +205,20 @@ namespace AttributesLib.Tests
         public void InlineAndExternalDisplaysLoadWithDependencies()
         {
             ModRequirementEvaluator mods = new(code => code == "installed");
-            JsonAttributeDefinitionLoader loader = new(registry, mods, displays);
+            JsonAttributeDefinitionLoader loader = new(_registry, mods, _displays);
             Assert.That(loader.Load("""
             [{"code":"bonus","type":"float","defaultValue":1,"targets":["ItemStack"],"display":{
             "name":"Bonus","format":"relativeMultiplier","precision":0,"hideDefault":false,"hideAbsent":false}}]
-            """, "test", warnings.Add), Is.EqualTo(1));
-            JsonAttributeDisplayLoader external = new(displays, mods);
+            """, "test", _warnings.Add), Is.EqualTo(1));
+            JsonAttributeDisplayLoader external = new(_displays, mods);
             Assert.Multiple(() =>
             {
                 Assert.That(external.Load("""
             [{"attribute":"test:quality","name":"Quality","format":"multiplier","requiresMods":{"allOf":["installed"]}},
              {"attribute":"test:missing","name":"Missing","requiresMods":{"allOf":["missing"]}}]
-            """, "anothermod", warnings.Add), Is.EqualTo(1));
-                Assert.That(displays.Definitions, Has.Count.EqualTo(2));
-                Assert.That(warnings, Is.Empty);
+            """, "anothermod", _warnings.Add), Is.EqualTo(1));
+                Assert.That(_displays.Definitions, Has.Count.EqualTo(2));
+                Assert.That(_warnings, Is.Empty);
             });
         }
 
@@ -222,28 +229,28 @@ namespace AttributesLib.Tests
             Block block = new()
             {
                 Code = new AssetLocation("test", "brick"),
-                Attributes = new JsonObject(new JObject { ["attributeslib"] = new JObject { [quality.Code] = 1.25f } })
+                Attributes = new JsonObject(new JObject { ["attributeslib"] = new JObject { [_quality.Code] = 1.25f } })
             };
             BlockPos position = new(1, 2, 3, 0);
             ChunkAttributeStorage storage = new();
-            BlockAttributeStore server = new(registry, serializers, storage, chunk,
+            BlockAttributeStore server = new(_registry, _serializers, storage, chunk,
                 "0:1:2:3", block.Code.ToString(), () => block);
             ClientBlockDisplayStorage client = new();
-            BlockDefinitionDisplayStore Read(Block target) => new(registry, serializers, target, client.Read(chunk, position, target));
-            Assert.That(Read(block).Get(quality), Is.EqualTo(1.25f));
-            server.Set(quality, 1.5f);
+            BlockDefinitionDisplayStore Read(Block target) => new(_registry, _serializers, target, client.Read(chunk, position, target));
+            Assert.That(Read(block).Get(_quality), Is.EqualTo(1.25f));
+            server.Set(_quality, 1.5f);
             BlockDefinitionDisplayStore snapshot = Read(block);
-            Assert.That(snapshot.Get(quality), Is.EqualTo(1.5f));
-            Assert.Throws<InvalidOperationException>(() => snapshot.Set(quality, 2f));
-            Assert.Throws<InvalidOperationException>(() => snapshot.Remove(quality.Code));
-            server.Set(quality, 1.75f);
-            Assert.That(Read(block).Get(quality), Is.EqualTo(1.75f));
+            Assert.That(snapshot.Get(_quality), Is.EqualTo(1.5f));
+            Assert.Throws<InvalidOperationException>(() => snapshot.Set(_quality, 2f));
+            Assert.Throws<InvalidOperationException>(() => snapshot.Remove(_quality.Code));
+            server.Set(_quality, 1.75f);
+            Assert.That(Read(block).Get(_quality), Is.EqualTo(1.75f));
             Block different = new() { Code = new AssetLocation("test", "wood") };
-            Assert.That(Read(different).Get(quality), Is.EqualTo(1f));
-            server.Remove(quality.Code);
+            Assert.That(Read(different).Get(_quality), Is.EqualTo(1f));
+            server.Remove(_quality.Code);
             Assert.Multiple(() =>
             {
-                Assert.That(Read(block).Get(quality), Is.EqualTo(1.25f));
+                Assert.That(Read(block).Get(_quality), Is.EqualTo(1.25f));
                 Assert.That(((WorldBlockStorageTests.TestChunk)(object)chunk).Modified, Is.EqualTo(3));
             });
         }

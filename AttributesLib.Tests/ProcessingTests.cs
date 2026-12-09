@@ -14,24 +14,24 @@ namespace AttributesLib.Tests
 {
     internal sealed class ProcessingTests
     {
-        private AttributeRegistry registry = null!;
-        private AttributeSerializerRegistry serializers = null!;
-        private AttributeTransferService transfers = null!;
-        private ProcessingService processing = null!;
+        private AttributeRegistry _registry = null!;
+        private AttributeSerializerRegistry _serializers = null!;
+        private AttributeTransferService _transfers = null!;
+        private ProcessingService _processing = null!;
 
         [SetUp]
         public void Setup()
         {
-            registry = new();
-            serializers = new();
-            BuiltInSerializers.Register(serializers);
+            _registry = new();
+            _serializers = new();
+            BuiltInSerializers.Register(_serializers);
             AttributeTransferHandlerRegistry handlers = new();
             BuiltInTransferHandlers.Register(handlers);
-            transfers = new(registry, handlers);
-            processing = new(transfers, Store);
+            _transfers = new(_registry, handlers);
+            _processing = new(_transfers, Store);
         }
 
-        private ItemStackAttributeStore Store(ItemStack stack) => new(registry, serializers, stack);
+        private ItemStackAttributeStore Store(ItemStack stack) => new(_registry, _serializers, stack);
 
         private static ItemStack Stack(int id, int quantity) => new(new Item { ItemId = id }, quantity);
 
@@ -44,13 +44,13 @@ namespace AttributesLib.Tests
                     [AttributeTransferKind.Processing] = AttributeTransferPolicy.WeightedAverage,
                     [AttributeTransferKind.Crafting] = AttributeTransferPolicy.Discard
                 });
-            registry.Register(quality);
+            _registry.Register(quality);
             ItemStack first = Stack(1, 20);
             ItemStack second = Stack(2, 50);
             ItemStack result = Stack(3, 1);
             Store(first).Set(quality, 1);
             Store(second).Set(quality, 1.4f);
-            processing.Apply(new("test:mill", [new(first, 3), new(second, 1)], result));
+            _processing.Apply(new("test:mill", [new(first, 3), new(second, 1)], result));
             Assert.Multiple(() =>
             {
                 Assert.That(Store(result).Get(quality), Is.EqualTo(1.1f).Within(0.00001f));
@@ -58,9 +58,9 @@ namespace AttributesLib.Tests
                 Assert.That(second.StackSize, Is.EqualTo(50));
             });
             ItemStack discarded = Stack(4, 1);
-            transfers.TransferAll(new([new(Store(second))], Store(discarded), AttributeTransferKind.Crafting));
+            _transfers.TransferAll(new([new(Store(second))], Store(discarded), AttributeTransferKind.Crafting));
             Assert.That(Store(discarded).Contains(quality.Code), Is.False);
-            transfers.TransferAll(new([new(Store(second))], Store(discarded), AttributeTransferKind.Repair));
+            _transfers.TransferAll(new([new(Store(second))], Store(discarded), AttributeTransferKind.Repair));
             Assert.That(Store(discarded).Get(quality), Is.EqualTo(1.4f));
         }
 
@@ -72,11 +72,11 @@ namespace AttributesLib.Tests
                 {
                     [AttributeTransferKind.Processing] = AttributeTransferPolicy.Copy
                 });
-            registry.Register(quality);
+            _registry.Register(quality);
             ItemStack source = Stack(1, 2);
             ItemStack destination = Stack(2, 1);
             Store(source).Set(quality, 8);
-            processing.Apply(new("test:mill", [new(source, 1)], destination));
+            _processing.Apply(new("test:mill", [new(source, 1)], destination));
             Assert.That(Store(destination).Get(quality), Is.EqualTo(8));
         }
 
@@ -85,7 +85,7 @@ namespace AttributesLib.Tests
         {
             ItemStack source = Stack(1, 2);
             ItemStack output = Stack(2, 1);
-            Assert.Throws<ArgumentException>(() => processing.Apply(new("test:mill", [new(source, 3)], output)));
+            Assert.Throws<ArgumentException>(() => _processing.Apply(new("test:mill", [new(source, 3)], output)));
             Assert.That(output.Attributes.HasAttribute("attributeslib"), Is.False);
         }
 
@@ -98,9 +98,9 @@ namespace AttributesLib.Tests
                 {
                     [AttributeTransferKind.Processing] = AttributeTransferPolicy.Custom
                 });
-            registry.Register(quality);
+            _registry.Register(quality);
             ItemStack output = Stack(2, 1);
-            processing.Apply(new("test:mill", [new(Stack(1, 1), 1)], output));
+            _processing.Apply(new("test:mill", [new(Stack(1, 1), 1)], output));
             Assert.That(Store(output).Get(quality), Is.EqualTo("test:mill"));
         }
 
@@ -108,7 +108,7 @@ namespace AttributesLib.Tests
         public void JsonPolicyOverridesAreValidated()
         {
             List<string> warnings = [];
-            JsonAttributeDefinitionLoader loader = new(registry, new ModRequirementEvaluator(_ => false));
+            JsonAttributeDefinitionLoader loader = new(_registry, new ModRequirementEvaluator(_ => false));
             Assert.Multiple(() =>
             {
                 Assert.That(loader.Load("""
@@ -119,7 +119,7 @@ namespace AttributesLib.Tests
                "transferPolicies":{"Processing":"Sum"}}
             ]
             """, "test", warnings.Add), Is.EqualTo(1));
-                Assert.That(registry.TryGet("test:quality", out AttributeDefinition<float>? definition), Is.True);
+                Assert.That(_registry.TryGet("test:quality", out AttributeDefinition<float>? definition), Is.True);
                 Assert.That(definition!.GetTransferPolicy(AttributeTransferKind.Processing), Is.EqualTo(AttributeTransferPolicy.WeightedAverage));
                 Assert.That(warnings, Has.Count.EqualTo(1));
             });

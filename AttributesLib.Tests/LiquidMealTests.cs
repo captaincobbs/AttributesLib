@@ -14,27 +14,27 @@ namespace AttributesLib.Tests
 {
     internal sealed class LiquidMealTests
     {
-        private AttributeRegistry registry = null!;
-        private AttributeSerializerRegistry serializers = null!;
-        private MealAttributeService meals = null!;
-        private AttributeStackingService stacking = null!;
-        private AttributeDefinition<float> quality = null!;
+        private AttributeRegistry _registry = null!;
+        private AttributeSerializerRegistry _serializers = null!;
+        private MealAttributeService _meals = null!;
+        private AttributeStackingService _stacking = null!;
+        private AttributeDefinition<float> _quality = null!;
 
         [SetUp]
         public void SetUp()
         {
-            registry = new();
-            serializers = new();
-            BuiltInSerializers.Register(serializers);
+            _registry = new();
+            _serializers = new();
+            BuiltInSerializers.Register(_serializers);
             AttributeTransferHandlerRegistry handlers = new();
             BuiltInTransferHandlers.Register(handlers);
-            meals = new(new AttributeTransferService(registry, handlers), Store);
-            stacking = new(registry, serializers);
-            quality = new("test:quality", 1f, AttributeTarget.ItemStack, AttributeTransferPolicy.Copy, stackingPolicy: AttributeStackingPolicy.WeightedAverage);
-            registry.Register(quality);
+            _meals = new(new AttributeTransferService(_registry, handlers), Store);
+            _stacking = new(_registry, _serializers);
+            _quality = new("test:quality", 1f, AttributeTarget.ItemStack, AttributeTransferPolicy.Copy, stackingPolicy: AttributeStackingPolicy.WeightedAverage);
+            _registry.Register(_quality);
         }
 
-        private ItemStackAttributeStore Store(ItemStack stack) => new(registry, serializers, stack);
+        private ItemStackAttributeStore Store(ItemStack stack) => new(_registry, _serializers, stack);
         private static ItemStack Stack(int id, int quantity) => new(new Item { ItemId = id }, quantity);
 
         [Test]
@@ -42,13 +42,13 @@ namespace AttributesLib.Tests
         {
             ItemStack first = Stack(1, 3);
             ItemStack second = Stack(2, 1);
-            Store(second).Set(quality, 1.4f);
+            Store(second).Set(_quality, 1.4f);
             Assert.Multiple(() =>
             {
-                Assert.That(meals.TryGetAggregate([first, second], quality, out float value), Is.True);
+                Assert.That(_meals.TryGetAggregate([first, second], _quality, out float value), Is.True);
                 Assert.That(value, Is.EqualTo(1.1f).Within(0.00001f));
                 Assert.That(first.Attributes.HasAttribute("attributeslib"), Is.False);
-                Assert.That(Store(second).Get(quality), Is.EqualTo(1.4f));
+                Assert.That(Store(second).Get(_quality), Is.EqualTo(1.4f));
             });
         }
 
@@ -57,12 +57,12 @@ namespace AttributesLib.Tests
         {
             ItemStack first = Stack(1, 1);
             ItemStack second = Stack(2, 100);
-            Store(second).Set(quality, 1.4f);
+            Store(second).Set(_quality, 1.4f);
             Assert.Multiple(() =>
             {
-                Assert.That(meals.TryGetAggregate([first, second], quality, out float value, weight: ingredient => ingredient.Id == 2 ? LiquidQuantity.ToLitres(ingredient.StackSize, 100) : ingredient.StackSize), Is.True);
+                Assert.That(_meals.TryGetAggregate([first, second], _quality, out float value, weight: ingredient => ingredient.Id == 2 ? LiquidQuantity.ToLitres(ingredient.StackSize, 100) : ingredient.StackSize), Is.True);
                 Assert.That(value, Is.EqualTo(1.2f).Within(0.00001f));
-                Assert.That(meals.TryGetAggregate([first, second], quality, out _, weight: _ => double.NaN), Is.False);
+                Assert.That(_meals.TryGetAggregate([first, second], _quality, out _, weight: _ => double.NaN), Is.False);
             });
         }
 
@@ -82,7 +82,7 @@ namespace AttributesLib.Tests
         {
             Assert.Multiple(() =>
             {
-                Assert.That(meals.TryGetAggregate([], quality, out float value), Is.False);
+                Assert.That(_meals.TryGetAggregate([], _quality, out float value), Is.False);
                 Assert.That(value, Is.EqualTo(1f));
             });
         }
@@ -93,7 +93,7 @@ namespace AttributesLib.Tests
             ItemStack first = Stack(1, 2);
             ItemStack second = Stack(1, 2);
             Assert.That(LiquidMealHooks.SameMetadata(first, second), Is.True);
-            Store(second).Set(quality, 1.4f);
+            Store(second).Set(_quality, 1.4f);
             Assert.That(LiquidMealHooks.SameMetadata(first, second), Is.False);
         }
 
@@ -102,14 +102,14 @@ namespace AttributesLib.Tests
         {
             ItemStack destination = Stack(1, 100);
             ItemStack source = Stack(1, 100);
-            Store(source).Set(quality, 1.6f);
-            Assert.That(stacking.TryPlan(destination, source, 50, out AttributeStackingPlan? plan), Is.True);
+            Store(source).Set(_quality, 1.6f);
+            Assert.That(_stacking.TryPlan(destination, source, 50, out AttributeStackingPlan? plan), Is.True);
             plan!.ApplyTo(destination);
             Assert.Multiple(() =>
             {
-                Assert.That(Store(destination).Get(quality), Is.EqualTo(1.2f).Within(0.00001f));
+                Assert.That(Store(destination).Get(_quality), Is.EqualTo(1.2f).Within(0.00001f));
                 Assert.That(source.StackSize, Is.EqualTo(100));
-                Assert.That(Store(source).Get(quality), Is.EqualTo(1.6f));
+                Assert.That(Store(source).Get(_quality), Is.EqualTo(1.6f));
             });
         }
     }
