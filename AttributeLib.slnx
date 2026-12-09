@@ -2,6 +2,7 @@
   <Folder Name="/Solution Items/">
     <File Path=".editorconfig" />
     <File Path="DESIGN.md" />
+    <File Path="GOALS.md" />
     <File Path="README.md" />
     <File Path="TRAITS.md" />
   </Folder>

@@ -30,9 +30,9 @@ namespace AttributesLib.Interactions
         public JsonAttributeInteractionLoader(IAttributeInteractionRegistry registry,
             AttributeInteractionActionRegistry actions, ModRequirementEvaluator mods)
         {
-            this._registry = registry;
-            this._actions = actions;
-            this._mods = mods;
+            _registry = registry;
+            _actions = actions;
+            _mods = mods;
         }
 
         public int Load(string json, string domain, Action<string> warning)

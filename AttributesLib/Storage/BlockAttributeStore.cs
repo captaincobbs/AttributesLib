@@ -20,11 +20,11 @@ namespace AttributesLib.Storage
         internal BlockAttributeStore(IAttributeRegistry registry, IAttributeSerializerRegistry serializers, ChunkAttributeStorage storage, IWorldChunk chunk, string positionKey, string blockCode, Func<Block?> currentBlock)
             : base(registry, serializers, () => Read(storage, chunk, positionKey, blockCode, currentBlock), () => Create(storage, chunk, positionKey, blockCode, currentBlock), AttributeTarget.Block)
         {
-            this._storage = storage;
-            this._chunk = chunk;
-            this._positionKey = positionKey;
-            this._blockCode = blockCode;
-            this._currentBlock = currentBlock;
+            _storage = storage;
+            _chunk = chunk;
+            _positionKey = positionKey;
+            _blockCode = blockCode;
+            _currentBlock = currentBlock;
         }
 
         private static Block RequireCurrent(string blockCode, Func<Block?> currentBlock)

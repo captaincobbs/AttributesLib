@@ -23,9 +23,9 @@ namespace AttributesLib.Presentation
 
         internal AttributeDisplayService(IAttributeRegistry registry, Func<string, string?> translate, Action<string>? warning = null)
         {
-            this._registry = registry;
-            this._translate = translate;
-            this._warning = warning;
+            _registry = registry;
+            _translate = translate;
+            _warning = warning;
         }
 
         public IReadOnlyCollection<AttributeDisplayDefinition> Definitions => Array.AsReadOnly(_ordered ?? Sort());

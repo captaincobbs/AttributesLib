@@ -17,8 +17,8 @@ namespace AttributesLib.Processing
 
         internal MealAttributeService(IAttributeTransferService transfers, System.Func<ItemStack, IAttributeStore> getStore)
         {
-            this._transfers = transfers;
-            this._getStore = getStore;
+            _transfers = transfers;
+            _getStore = getStore;
         }
 
         public bool TryGetAggregate<T>(IEnumerable<ItemStack> ingredients, AttributeDefinition<T> definition,

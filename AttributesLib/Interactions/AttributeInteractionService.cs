@@ -16,9 +16,9 @@ namespace AttributesLib.Interactions
         internal AttributeInteractionService(IAttributeInteractionRegistry registry,
             AttributeRequirementEvaluator requirements, EnumAppSide side)
         {
-            this._registry = registry ?? throw new ArgumentNullException(nameof(registry));
-            this._requirements = requirements ?? throw new ArgumentNullException(nameof(requirements));
-            this._side = side;
+            _registry = registry ?? throw new ArgumentNullException(nameof(registry));
+            _requirements = requirements ?? throw new ArgumentNullException(nameof(requirements));
+            _side = side;
         }
 
         public AttributeInteractionResult Check(string code, AttributeInteractionContext context)

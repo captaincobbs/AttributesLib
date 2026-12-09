@@ -14,7 +14,7 @@ namespace AttributesLib.Interactions
 
         private AttributeExpression(Func<Func<string, string, bool, bool, decimal>, Random, decimal> evaluate)
         {
-            this._evaluate = evaluate;
+            _evaluate = evaluate;
         }
 
         public static AttributeExpression Parse(JToken expression)

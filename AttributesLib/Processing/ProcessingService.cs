@@ -16,8 +16,8 @@ namespace AttributesLib.Processing
 
         internal ProcessingService(IAttributeTransferService transfers, System.Func<ItemStack, IAttributeStore> getStore)
         {
-            this._transfers = transfers;
-            this._getStore = getStore;
+            _transfers = transfers;
+            _getStore = getStore;
         }
 
         public void Apply(ProcessingContext context)

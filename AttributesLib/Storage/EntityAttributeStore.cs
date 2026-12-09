@@ -16,8 +16,8 @@ namespace AttributesLib.Storage
 
         public EntityAttributeStore(IAttributeRegistry registry, IAttributeSerializerRegistry serializers, Entity entity, AttributeSynchronization synchronization) : base(registry, serializers, () => GetTree(entity, synchronization), () => GetTree(entity, synchronization), AttributeTarget.Entity)
         {
-            this._entity = entity;
-            this._synchronization = synchronization;
+            _entity = entity;
+            _synchronization = synchronization;
         }
 
         private static ITreeAttribute GetTree(Entity entity, AttributeSynchronization synchronization)

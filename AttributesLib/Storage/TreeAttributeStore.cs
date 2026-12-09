@@ -34,9 +34,9 @@ namespace AttributesLib.Storage
 
         protected TreeAttributeStore(IAttributeRegistry registry, IAttributeSerializerRegistry serializers, Func<ITreeAttribute?> readRoot, Func<ITreeAttribute> createRoot, AttributeTarget target) : base(registry)
         {
-            this._readRoot = readRoot;
-            this._createRoot = createRoot;
-            this._serializers = serializers;
+            _readRoot = readRoot;
+            _createRoot = createRoot;
+            _serializers = serializers;
             Target = target;
         }
 

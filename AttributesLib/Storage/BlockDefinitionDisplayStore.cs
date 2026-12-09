@@ -18,7 +18,7 @@ namespace AttributesLib.Storage
         internal BlockDefinitionDisplayStore(IAttributeRegistry registry, IAttributeSerializerRegistry serializers, Block block, ITreeAttribute? snapshot)
             : base(registry, serializers, () => snapshot, () => throw new InvalidOperationException("Display store is read-only."), AttributeTarget.Block)
         {
-            this._block = block;
+            _block = block;
         }
 
         protected override JsonObject? GetDefinitionAttributes() => _block.Attributes;

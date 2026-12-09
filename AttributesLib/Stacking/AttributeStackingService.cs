@@ -19,8 +19,8 @@ namespace AttributesLib.Stacking
 
         internal AttributeStackingService(IAttributeRegistry registry, IAttributeSerializerRegistry serializers)
         {
-            this._registry = registry;
-            this._serializers = serializers;
+            _registry = registry;
+            _serializers = serializers;
         }
 
         internal static bool HasData(ItemStack? stack) => stack?.Attributes?.HasAttribute(ROOT_KEY) == true;

@@ -28,9 +28,9 @@ namespace AttributesLib.Definitions
 
         public JsonAttributeDefinitionLoader(IAttributeRegistry registry, ModRequirementEvaluator requirements, IAttributeDisplayService? displays = null)
         {
-            this._registry = registry;
-            this._requirements = requirements;
-            this._displays = displays;
+            _registry = registry;
+            _requirements = requirements;
+            _displays = displays;
         }
 
         public int Load(string json, string domain, Action<string> warning)

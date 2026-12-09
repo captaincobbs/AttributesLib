@@ -31,9 +31,9 @@ namespace AttributesLib.Interactions
             System.Func<ItemStack, IAttributeStore> createStore, Random random)
         {
             Context = context;
-            this._registry = registry;
-            this._createStore = createStore;
-            this._random = random;
+            _registry = registry;
+            _createStore = createStore;
+            _random = random;
         }
 
         private Entry EntryFor(string target)

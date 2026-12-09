@@ -17,7 +17,7 @@ namespace AttributesLib.Stacking
         {
             _itemClass = destination.Class;
             _itemId = destination.Id;
-            this._result = result?.Clone();
+            _result = result?.Clone();
             _original = destination.Attributes[ROOT_KEY]?.Clone();
         }
 

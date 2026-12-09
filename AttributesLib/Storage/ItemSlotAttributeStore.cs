@@ -15,7 +15,7 @@ namespace AttributesLib.Storage
         public ItemSlotAttributeStore(IAttributeRegistry registry, IAttributeSerializerRegistry serializers, ItemSlot slot)
         : base(registry, serializers, () => slot.Itemstack?.Attributes, () => slot.Itemstack?.Attributes ?? throw new InvalidOperationException("The inventory slot is empty."), AttributeTarget.ItemStack)
         {
-            this._slot = slot;
+            _slot = slot;
         }
 
         protected override void OnChanged(string code) => _slot.MarkDirty();

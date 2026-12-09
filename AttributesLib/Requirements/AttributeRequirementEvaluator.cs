@@ -16,8 +16,8 @@ namespace AttributesLib.Requirements
 
         public AttributeRequirementEvaluator(IAttributeRegistry registry, ModRequirementEvaluator mods)
         {
-            this._registry = registry ?? throw new ArgumentNullException(nameof(registry));
-            this._mods = mods ?? throw new ArgumentNullException(nameof(mods));
+            _registry = registry ?? throw new ArgumentNullException(nameof(registry));
+            _mods = mods ?? throw new ArgumentNullException(nameof(mods));
         }
 
         public void RegisterPredicate(string code, Func<AttributeRequirementContext, JToken?, bool> predicate)

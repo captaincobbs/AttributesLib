@@ -23,8 +23,8 @@ namespace AttributesLib.Processing
 
         internal StructureAttributeService(ICoreAPI api, IAttributesAPI attributes)
         {
-            this._api = api;
-            this._attributes = attributes;
+            _api = api;
+            _attributes = attributes;
         }
 
         public bool TryCollect(MultiblockStructure structure, BlockPos origin, out IReadOnlyList<StructureComponent> components)

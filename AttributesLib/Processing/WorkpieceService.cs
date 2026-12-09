@@ -22,8 +22,8 @@ namespace AttributesLib.Processing
 
         internal WorkpieceService(IAttributeRegistry registry, IProcessingService processing)
         {
-            this._registry = registry;
-            this._processing = processing;
+            _registry = registry;
+            _processing = processing;
         }
 
         public bool HasContributions(ItemStack workpiece) => workpiece.Attributes.HasAttribute(STORAGE_KEY);

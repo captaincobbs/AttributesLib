@@ -11,7 +11,7 @@ namespace AttributesLib.Storage
         protected override JsonObject? GetDefinitionAttributes() => _stack.Collectible?.Attributes;
         public ItemStackAttributeStore(IAttributeRegistry registry, IAttributeSerializerRegistry serializers, ItemStack stack) : base(registry, serializers, stack.Attributes, Definitions.AttributeTarget.ItemStack)
         {
-            this._stack = stack;
+            _stack = stack;
         }
     }
 }

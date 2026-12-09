@@ -13,7 +13,7 @@ namespace AttributesLib.Storage
 
         public CharacterAttributeStore(EntityStats stats)
         {
-            this._stats = stats ?? throw new ArgumentNullException(nameof(stats));
+            _stats = stats ?? throw new ArgumentNullException(nameof(stats));
         }
 
         public float GetEffective(string code)
