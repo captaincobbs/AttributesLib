@@ -38,6 +38,8 @@ namespace AttributesLib.PlayerStats
             new AttributedPatch(typeof(ArmorPenaltyPatch)),
             new AttributedPatch(typeof(ArmorProtectionPatch)),
             new AttributedPatch(typeof(RegenPatch)),
+            new AttributedPatch(typeof(HealthStatusTrackingPatch)),
+            new AttributedPatch(typeof(HealingItemStatusTrackingPatch)),
             new AttributedPatch(typeof(FruitingBushCuttingPatch)),
             new AttributedPatch(typeof(FruitingBushCuttingGrowthPatch)),
             new RegisteredPatch(nameof(GatheringTraitPatch), GatheringTraitPatch.Register),

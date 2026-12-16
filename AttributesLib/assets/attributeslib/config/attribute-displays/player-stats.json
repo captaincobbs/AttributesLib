@@ -1,0 +1,2789 @@
+[
+  {
+    "attribute": "acidResistance",
+    "name": "attributeslib:attribute-name-acid-resistance",
+    "format": "SignedPercentage",
+    "totalFormat": "Percentage",
+    "precision": 0,
+    "roundingMethod": "Truncate",
+    "traitTextTemplate": "attributeslib:trait-template-default",
+    "valueOffset": -1
+  },
+  {
+    "attribute": "animalAllYield",
+    "name": "attributeslib:attribute-name-animal-all-yield",
+    "format": "SignedPercentage",
+    "totalFormat": "Percentage",
+    "precision": 2,
+    "roundingMethod": "Truncate",
+    "traitTextTemplate": "attributeslib:trait-template-default"
+  },
+  {
+    "attribute": "animalAllYieldMul",
+    "name": "attributeslib:attribute-name-animal-all-yield-mul",
+    "format": "SignedPercentage",
+    "totalFormat": "Percentage",
+    "precision": 2,
+    "roundingMethod": "Truncate",
+    "traitTextTemplate": "attributeslib:trait-template-default"
+  },
+  {
+    "attribute": "animalBoneYield",
+    "name": "attributeslib:attribute-name-animal-bone-yield",
+    "format": "SignedPercentage",
+    "totalFormat": "Percentage",
+    "precision": 2,
+    "roundingMethod": "Truncate",
+    "traitTextTemplate": "attributeslib:trait-template-default"
+  },
+  {
+    "attribute": "animalBoneYieldMul",
+    "name": "attributeslib:attribute-name-animal-bone-yield-mul",
+    "format": "SignedPercentage",
+    "totalFormat": "Percentage",
+    "precision": 2,
+    "roundingMethod": "Truncate",
+    "traitTextTemplate": "attributeslib:trait-template-default"
+  },
+  {
+    "attribute": "animalFatYield",
+    "name": "attributeslib:attribute-name-animal-fat-yield",
+    "format": "SignedPercentage",
+    "totalFormat": "Percentage",
+    "precision": 2,
+    "roundingMethod": "Truncate",
+    "traitTextTemplate": "attributeslib:trait-template-default"
+  },
+  {
+    "attribute": "animalFatYieldMul",
+    "name": "attributeslib:attribute-name-animal-fat-yield-mul",
+    "format": "SignedPercentage",
+    "totalFormat": "Percentage",
+    "precision": 2,
+    "roundingMethod": "Truncate",
+    "traitTextTemplate": "attributeslib:trait-template-default"
+  },
+  {
+    "attribute": "animalHarvestingTime",
+    "name": "attributeslib:attribute-name-animal-harvesting-time",
+    "format": "SignedPercentage",
+    "totalFormat": "Percentage",
+    "precision": 2,
+    "roundingMethod": "Truncate",
+    "traitTextTemplate": "attributeslib:trait-template-default"
+  },
+  {
+    "attribute": "animalHideYield",
+    "name": "attributeslib:attribute-name-animal-hide-yield",
+    "format": "SignedPercentage",
+    "totalFormat": "Percentage",
+    "precision": 2,
+    "roundingMethod": "Truncate",
+    "traitTextTemplate": "attributeslib:trait-template-default"
+  },
+  {
+    "attribute": "animalHideYieldMul",
+    "name": "attributeslib:attribute-name-animal-hide-yield-mul",
+    "format": "SignedPercentage",
+    "totalFormat": "Percentage",
+    "precision": 2,
+    "roundingMethod": "Truncate",
+    "traitTextTemplate": "attributeslib:trait-template-default"
+  },
+  {
+    "attribute": "animalInventoryMultiplier",
+    "name": "attributeslib:attribute-name-animal-inventory-multiplier",
+    "format": "SignedPercentage",
+    "totalFormat": "Percentage",
+    "precision": 2,
+    "roundingMethod": "Truncate",
+    "traitTextTemplate": "attributeslib:trait-template-default"
+  },
+  {
+    "attribute": "animalLootDropRate",
+    "name": "attributeslib:attribute-name-animal-loot-drop-rate",
+    "format": "SignedPercentage",
+    "totalFormat": "Percentage",
+    "precision": 2,
+    "roundingMethod": "Truncate",
+    "traitTextTemplate": "attributeslib:trait-template-default"
+  },
+  {
+    "attribute": "animalMeatYield",
+    "name": "attributeslib:attribute-name-animal-meat-yield",
+    "format": "SignedPercentage",
+    "totalFormat": "Percentage",
+    "precision": 2,
+    "roundingMethod": "Truncate",
+    "traitTextTemplate": "attributeslib:trait-template-default"
+  },
+  {
+    "attribute": "animalMeatYieldMul",
+    "name": "attributeslib:attribute-name-animal-meat-yield-mul",
+    "format": "SignedPercentage",
+    "totalFormat": "Percentage",
+    "precision": 2,
+    "roundingMethod": "Truncate",
+    "traitTextTemplate": "attributeslib:trait-template-default"
+  },
+  {
+    "attribute": "animalResistance",
+    "name": "attributeslib:attribute-name-animal-resistance",
+    "format": "SignedPercentage",
+    "totalFormat": "Percentage",
+    "precision": 2,
+    "roundingMethod": "Truncate",
+    "traitTextTemplate": "attributeslib:trait-template-default",
+    "valueOffset": -1
+  },
+  {
+    "attribute": "animalsDamage",
+    "name": "attributeslib:attribute-name-animals-damage",
+    "format": "SignedPercentage",
+    "totalFormat": "Percentage",
+    "precision": 2,
+    "roundingMethod": "Truncate",
+    "traitTextTemplate": "attributeslib:trait-template-default"
+  },
+  {
+    "attribute": "animalSeekingRange",
+    "name": "attributeslib:attribute-name-animal-seeking-range",
+    "format": "SignedPercentage",
+    "totalFormat": "Percentage",
+    "precision": 2,
+    "roundingMethod": "Truncate",
+    "traitTextTemplate": "attributeslib:trait-template-default"
+  },
+  {
+    "attribute": "armorDurabilityLoss",
+    "name": "attributeslib:attribute-name-armor-durability-loss",
+    "format": "SignedPercentage",
+    "totalFormat": "Percentage",
+    "precision": 2,
+    "roundingMethod": "Truncate",
+    "traitTextTemplate": "attributeslib:trait-template-default"
+  },
+  {
+    "attribute": "armorFlatProtection",
+    "name": "attributeslib:attribute-name-armor-flat-protection",
+    "format": "SignedPercentage",
+    "totalFormat": "Percentage",
+    "precision": 2,
+    "roundingMethod": "Truncate",
+    "traitTextTemplate": "attributeslib:trait-template-default"
+  },
+  {
+    "attribute": "armorHealingAffectedness",
+    "name": "attributeslib:attribute-name-armor-healing-affectedness",
+    "format": "SignedPercentage",
+    "totalFormat": "Percentage",
+    "precision": 2,
+    "roundingMethod": "Truncate",
+    "traitTextTemplate": "attributeslib:trait-template-default",
+    "showInStatusPanel": false
+  },
+  {
+    "attribute": "armorHungerAffectedness",
+    "name": "attributeslib:attribute-name-armor-hunger-affectedness",
+    "format": "SignedPercentage",
+    "totalFormat": "Percentage",
+    "precision": 2,
+    "roundingMethod": "Truncate",
+    "traitTextTemplate": "attributeslib:trait-template-default",
+    "showInStatusPanel": false
+  },
+  {
+    "attribute": "armorProtection",
+    "name": "attributeslib:attribute-name-armor-protection",
+    "format": "SignedPercentage",
+    "totalFormat": "Percentage",
+    "precision": 2,
+    "roundingMethod": "Truncate",
+    "traitTextTemplate": "attributeslib:trait-template-default"
+  },
+  {
+    "attribute": "armorRangedAffectedness",
+    "name": "attributeslib:attribute-name-armor-ranged-affectedness",
+    "format": "SignedPercentage",
+    "totalFormat": "Percentage",
+    "precision": 2,
+    "roundingMethod": "Truncate",
+    "traitTextTemplate": "attributeslib:trait-template-default",
+    "showInStatusPanel": false
+  },
+  {
+    "attribute": "armorWalkSpeedAffectedness",
+    "name": "attributeslib:attribute-name-armor-walk-speed-affectedness",
+    "format": "SignedPercentage",
+    "totalFormat": "Percentage",
+    "precision": 2,
+    "roundingMethod": "Truncate",
+    "traitTextTemplate": "attributeslib:trait-template-default",
+    "showInStatusPanel": false
+  },
+  {
+    "attribute": "arrowBreakChance",
+    "name": "attributeslib:attribute-name-arrow-break-chance",
+    "format": "SignedPercentage",
+    "totalFormat": "Percentage",
+    "precision": 2,
+    "roundingMethod": "Truncate",
+    "traitTextTemplate": "attributeslib:trait-template-default"
+  },
+  {
+    "attribute": "axeDurabilityLoss",
+    "name": "attributeslib:attribute-name-axe-durability-loss",
+    "format": "SignedPercentage",
+    "totalFormat": "Percentage",
+    "precision": 2,
+    "roundingMethod": "Truncate",
+    "traitTextTemplate": "attributeslib:trait-template-default"
+  },
+  {
+    "attribute": "axeReach",
+    "name": "attributeslib:attribute-name-axe-reach",
+    "format": "SignedNumber",
+    "totalFormat": "Number",
+    "precision": 2,
+    "roundingMethod": "Truncate",
+    "traitTextTemplate": "attributeslib:trait-template-default",
+    "valueOffset": -1
+  },
+  {
+    "attribute": "axeSpeedMul",
+    "name": "attributeslib:attribute-name-axe-speed-mul",
+    "format": "SignedPercentage",
+    "totalFormat": "Percentage",
+    "precision": 2,
+    "roundingMethod": "Truncate",
+    "traitTextTemplate": "attributeslib:trait-template-default"
+  },
+  {
+    "attribute": "backpackInventoryMultiplier",
+    "name": "attributeslib:attribute-name-backpack-inventory-multiplier",
+    "format": "SignedPercentage",
+    "totalFormat": "Percentage",
+    "precision": 2,
+    "roundingMethod": "Truncate",
+    "traitTextTemplate": "attributeslib:trait-template-default"
+  },
+  {
+    "attribute": "bareHandDamage",
+    "name": "attributeslib:attribute-name-bare-hand-damage",
+    "format": "SignedPercentage",
+    "totalFormat": "Percentage",
+    "precision": 2,
+    "roundingMethod": "Truncate",
+    "traitTextTemplate": "attributeslib:trait-template-default"
+  },
+  {
+    "attribute": "basicFoodSatiety",
+    "name": "attributeslib:attribute-name-basic-food-satiety",
+    "format": "SignedPercentage",
+    "totalFormat": "Percentage",
+    "precision": 2,
+    "roundingMethod": "Truncate",
+    "traitTextTemplate": "attributeslib:trait-template-default"
+  },
+  {
+    "attribute": "beeResistance",
+    "name": "attributeslib:attribute-name-bee-resistance",
+    "format": "SignedPercentage",
+    "totalFormat": "Percentage",
+    "precision": 2,
+    "roundingMethod": "Truncate",
+    "traitTextTemplate": "attributeslib:trait-template-default",
+    "valueOffset": -1
+  },
+  {
+    "attribute": "berryYieldMul",
+    "name": "attributeslib:attribute-name-berry-yield-mul",
+    "format": "SignedPercentage",
+    "totalFormat": "Percentage",
+    "precision": 2,
+    "roundingMethod": "Truncate",
+    "traitTextTemplate": "attributeslib:trait-template-default"
+  },
+  {
+    "attribute": "bladeDamage",
+    "name": "attributeslib:attribute-name-blade-damage",
+    "format": "SignedPercentage",
+    "totalFormat": "Percentage",
+    "precision": 2,
+    "roundingMethod": "Truncate",
+    "traitTextTemplate": "attributeslib:trait-template-default"
+  },
+  {
+    "attribute": "bladeDurabilityLoss",
+    "name": "attributeslib:attribute-name-blade-durability-loss",
+    "format": "SignedPercentage",
+    "totalFormat": "Percentage",
+    "precision": 2,
+    "roundingMethod": "Truncate",
+    "traitTextTemplate": "attributeslib:trait-template-default"
+  },
+  {
+    "attribute": "bloomeryAmountMul",
+    "name": "attributeslib:attribute-name-bloomery-amount-mul",
+    "format": "SignedPercentage",
+    "totalFormat": "Percentage",
+    "precision": 2,
+    "roundingMethod": "Truncate",
+    "traitTextTemplate": "attributeslib:trait-template-default"
+  },
+  {
+    "attribute": "bloomeryFuelEfficiency",
+    "name": "attributeslib:attribute-name-bloomery-fuel-efficiency",
+    "format": "SignedPercentage",
+    "totalFormat": "Percentage",
+    "precision": 2,
+    "roundingMethod": "Truncate",
+    "traitTextTemplate": "attributeslib:trait-template-default"
+  },
+  {
+    "attribute": "bloomeryRecoveryAmount",
+    "name": "attributeslib:attribute-name-bloomery-recovery-amount",
+    "format": "SignedPercentage",
+    "totalFormat": "Percentage",
+    "precision": 2,
+    "roundingMethod": "Truncate",
+    "traitTextTemplate": "attributeslib:trait-template-default"
+  },
+  {
+    "attribute": "bloomerySpeedMul",
+    "name": "attributeslib:attribute-name-bloomery-speed-mul",
+    "format": "SignedPercentage",
+    "totalFormat": "Percentage",
+    "precision": 2,
+    "roundingMethod": "Truncate",
+    "traitTextTemplate": "attributeslib:trait-template-default"
+  },
+  {
+    "attribute": "bludgeoningResistance",
+    "name": "attributeslib:attribute-name-bludgeoning-resistance",
+    "format": "SignedPercentage",
+    "totalFormat": "Percentage",
+    "precision": 2,
+    "roundingMethod": "Truncate",
+    "traitTextTemplate": "attributeslib:trait-template-default",
+    "valueOffset": -1
+  },
+  {
+    "attribute": "boardProductionMultiplier",
+    "name": "attributeslib:attribute-name-board-production-multiplier",
+    "format": "SignedPercentage",
+    "totalFormat": "Percentage",
+    "precision": 2,
+    "roundingMethod": "Truncate",
+    "traitTextTemplate": "attributeslib:trait-template-default"
+  },
+  {
+    "attribute": "boardYieldMul",
+    "name": "attributeslib:attribute-name-board-yield-mul",
+    "format": "SignedPercentage",
+    "totalFormat": "Percentage",
+    "precision": 2,
+    "roundingMethod": "Truncate",
+    "traitTextTemplate": "attributeslib:trait-template-default"
+  },
+  {
+    "attribute": "boatSpeed",
+    "name": "attributeslib:attribute-name-boat-speed",
+    "format": "SignedPercentage",
+    "totalFormat": "Percentage",
+    "precision": 2,
+    "roundingMethod": "Truncate",
+    "traitTextTemplate": "attributeslib:trait-template-default"
+  },
+  {
+    "attribute": "bowDrawingStrength",
+    "name": "attributeslib:attribute-name-bow-drawing-strength",
+    "format": "SignedPercentage",
+    "totalFormat": "Percentage",
+    "precision": 2,
+    "roundingMethod": "Truncate",
+    "traitTextTemplate": "attributeslib:trait-template-default"
+  },
+  {
+    "attribute": "bowDrawSpeed",
+    "name": "attributeslib:attribute-name-bow-draw-speed",
+    "format": "SignedPercentage",
+    "totalFormat": "Percentage",
+    "precision": 2,
+    "roundingMethod": "Truncate",
+    "traitTextTemplate": "attributeslib:trait-template-default"
+  },
+  {
+    "attribute": "bowDurabilityLoss",
+    "name": "attributeslib:attribute-name-bow-durability-loss",
+    "format": "SignedPercentage",
+    "totalFormat": "Percentage",
+    "precision": 2,
+    "roundingMethod": "Truncate",
+    "traitTextTemplate": "attributeslib:trait-template-default"
+  },
+  {
+    "attribute": "breathCapacity",
+    "name": "attributeslib:attribute-name-breath-capacity",
+    "format": "SignedNumber",
+    "totalFormat": "Number",
+    "precision": 2,
+    "roundingMethod": "Truncate",
+    "traitTextTemplate": "attributeslib:trait-template-default"
+  },
+  {
+    "attribute": "butcherBonus",
+    "name": "attributeslib:attribute-name-butcher-bonus",
+    "format": "SignedPercentage",
+    "totalFormat": "Percentage",
+    "precision": 2,
+    "roundingMethod": "Truncate",
+    "traitTextTemplate": "attributeslib:trait-template-default"
+  },
+  {
+    "attribute": "butcherSpeedMul",
+    "name": "attributeslib:attribute-name-butcher-speed-mul",
+    "format": "SignedPercentage",
+    "totalFormat": "Percentage",
+    "precision": 2,
+    "roundingMethod": "Truncate",
+    "traitTextTemplate": "attributeslib:trait-template-default"
+  },
+  {
+    "attribute": "canCraftHotItems",
+    "name": "attributeslib:attribute-name-can-craft-hot-items",
+    "format": "Boolean",
+    "totalFormat": "Boolean",
+    "precision": 2,
+    "roundingMethod": "Truncate",
+    "traitTextTemplate": "attributeslib:trait-template-can-craft-hot-items",
+    "showInStatusPanel": false
+  },
+  {
+    "attribute": "canHoldHotItems",
+    "name": "attributeslib:attribute-name-can-hold-hot-items",
+    "format": "Boolean",
+    "totalFormat": "Boolean",
+    "precision": 2,
+    "roundingMethod": "Truncate",
+    "traitTextTemplate": "attributeslib:trait-template-can-hold-hot-items",
+    "showInStatusPanel": false
+  },
+  {
+    "attribute": "canMerchantRelation",
+    "name": "attributeslib:attribute-name-can-merchant-relation",
+    "format": "Boolean",
+    "totalFormat": "Boolean",
+    "precision": 2,
+    "roundingMethod": "Truncate",
+    "traitTextTemplate": "attributeslib:trait-template-can-merchant-relation",
+    "showInStatusPanel": false
+  },
+  {
+    "attribute": "canSalvageMetal",
+    "name": "attributeslib:attribute-name-can-salvage-metal",
+    "format": "Boolean",
+    "totalFormat": "Boolean",
+    "precision": 2,
+    "roundingMethod": "Truncate",
+    "traitTextTemplate": "attributeslib:trait-template-can-salvage-metal",
+    "showInStatusPanel": false
+  },
+  {
+    "attribute": "carcassDrainRate",
+    "name": "attributeslib:attribute-name-carcass-drain-rate",
+    "format": "SignedPercentage",
+    "totalFormat": "Percentage",
+    "precision": 2,
+    "roundingMethod": "Truncate",
+    "traitTextTemplate": "attributeslib:trait-template-default"
+  },
+  {
+    "attribute": "charcoalYieldMul",
+    "name": "attributeslib:attribute-name-charcoal-yield-mul",
+    "format": "SignedPercentage",
+    "totalFormat": "Percentage",
+    "precision": 2,
+    "roundingMethod": "Truncate",
+    "traitTextTemplate": "attributeslib:trait-template-default"
+  },
+  {
+    "attribute": "chiselDurabilityLoss",
+    "name": "attributeslib:attribute-name-chisel-durability-loss",
+    "format": "SignedPercentage",
+    "totalFormat": "Percentage",
+    "precision": 2,
+    "roundingMethod": "Truncate",
+    "traitTextTemplate": "attributeslib:trait-template-default"
+  },
+  {
+    "attribute": "chiselExtraVoxels",
+    "name": "attributeslib:attribute-name-chisel-extra-voxels",
+    "format": "SignedNumber",
+    "totalFormat": "Number",
+    "precision": 2,
+    "roundingMethod": "Truncate",
+    "traitTextTemplate": "attributeslib:trait-template-default"
+  },
+  {
+    "attribute": "chiselReach",
+    "name": "attributeslib:attribute-name-chisel-reach",
+    "format": "SignedNumber",
+    "totalFormat": "Number",
+    "precision": 2,
+    "roundingMethod": "Truncate",
+    "traitTextTemplate": "attributeslib:trait-template-default",
+    "valueOffset": -1
+  },
+  {
+    "attribute": "chiselSpeedMul",
+    "name": "attributeslib:attribute-name-chisel-speed-mul",
+    "format": "SignedPercentage",
+    "totalFormat": "Percentage",
+    "precision": 2,
+    "roundingMethod": "Truncate",
+    "traitTextTemplate": "attributeslib:trait-template-default"
+  },
+  {
+    "attribute": "clayBrushSize",
+    "name": "attributeslib:attribute-name-clay-brush-size",
+    "format": "SignedNumber",
+    "totalFormat": "Number",
+    "precision": 2,
+    "roundingMethod": "Truncate",
+    "traitTextTemplate": "attributeslib:trait-template-clay-brush-size"
+  },
+  {
+    "attribute": "clayformingPoints",
+    "name": "attributeslib:attribute-name-clayforming-points",
+    "format": "SignedNumber",
+    "totalFormat": "Number",
+    "precision": 2,
+    "roundingMethod": "Truncate",
+    "valueOffset": -1,
+    "traitTextTemplate": "attributeslib:trait-template-default"
+  },
+  {
+    "attribute": "clayFormingSpeedMul",
+    "name": "attributeslib:attribute-name-clay-forming-speed-mul",
+    "format": "SignedPercentage",
+    "totalFormat": "Percentage",
+    "precision": 2,
+    "roundingMethod": "Truncate",
+    "traitTextTemplate": "attributeslib:trait-template-default"
+  },
+  {
+    "attribute": "clayRecovery",
+    "name": "attributeslib:attribute-name-clay-recovery",
+    "format": "Boolean",
+    "totalFormat": "Boolean",
+    "precision": 2,
+    "roundingMethod": "Truncate",
+    "traitTextTemplate": "attributeslib:trait-template-clay-recovery"
+  },
+  {
+    "attribute": "clayYieldMul",
+    "name": "attributeslib:attribute-name-clay-yield-mul",
+    "format": "SignedPercentage",
+    "totalFormat": "Percentage",
+    "precision": 2,
+    "roundingMethod": "Truncate",
+    "traitTextTemplate": "attributeslib:trait-template-default"
+  },
+  {
+    "attribute": "clothesPaintMul",
+    "name": "attributeslib:attribute-name-clothes-paint-mul",
+    "format": "SignedPercentage",
+    "totalFormat": "Percentage",
+    "precision": 2,
+    "roundingMethod": "Truncate",
+    "traitTextTemplate": "attributeslib:trait-template-default"
+  },
+  {
+    "attribute": "clothesProfessionBonus",
+    "name": "attributeslib:attribute-name-clothes-profession-bonus",
+    "format": "Boolean",
+    "totalFormat": "Boolean",
+    "precision": 2,
+    "roundingMethod": "Truncate",
+    "traitTextTemplate": "attributeslib:trait-template-clothes-profession-bonus",
+    "showInStatusPanel": false
+  },
+  {
+    "attribute": "clothingDurabilityLoss",
+    "name": "attributeslib:attribute-name-clothing-durability-loss",
+    "format": "SignedPercentage",
+    "totalFormat": "Percentage",
+    "precision": 2,
+    "roundingMethod": "Truncate",
+    "traitTextTemplate": "attributeslib:trait-template-default"
+  },
+  {
+    "attribute": "clothingRepairEfficiency",
+    "name": "attributeslib:attribute-name-clothing-repair-efficiency",
+    "format": "SignedPercentage",
+    "totalFormat": "Percentage",
+    "precision": 2,
+    "roundingMethod": "Truncate",
+    "traitTextTemplate": "attributeslib:trait-template-default"
+  },
+  {
+    "attribute": "clubDamage",
+    "name": "attributeslib:attribute-name-club-damage",
+    "format": "SignedPercentage",
+    "totalFormat": "Percentage",
+    "precision": 2,
+    "roundingMethod": "Truncate",
+    "traitTextTemplate": "attributeslib:trait-template-default"
+  },
+  {
+    "attribute": "clubDurabilityLoss",
+    "name": "attributeslib:attribute-name-club-durability-loss",
+    "format": "SignedPercentage",
+    "totalFormat": "Percentage",
+    "precision": 2,
+    "roundingMethod": "Truncate",
+    "traitTextTemplate": "attributeslib:trait-template-default"
+  },
+  {
+    "attribute": "coatingDuration",
+    "name": "attributeslib:attribute-name-coating-duration",
+    "format": "SignedNumber",
+    "totalFormat": "Number",
+    "precision": 2,
+    "roundingMethod": "Truncate",
+    "traitTextTemplate": "attributeslib:trait-template-default"
+  },
+  {
+    "attribute": "coatRaw",
+    "name": "attributeslib:attribute-name-coat-raw",
+    "format": "Boolean",
+    "totalFormat": "Boolean",
+    "precision": 2,
+    "roundingMethod": "Truncate",
+    "traitTextTemplate": "attributeslib:trait-template-coat-raw"
+  },
+  {
+    "attribute": "coldTemperatureRange",
+    "name": "attributeslib:attribute-name-cold-temperature-range",
+    "format": "SignedNumber",
+    "totalFormat": "Number",
+    "precision": 2,
+    "roundingMethod": "Truncate",
+    "traitTextTemplate": "attributeslib:trait-template-default",
+    "unit": "°C"
+  },
+  {
+    "attribute": "crockFreshness",
+    "name": "attributeslib:attribute-name-crock-freshness",
+    "format": "SignedPercentage",
+    "totalFormat": "Percentage",
+    "precision": 2,
+    "roundingMethod": "Truncate",
+    "traitTextTemplate": "attributeslib:trait-template-default"
+  },
+  {
+    "attribute": "cropDropRate",
+    "name": "attributeslib:attribute-name-crop-drop-rate",
+    "format": "SignedPercentage",
+    "totalFormat": "Percentage",
+    "precision": 2,
+    "roundingMethod": "Truncate",
+    "traitTextTemplate": "attributeslib:trait-template-default"
+  },
+  {
+    "attribute": "crushingResistance",
+    "name": "attributeslib:attribute-name-crushing-resistance",
+    "format": "SignedPercentage",
+    "totalFormat": "Percentage",
+    "precision": 2,
+    "roundingMethod": "Truncate",
+    "traitTextTemplate": "attributeslib:trait-template-default",
+    "valueOffset": -1
+  },
+  {
+    "attribute": "cuttingGrowthRate",
+    "name": "attributeslib:attribute-name-cutting-growth-rate",
+    "format": "SignedPercentage",
+    "totalFormat": "Percentage",
+    "precision": 2,
+    "roundingMethod": "Truncate",
+    "traitTextTemplate": "attributeslib:trait-template-default"
+  },
+  {
+    "attribute": "cuttingSpoilageRate",
+    "name": "attributeslib:attribute-name-cutting-spoilage-rate",
+    "format": "SignedPercentage",
+    "totalFormat": "Percentage",
+    "precision": 2,
+    "roundingMethod": "Truncate",
+    "traitTextTemplate": "attributeslib:trait-template-default"
+  },
+  {
+    "attribute": "cuttingYieldMul",
+    "name": "attributeslib:attribute-name-cutting-yield-mul",
+    "format": "SignedPercentage",
+    "totalFormat": "Percentage",
+    "precision": 2,
+    "roundingMethod": "Truncate",
+    "traitTextTemplate": "attributeslib:trait-template-default"
+  },
+  {
+    "attribute": "damageResistance",
+    "name": "attributeslib:attribute-name-damage-resistance",
+    "format": "SignedPercentage",
+    "totalFormat": "Percentage",
+    "precision": 2,
+    "roundingMethod": "Truncate",
+    "traitTextTemplate": "attributeslib:trait-template-default",
+    "valueOffset": -1
+  },
+  {
+    "attribute": "darkvisionStrength",
+    "name": "attributeslib:attribute-name-darkvision-strength",
+    "format": "SignedNumber",
+    "totalFormat": "Number",
+    "precision": 2,
+    "roundingMethod": "Truncate",
+    "traitTextTemplate": "attributeslib:trait-template-default"
+  },
+  {
+    "attribute": "debarkingSpeedMul",
+    "name": "attributeslib:attribute-name-debarking-speed-mul",
+    "format": "SignedPercentage",
+    "totalFormat": "Percentage",
+    "precision": 2,
+    "roundingMethod": "Truncate",
+    "traitTextTemplate": "attributeslib:trait-template-default"
+  },
+  {
+    "attribute": "dismantleFurniture",
+    "name": "attributeslib:attribute-name-dismantle-furniture",
+    "format": "Boolean",
+    "totalFormat": "Boolean",
+    "precision": 2,
+    "roundingMethod": "Truncate",
+    "traitTextTemplate": "attributeslib:trait-template-dismantle-furniture",
+    "showInStatusPanel": false
+  },
+  {
+    "attribute": "domesticatedAnimalNoFlee",
+    "name": "attributeslib:attribute-name-domesticated-animal-no-flee",
+    "format": "Boolean",
+    "totalFormat": "Boolean",
+    "precision": 2,
+    "roundingMethod": "Truncate",
+    "traitTextTemplate": "attributeslib:trait-template-domesticated-animal-no-flee"
+  },
+  {
+    "attribute": "dryingSpeedMul",
+    "name": "attributeslib:attribute-name-drying-speed-mul",
+    "format": "SignedPercentage",
+    "totalFormat": "Percentage",
+    "precision": 2,
+    "roundingMethod": "Truncate",
+    "traitTextTemplate": "attributeslib:trait-template-default"
+  },
+  {
+    "attribute": "eatReagents",
+    "name": "attributeslib:attribute-name-eat-reagents",
+    "format": "Boolean",
+    "totalFormat": "Boolean",
+    "precision": 2,
+    "roundingMethod": "Truncate",
+    "traitTextTemplate": "attributeslib:trait-template-eat-reagents"
+  },
+  {
+    "attribute": "eggYieldMul",
+    "name": "attributeslib:attribute-name-egg-yield-mul",
+    "format": "SignedPercentage",
+    "totalFormat": "Percentage",
+    "precision": 2,
+    "roundingMethod": "Truncate",
+    "traitTextTemplate": "attributeslib:trait-template-default"
+  },
+  {
+    "attribute": "electricityResistance",
+    "name": "attributeslib:attribute-name-electricity-resistance",
+    "format": "SignedPercentage",
+    "totalFormat": "Percentage",
+    "precision": 2,
+    "roundingMethod": "Truncate",
+    "traitTextTemplate": "attributeslib:trait-template-default",
+    "valueOffset": -1
+  },
+  {
+    "attribute": "environmentStabilityChange",
+    "name": "attributeslib:attribute-name-environment-stability-change",
+    "format": "SignedNumber",
+    "totalFormat": "Number",
+    "precision": 2,
+    "roundingMethod": "Truncate",
+    "traitTextTemplate": "attributeslib:trait-template-default"
+  },
+  {
+    "attribute": "environmentStabilityResistance",
+    "name": "attributeslib:attribute-name-environment-stability-resistance",
+    "format": "SignedPercentage",
+    "totalFormat": "Percentage",
+    "precision": 2,
+    "roundingMethod": "Truncate",
+    "traitTextTemplate": "attributeslib:trait-template-default"
+  },
+  {
+    "attribute": "extraTemperingDurability",
+    "name": "attributeslib:attribute-name-extra-tempering-durability",
+    "format": "SignedPercentage",
+    "totalFormat": "Percentage",
+    "precision": 2,
+    "roundingMethod": "Truncate",
+    "traitTextTemplate": "attributeslib:trait-template-default"
+  },
+  {
+    "attribute": "fallDamageResistance",
+    "name": "attributeslib:attribute-name-fall-damage-resistance",
+    "format": "SignedPercentage",
+    "totalFormat": "Percentage",
+    "precision": 2,
+    "roundingMethod": "Truncate",
+    "traitTextTemplate": "attributeslib:trait-template-default",
+    "valueOffset": -1
+  },
+  {
+    "attribute": "fallingBlockResistance",
+    "name": "attributeslib:attribute-name-falling-block-resistance",
+    "format": "SignedPercentage",
+    "totalFormat": "Percentage",
+    "precision": 2,
+    "roundingMethod": "Truncate",
+    "traitTextTemplate": "attributeslib:trait-template-default",
+    "valueOffset": -1
+  },
+  {
+    "attribute": "fertilizerEfficiency",
+    "name": "attributeslib:attribute-name-fertilizer-efficiency",
+    "format": "SignedPercentage",
+    "totalFormat": "Percentage",
+    "precision": 2,
+    "roundingMethod": "Truncate",
+    "traitTextTemplate": "attributeslib:trait-template-fertilizer-efficiency"
+  },
+  {
+    "attribute": "fireclayBrickBloomeryBreakReduction",
+    "name": "attributeslib:attribute-name-fireclay-brick-bloomery-break-reduction",
+    "format": "SignedPercentage",
+    "totalFormat": "Percentage",
+    "precision": 2,
+    "roundingMethod": "Truncate",
+    "traitTextTemplate": "attributeslib:trait-template-fireclay-brick-bloomery-break-reduction"
+  },
+  {
+    "attribute": "fireResistance",
+    "name": "attributeslib:attribute-name-fire-resistance",
+    "format": "SignedPercentage",
+    "totalFormat": "Percentage",
+    "precision": 2,
+    "roundingMethod": "Truncate",
+    "traitTextTemplate": "attributeslib:trait-template-default",
+    "valueOffset": -1
+  },
+  {
+    "attribute": "fishingDurabilityLoss",
+    "name": "attributeslib:attribute-name-fishing-durability-loss",
+    "format": "SignedPercentage",
+    "totalFormat": "Percentage",
+    "precision": 2,
+    "roundingMethod": "Truncate",
+    "traitTextTemplate": "attributeslib:trait-template-default"
+  },
+  {
+    "attribute": "fishingReach",
+    "name": "attributeslib:attribute-name-fishing-reach",
+    "format": "SignedNumber",
+    "totalFormat": "Number",
+    "precision": 2,
+    "roundingMethod": "Truncate",
+    "traitTextTemplate": "attributeslib:trait-template-default",
+    "valueOffset": -1
+  },
+  {
+    "attribute": "fishingSpeedMul",
+    "name": "attributeslib:attribute-name-fishing-speed-mul",
+    "format": "SignedPercentage",
+    "totalFormat": "Percentage",
+    "precision": 2,
+    "roundingMethod": "Truncate",
+    "traitTextTemplate": "attributeslib:trait-template-default"
+  },
+  {
+    "attribute": "fishMeatYield",
+    "name": "attributeslib:attribute-name-fish-meat-yield",
+    "format": "SignedPercentage",
+    "totalFormat": "Percentage",
+    "precision": 2,
+    "roundingMethod": "Truncate",
+    "traitTextTemplate": "attributeslib:trait-template-default"
+  },
+  {
+    "attribute": "fishmeatYieldMul",
+    "name": "cobbsclasses:attribute-name-fish-meat-yield-mul",
+    "format": "SignedPercentage",
+    "totalFormat": "Percentage",
+    "precision": 2,
+    "roundingMethod": "Truncate",
+    "traitTextTemplate": "cobbsclasses:trait-template-fish-meat-yield-mul"
+  },
+  {
+    "attribute": "fishTrapSpeedMul",
+    "name": "attributeslib:attribute-name-fish-trap-speed-mul",
+    "format": "SignedPercentage",
+    "totalFormat": "Percentage",
+    "precision": 2,
+    "roundingMethod": "Truncate",
+    "traitTextTemplate": "attributeslib:trait-template-default"
+  },
+  {
+    "attribute": "flowerYieldMul",
+    "name": "attributeslib:attribute-name-flower-yield-mul",
+    "format": "SignedPercentage",
+    "totalFormat": "Percentage",
+    "precision": 2,
+    "roundingMethod": "Truncate",
+    "traitTextTemplate": "attributeslib:trait-template-default"
+  },
+  {
+    "attribute": "foodBuffRate",
+    "name": "attributeslib:attribute-name-food-buff-rate",
+    "format": "SignedPercentage",
+    "totalFormat": "Percentage",
+    "precision": 2,
+    "roundingMethod": "Truncate",
+    "traitTextTemplate": "attributeslib:trait-template-default"
+  },
+  {
+    "attribute": "foodDecayRate",
+    "name": "attributeslib:attribute-name-food-decay-rate",
+    "format": "SignedPercentage",
+    "totalFormat": "Percentage",
+    "precision": 2,
+    "roundingMethod": "Truncate",
+    "traitTextTemplate": "attributeslib:trait-template-default"
+  },
+  {
+    "attribute": "foodExtraServings",
+    "name": "attributeslib:attribute-name-food-extra-servings",
+    "format": "SignedNumber",
+    "totalFormat": "Number",
+    "precision": 2,
+    "roundingMethod": "Truncate",
+    "traitTextTemplate": "attributeslib:trait-template-default"
+  },
+  {
+    "attribute": "frostResistance",
+    "name": "attributeslib:attribute-name-frost-resistance",
+    "format": "SignedPercentage",
+    "totalFormat": "Percentage",
+    "precision": 2,
+    "roundingMethod": "Truncate",
+    "traitTextTemplate": "attributeslib:trait-template-default",
+    "valueOffset": -1
+  },
+  {
+    "attribute": "fruitYieldMul",
+    "name": "attributeslib:attribute-name-fruit-yield-mul",
+    "format": "SignedPercentage",
+    "totalFormat": "Percentage",
+    "precision": 2,
+    "roundingMethod": "Truncate",
+    "traitTextTemplate": "attributeslib:trait-template-default"
+  },
+  {
+    "attribute": "glassworkingSpeedMul",
+    "name": "attributeslib:attribute-name-glassworking-speed-mul",
+    "format": "SignedPercentage",
+    "totalFormat": "Percentage",
+    "precision": 2,
+    "roundingMethod": "Truncate",
+    "traitTextTemplate": "attributeslib:trait-template-default"
+  },
+  {
+    "attribute": "globalDamage",
+    "name": "attributeslib:attribute-name-global-damage",
+    "format": "SignedPercentage",
+    "totalFormat": "Percentage",
+    "precision": 2,
+    "roundingMethod": "Truncate",
+    "traitTextTemplate": "attributeslib:trait-template-default"
+  },
+  {
+    "attribute": "globalDurabilityLoss",
+    "name": "attributeslib:attribute-name-global-durability-loss",
+    "format": "SignedPercentage",
+    "totalFormat": "Percentage",
+    "precision": 2,
+    "roundingMethod": "Truncate",
+    "traitTextTemplate": "attributeslib:trait-template-default"
+  },
+  {
+    "attribute": "globalReach",
+    "name": "attributeslib:attribute-name-global-reach",
+    "format": "SignedNumber",
+    "totalFormat": "Number",
+    "precision": 2,
+    "roundingMethod": "Truncate",
+    "traitTextTemplate": "attributeslib:trait-template-default",
+    "valueOffset": -1
+  },
+  {
+    "attribute": "globalSpeedMul",
+    "name": "attributeslib:attribute-name-global-speed-mul",
+    "format": "SignedPercentage",
+    "totalFormat": "Percentage",
+    "precision": 2,
+    "roundingMethod": "Truncate",
+    "traitTextTemplate": "attributeslib:trait-template-default"
+  },
+  {
+    "attribute": "grassYieldMul",
+    "name": "attributeslib:attribute-name-grass-yield-mul",
+    "format": "SignedPercentage",
+    "totalFormat": "Percentage",
+    "precision": 2,
+    "roundingMethod": "Truncate",
+    "traitTextTemplate": "attributeslib:trait-template-default"
+  },
+  {
+    "attribute": "gravityResistance",
+    "name": "attributeslib:attribute-name-gravity-resistance",
+    "format": "SignedPercentage",
+    "totalFormat": "Percentage",
+    "precision": 2,
+    "roundingMethod": "Truncate",
+    "traitTextTemplate": "attributeslib:trait-template-default",
+    "valueOffset": -1
+  },
+  {
+    "attribute": "glow",
+    "name": "attributeslib:attribute-name-glow",
+    "format": "SignedNumber",
+    "totalFormat": "Number",
+    "unit": "blocks",
+    "precision": 2,
+    "roundingMethod": "Truncate",
+    "valueOffset": -1,
+    "traitTextTemplate": "attributeslib:trait-template-default"
+  },
+  {
+    "attribute": "hallucinationResistance",
+    "name": "attributeslib:attribute-name-hallucination-resistance",
+    "format": "Boolean",
+    "totalFormat": "Boolean",
+    "precision": 2,
+    "roundingMethod": "Truncate",
+    "traitTextTemplate": "attributeslib:trait-template-hallucination-resistance",
+    "valueOffset": -1
+  },
+  {
+    "attribute": "hallucinogenPenalty",
+    "name": "attributeslib:attribute-name-hallucinogen-penalty",
+    "format": "SignedPercentage",
+    "totalFormat": "Percentage",
+    "precision": 2,
+    "roundingMethod": "Truncate",
+    "traitTextTemplate": "attributeslib:trait-template-default"
+  },
+  {
+    "attribute": "hammerDurabilityLoss",
+    "name": "attributeslib:attribute-name-hammer-durability-loss",
+    "format": "SignedPercentage",
+    "totalFormat": "Percentage",
+    "precision": 2,
+    "roundingMethod": "Truncate",
+    "traitTextTemplate": "attributeslib:trait-template-default"
+  },
+  {
+    "attribute": "hammerReach",
+    "name": "attributeslib:attribute-name-hammer-reach",
+    "format": "SignedNumber",
+    "totalFormat": "Number",
+    "precision": 2,
+    "roundingMethod": "Truncate",
+    "traitTextTemplate": "attributeslib:trait-template-default",
+    "valueOffset": -1
+  },
+  {
+    "attribute": "hammerSpeedMul",
+    "name": "attributeslib:attribute-name-hammer-speed-mul",
+    "format": "SignedPercentage",
+    "totalFormat": "Percentage",
+    "precision": 2,
+    "roundingMethod": "Truncate",
+    "traitTextTemplate": "attributeslib:trait-template-default"
+  },
+  {
+    "attribute": "harvestSpeedMul",
+    "name": "attributeslib:attribute-name-harvest-speed-mul",
+    "format": "SignedPercentage",
+    "totalFormat": "Percentage",
+    "precision": 2,
+    "roundingMethod": "Truncate",
+    "traitTextTemplate": "attributeslib:trait-template-default"
+  },
+  {
+    "attribute": "healingItemEffectiveness",
+    "name": "attributeslib:attribute-name-healing-item-effectiveness",
+    "format": "SignedPercentage",
+    "totalFormat": "Percentage",
+    "precision": 2,
+    "roundingMethod": "Truncate",
+    "valueOffset": 1,
+    "traitTextTemplate": "attributeslib:trait-template-default"
+  },
+  {
+    "attribute": "healingeffectivness",
+    "name": "attributeslib:attribute-name-healing-effectiveness-vanilla",
+    "format": "SignedPercentage",
+    "totalFormat": "Percentage",
+    "precision": 2,
+    "roundingMethod": "Truncate",
+    "valueOffset": 1,
+    "traitTextTemplate": "attributeslib:trait-template-default"
+  },
+  {
+    "attribute": "healingItemSpeedMul",
+    "name": "attributeslib:attribute-name-healing-item-speed-mul",
+    "format": "SignedPercentage",
+    "totalFormat": "Percentage",
+    "precision": 2,
+    "roundingMethod": "Truncate",
+    "traitTextTemplate": "attributeslib:trait-template-default"
+  },
+  {
+    "attribute": "healthRegenFlat",
+    "name": "attributeslib:attribute-name-health-regen-flat",
+    "format": "SignedNumber",
+    "totalFormat": "Number",
+    "precision": 2,
+    "roundingMethod": "Truncate",
+    "traitTextTemplate": "attributeslib:trait-template-default"
+  },
+  {
+    "attribute": "healthRegenRate",
+    "name": "attributeslib:attribute-name-health-regen-rate",
+    "format": "SignedPercentage",
+    "totalFormat": "Percentage",
+    "precision": 2,
+    "roundingMethod": "Truncate",
+    "traitTextTemplate": "attributeslib:trait-template-default"
+  },
+  {
+    "attribute": "heatResistance",
+    "name": "attributeslib:attribute-name-heat-resistance",
+    "format": "SignedPercentage",
+    "totalFormat": "Percentage",
+    "precision": 2,
+    "roundingMethod": "Truncate",
+    "traitTextTemplate": "attributeslib:trait-template-default",
+    "valueOffset": -1
+  },
+  {
+    "attribute": "heavyCarryMovespeedAffectedness",
+    "name": "attributeslib:attribute-name-heavy-carry-movespeed-affectedness",
+    "format": "SignedPercentage",
+    "totalFormat": "Percentage",
+    "precision": 2,
+    "roundingMethod": "Truncate",
+    "traitTextTemplate": "attributeslib:trait-template-default"
+  },
+  {
+    "attribute": "hideCraftingInfo",
+    "name": "attributeslib:attribute-name-hide-crafting-info",
+    "format": "Boolean",
+    "totalFormat": "Boolean",
+    "precision": 2,
+    "roundingMethod": "Truncate",
+    "traitTextTemplate": "attributeslib:trait-template-hide-crafting-info"
+  },
+  {
+    "attribute": "hideMealSafety",
+    "name": "attributeslib:attribute-name-hide-meal-safety",
+    "format": "Boolean",
+    "totalFormat": "Boolean",
+    "precision": 2,
+    "roundingMethod": "Truncate",
+    "traitTextTemplate": "attributeslib:trait-template-hide-meal-safety"
+  },
+  {
+    "attribute": "hideNutritionInfo",
+    "name": "attributeslib:attribute-name-hide-nutrition-info",
+    "format": "Boolean",
+    "totalFormat": "Boolean",
+    "precision": 2,
+    "roundingMethod": "Truncate",
+    "traitTextTemplate": "attributeslib:trait-template-hide-nutrition-info"
+  },
+  {
+    "attribute": "hoeDurabilityLoss",
+    "name": "attributeslib:attribute-name-hoe-durability-loss",
+    "format": "SignedPercentage",
+    "totalFormat": "Percentage",
+    "precision": 2,
+    "roundingMethod": "Truncate",
+    "traitTextTemplate": "attributeslib:trait-template-default"
+  },
+  {
+    "attribute": "hoeReach",
+    "name": "attributeslib:attribute-name-hoe-reach",
+    "format": "SignedNumber",
+    "totalFormat": "Number",
+    "precision": 2,
+    "roundingMethod": "Truncate",
+    "traitTextTemplate": "attributeslib:trait-template-default",
+    "valueOffset": -1
+  },
+  {
+    "attribute": "hoeSpeedMul",
+    "name": "attributeslib:attribute-name-hoe-speed-mul",
+    "format": "SignedPercentage",
+    "totalFormat": "Percentage",
+    "precision": 2,
+    "roundingMethod": "Truncate",
+    "traitTextTemplate": "attributeslib:trait-template-default"
+  },
+  {
+    "attribute": "honeycombYield",
+    "name": "attributeslib:attribute-name-honeycomb-yield",
+    "format": "SignedPercentage",
+    "totalFormat": "Percentage",
+    "precision": 2,
+    "roundingMethod": "Truncate",
+    "traitTextTemplate": "attributeslib:trait-template-default"
+  },
+  {
+    "attribute": "honeycombYieldMul",
+    "name": "attributeslib:attribute-name-honeycomb-yield-mul",
+    "format": "SignedPercentage",
+    "totalFormat": "Percentage",
+    "precision": 2,
+    "roundingMethod": "Truncate",
+    "traitTextTemplate": "attributeslib:trait-template-default"
+  },
+  {
+    "attribute": "hotTemperatureRange",
+    "name": "attributeslib:attribute-name-hot-temperature-range",
+    "format": "SignedNumber",
+    "totalFormat": "Number",
+    "precision": 2,
+    "roundingMethod": "Truncate",
+    "traitTextTemplate": "attributeslib:trait-template-default",
+    "unit": "°C"
+  },
+  {
+    "attribute": "hungerDamageResistance",
+    "name": "attributeslib:attribute-name-hunger-damage-resistance",
+    "format": "SignedPercentage",
+    "totalFormat": "Percentage",
+    "precision": 2,
+    "roundingMethod": "Truncate",
+    "traitTextTemplate": "attributeslib:trait-template-default",
+    "valueOffset": -1
+  },
+  {
+    "attribute": "hungerrate",
+    "name": "attributeslib:attribute-name-hungerrate",
+    "format": "SignedPercentage",
+    "totalFormat": "Percentage",
+    "precision": 2,
+    "roundingMethod": "Truncate",
+    "traitTextTemplate": "attributeslib:trait-template-default"
+  },
+  {
+    "attribute": "injuryResistance",
+    "name": "attributeslib:attribute-name-injury-resistance",
+    "format": "SignedPercentage",
+    "totalFormat": "Percentage",
+    "precision": 2,
+    "roundingMethod": "Truncate",
+    "traitTextTemplate": "attributeslib:trait-template-default",
+    "valueOffset": -1
+  },
+  {
+    "attribute": "inkDurabilityLoss",
+    "name": "attributeslib:attribute-name-ink-durability-loss",
+    "format": "SignedPercentage",
+    "totalFormat": "Percentage",
+    "precision": 2,
+    "roundingMethod": "Truncate",
+    "traitTextTemplate": "attributeslib:trait-template-default"
+  },
+  {
+    "attribute": "intoxicationPenalty",
+    "name": "attributeslib:attribute-name-intoxication-penalty",
+    "format": "SignedPercentage",
+    "totalFormat": "Percentage",
+    "precision": 2,
+    "roundingMethod": "Truncate",
+    "traitTextTemplate": "attributeslib:trait-template-default"
+  },
+  {
+    "attribute": "jumpHeightMul",
+    "name": "attributeslib:attribute-name-jump-height-mul",
+    "format": "SignedPercentage",
+    "totalFormat": "Percentage",
+    "precision": 2,
+    "roundingMethod": "Truncate",
+    "traitTextTemplate": "attributeslib:trait-template-default"
+  },
+  {
+    "attribute": "knifeDamage",
+    "name": "attributeslib:attribute-name-knife-damage",
+    "format": "SignedPercentage",
+    "totalFormat": "Percentage",
+    "precision": 2,
+    "roundingMethod": "Truncate",
+    "traitTextTemplate": "attributeslib:trait-template-default"
+  },
+  {
+    "attribute": "knifeDurabilityLoss",
+    "name": "attributeslib:attribute-name-knife-durability-loss",
+    "format": "SignedPercentage",
+    "totalFormat": "Percentage",
+    "precision": 2,
+    "roundingMethod": "Truncate",
+    "traitTextTemplate": "attributeslib:trait-template-default"
+  },
+  {
+    "attribute": "knockbackReceived",
+    "name": "attributeslib:attribute-name-knockback-received",
+    "format": "SignedNumber",
+    "totalFormat": "Number",
+    "precision": 2,
+    "roundingMethod": "Truncate",
+    "traitTextTemplate": "attributeslib:trait-template-default"
+  },
+  {
+    "attribute": "knockbackWhileArmor",
+    "name": "attributeslib:attribute-name-knockback-while-armor",
+    "format": "SignedNumber",
+    "totalFormat": "Number",
+    "precision": 2,
+    "roundingMethod": "Truncate",
+    "traitTextTemplate": "attributeslib:trait-template-default"
+  },
+  {
+    "attribute": "knockbackWhileBlocking",
+    "name": "attributeslib:attribute-name-knockback-while-blocking",
+    "format": "SignedNumber",
+    "totalFormat": "Number",
+    "precision": 2,
+    "roundingMethod": "Truncate",
+    "traitTextTemplate": "attributeslib:trait-template-default"
+  },
+  {
+    "attribute": "labelsFree",
+    "name": "attributeslib:attribute-name-labels-free",
+    "format": "Boolean",
+    "totalFormat": "Boolean",
+    "precision": 2,
+    "roundingMethod": "Truncate",
+    "traitTextTemplate": "attributeslib:trait-template-labels-free"
+  },
+  {
+    "attribute": "logYieldMul",
+    "name": "attributeslib:attribute-name-log-yield-mul",
+    "format": "SignedPercentage",
+    "totalFormat": "Percentage",
+    "precision": 2,
+    "roundingMethod": "Truncate",
+    "traitTextTemplate": "attributeslib:trait-template-default"
+  },
+  {
+    "attribute": "loomSpeedMul",
+    "name": "attributeslib:attribute-name-loom-speed-mul",
+    "format": "SignedPercentage",
+    "totalFormat": "Percentage",
+    "precision": 2,
+    "roundingMethod": "Truncate",
+    "traitTextTemplate": "attributeslib:trait-template-default"
+  },
+  {
+    "attribute": "maxhealthExtraPoints",
+    "name": "attributeslib:attribute-name-maxhealth-extra-points",
+    "format": "SignedNumber",
+    "totalFormat": "Number",
+    "precision": 2,
+    "roundingMethod": "Truncate",
+    "traitTextTemplate": "attributeslib:trait-template-default"
+  },
+  {
+    "attribute": "maxHealthmul",
+    "name": "attributeslib:attribute-name-max-healthmul",
+    "format": "SignedPercentage",
+    "totalFormat": "Percentage",
+    "precision": 2,
+    "roundingMethod": "Truncate",
+    "traitTextTemplate": "attributeslib:trait-template-default"
+  },
+  {
+    "attribute": "maxHungerMul",
+    "name": "attributeslib:attribute-name-max-hunger-mul",
+    "format": "SignedPercentage",
+    "totalFormat": "Percentage",
+    "precision": 2,
+    "roundingMethod": "Truncate",
+    "traitTextTemplate": "attributeslib:trait-template-default"
+  },
+  {
+    "attribute": "mechanicalHarvestRate",
+    "name": "attributeslib:attribute-name-mechanical-harvest-rate",
+    "format": "SignedPercentage",
+    "totalFormat": "Percentage",
+    "precision": 2,
+    "roundingMethod": "Truncate",
+    "traitTextTemplate": "attributeslib:trait-template-default"
+  },
+  {
+    "attribute": "mechanicalResistance",
+    "name": "attributeslib:attribute-name-mechanical-resistance",
+    "format": "SignedPercentage",
+    "totalFormat": "Percentage",
+    "precision": 2,
+    "roundingMethod": "Truncate",
+    "traitTextTemplate": "attributeslib:trait-template-default",
+    "valueOffset": -1
+  },
+  {
+    "attribute": "mechanicalSalvageYieldMul",
+    "name": "attributeslib:attribute-name-mechanical-salvage-yield-mul",
+    "format": "SignedPercentage",
+    "totalFormat": "Percentage",
+    "precision": 2,
+    "roundingMethod": "Truncate",
+    "traitTextTemplate": "attributeslib:trait-template-default"
+  },
+  {
+    "attribute": "mechanicalsDamage",
+    "name": "attributeslib:attribute-name-mechanicals-damage",
+    "format": "SignedPercentage",
+    "totalFormat": "Percentage",
+    "precision": 2,
+    "roundingMethod": "Truncate",
+    "traitTextTemplate": "attributeslib:trait-template-default"
+  },
+  {
+    "attribute": "merchantBuyModifier",
+    "name": "attributeslib:attribute-name-merchant-buy-modifier",
+    "format": "SignedNumber",
+    "totalFormat": "Number",
+    "precision": 2,
+    "roundingMethod": "Truncate",
+    "traitTextTemplate": "attributeslib:trait-template-default"
+  },
+  {
+    "attribute": "merchantSellModifier",
+    "name": "attributeslib:attribute-name-merchant-sell-modifier",
+    "format": "SignedNumber",
+    "totalFormat": "Number",
+    "precision": 2,
+    "roundingMethod": "Truncate",
+    "traitTextTemplate": "attributeslib:trait-template-default"
+  },
+  {
+    "attribute": "milkYieldMul",
+    "name": "attributeslib:attribute-name-milk-yield-mul",
+    "format": "SignedPercentage",
+    "totalFormat": "Percentage",
+    "precision": 2,
+    "roundingMethod": "Truncate",
+    "traitTextTemplate": "attributeslib:trait-template-default"
+  },
+  {
+    "attribute": "millingSpeedMul",
+    "name": "attributeslib:attribute-name-milling-speed-mul",
+    "format": "SignedPercentage",
+    "totalFormat": "Percentage",
+    "precision": 2,
+    "roundingMethod": "Truncate",
+    "traitTextTemplate": "attributeslib:trait-template-default"
+  },
+  {
+    "attribute": "miningSpeedMul",
+    "name": "attributeslib:attribute-name-mining-speed-mul",
+    "format": "SignedPercentage",
+    "totalFormat": "Percentage",
+    "precision": 2,
+    "roundingMethod": "Truncate",
+    "traitTextTemplate": "attributeslib:trait-template-default"
+  },
+  {
+    "attribute": "mountSpeed",
+    "name": "attributeslib:attribute-name-mount-speed",
+    "format": "SignedPercentage",
+    "totalFormat": "Percentage",
+    "precision": 2,
+    "roundingMethod": "Truncate",
+    "traitTextTemplate": "attributeslib:trait-template-default"
+  },
+  {
+    "attribute": "moveSpeed",
+    "name": "attributeslib:attribute-name-move-speed",
+    "format": "SignedPercentage",
+    "totalFormat": "Percentage",
+    "precision": 2,
+    "roundingMethod": "Truncate",
+    "traitTextTemplate": "attributeslib:trait-template-default"
+  },
+  {
+    "attribute": "mushroomYieldMul",
+    "name": "attributeslib:attribute-name-mushroom-yield-mul",
+    "format": "SignedPercentage",
+    "totalFormat": "Percentage",
+    "precision": 2,
+    "roundingMethod": "Truncate",
+    "traitTextTemplate": "attributeslib:trait-template-default"
+  },
+  {
+    "attribute": "nutritionDecayRate",
+    "name": "attributeslib:attribute-name-nutrition-decay-rate",
+    "format": "SignedPercentage",
+    "totalFormat": "Percentage",
+    "precision": 2,
+    "roundingMethod": "Truncate",
+    "traitTextTemplate": "attributeslib:trait-template-default"
+  },
+  {
+    "attribute": "oreDropRate",
+    "name": "attributeslib:attribute-name-ore-drop-rate",
+    "format": "SignedPercentage",
+    "totalFormat": "Percentage",
+    "precision": 2,
+    "roundingMethod": "Truncate",
+    "traitTextTemplate": "attributeslib:trait-template-default"
+  },
+  {
+    "attribute": "panningLuck",
+    "name": "attributeslib:attribute-name-panning-luck",
+    "format": "SignedNumber",
+    "totalFormat": "Number",
+    "precision": 2,
+    "roundingMethod": "Truncate",
+    "traitTextTemplate": "attributeslib:trait-template-default"
+  },
+  {
+    "attribute": "panningSpeedMul",
+    "name": "attributeslib:attribute-name-panning-speed-mul",
+    "format": "SignedPercentage",
+    "totalFormat": "Percentage",
+    "precision": 2,
+    "roundingMethod": "Truncate",
+    "traitTextTemplate": "attributeslib:trait-template-default"
+  },
+  {
+    "attribute": "peatYieldMul",
+    "name": "attributeslib:attribute-name-peat-yield-mul",
+    "format": "SignedPercentage",
+    "totalFormat": "Percentage",
+    "precision": 2,
+    "roundingMethod": "Truncate",
+    "traitTextTemplate": "attributeslib:trait-template-default"
+  },
+  {
+    "attribute": "pickaxeDurabilityLoss",
+    "name": "attributeslib:attribute-name-pickaxe-durability-loss",
+    "format": "SignedPercentage",
+    "totalFormat": "Percentage",
+    "precision": 2,
+    "roundingMethod": "Truncate",
+    "traitTextTemplate": "attributeslib:trait-template-default"
+  },
+  {
+    "attribute": "pickaxeReach",
+    "name": "attributeslib:attribute-name-pickaxe-reach",
+    "format": "SignedNumber",
+    "totalFormat": "Number",
+    "precision": 2,
+    "roundingMethod": "Truncate",
+    "traitTextTemplate": "attributeslib:trait-template-default",
+    "valueOffset": -1
+  },
+  {
+    "attribute": "pickaxeSpeedMul",
+    "name": "attributeslib:attribute-name-pickaxe-speed-mul",
+    "format": "SignedPercentage",
+    "totalFormat": "Percentage",
+    "precision": 2,
+    "roundingMethod": "Truncate",
+    "traitTextTemplate": "attributeslib:trait-template-default"
+  },
+  {
+    "attribute": "piercingResistance",
+    "name": "attributeslib:attribute-name-piercing-resistance",
+    "format": "SignedPercentage",
+    "totalFormat": "Percentage",
+    "precision": 2,
+    "roundingMethod": "Truncate",
+    "traitTextTemplate": "attributeslib:trait-template-default",
+    "valueOffset": -1
+  },
+  {
+    "attribute": "pigmentCostReduction",
+    "name": "attributeslib:attribute-name-pigment-cost-reduction",
+    "format": "Boolean",
+    "totalFormat": "Boolean",
+    "precision": 2,
+    "roundingMethod": "Truncate",
+    "traitTextTemplate": "attributeslib:trait-template-pigment-cost-reduction",
+    "showInStatusPanel": false
+  },
+  {
+    "attribute": "playerResistance",
+    "name": "attributeslib:attribute-name-player-resistance",
+    "format": "SignedPercentage",
+    "totalFormat": "Percentage",
+    "precision": 2,
+    "roundingMethod": "Truncate",
+    "traitTextTemplate": "attributeslib:trait-template-default",
+    "valueOffset": -1
+  },
+  {
+    "attribute": "playersDamage",
+    "name": "attributeslib:attribute-name-players-damage",
+    "format": "SignedPercentage",
+    "totalFormat": "Percentage",
+    "precision": 2,
+    "roundingMethod": "Truncate",
+    "traitTextTemplate": "attributeslib:trait-template-default"
+  },
+  {
+    "attribute": "plugWorkModifier",
+    "name": "attributeslib:attribute-name-plug-work-modifier",
+    "format": "SignedNumber",
+    "totalFormat": "Number",
+    "precision": 2,
+    "roundingMethod": "Truncate",
+    "traitTextTemplate": "attributeslib:trait-template-default"
+  },
+  {
+    "attribute": "poisonPenalty",
+    "name": "attributeslib:attribute-name-poison-penalty",
+    "format": "Boolean",
+    "totalFormat": "Boolean",
+    "precision": 2,
+    "roundingMethod": "Truncate",
+    "traitTextTemplate": "attributeslib:trait-template-poison-penalty"
+  },
+  {
+    "attribute": "poisonResistance",
+    "name": "attributeslib:attribute-name-poison-resistance",
+    "format": "SignedPercentage",
+    "totalFormat": "Percentage",
+    "precision": 2,
+    "roundingMethod": "Truncate",
+    "traitTextTemplate": "attributeslib:trait-template-default",
+    "valueOffset": -1
+  },
+  {
+    "attribute": "potionBrewTime",
+    "name": "attributeslib:attribute-name-potion-brew-time",
+    "format": "SignedNumber",
+    "totalFormat": "Number",
+    "precision": 2,
+    "roundingMethod": "Truncate",
+    "traitTextTemplate": "attributeslib:trait-template-default"
+  },
+  {
+    "attribute": "potionDuration",
+    "name": "attributeslib:attribute-name-potion-duration",
+    "format": "SignedNumber",
+    "totalFormat": "Number",
+    "precision": 2,
+    "roundingMethod": "Truncate",
+    "traitTextTemplate": "attributeslib:trait-template-default"
+  },
+  {
+    "attribute": "potionPenalty",
+    "name": "attributeslib:attribute-name-potion-penalty",
+    "format": "Boolean",
+    "totalFormat": "Boolean",
+    "precision": 2,
+    "roundingMethod": "Truncate",
+    "traitTextTemplate": "attributeslib:trait-template-potion-penalty"
+  },
+  {
+    "attribute": "potteryFoodPreservation",
+    "name": "attributeslib:attribute-name-pottery-food-preservation",
+    "format": "SignedPercentage",
+    "totalFormat": "Percentage",
+    "precision": 2,
+    "roundingMethod": "Truncate",
+    "traitTextTemplate": "attributeslib:trait-template-default"
+  },
+  {
+    "attribute": "potteryHeatRate",
+    "name": "attributeslib:attribute-name-pottery-heat-rate",
+    "format": "SignedPercentage",
+    "totalFormat": "Percentage",
+    "precision": 2,
+    "roundingMethod": "Truncate",
+    "traitTextTemplate": "attributeslib:trait-template-default"
+  },
+  {
+    "attribute": "potterySpeedMul",
+    "name": "attributeslib:attribute-name-pottery-speed-mul",
+    "format": "SignedPercentage",
+    "totalFormat": "Percentage",
+    "precision": 2,
+    "roundingMethod": "Truncate",
+    "traitTextTemplate": "attributeslib:trait-template-default"
+  },
+  {
+    "attribute": "quenchingShatterChance",
+    "name": "attributeslib:attribute-name-quenching-shatter-chance",
+    "format": "SignedPercentage",
+    "totalFormat": "Percentage",
+    "precision": 2,
+    "roundingMethod": "Truncate",
+    "traitTextTemplate": "attributeslib:trait-template-default"
+  },
+  {
+    "attribute": "rangedWeaponsAcc",
+    "name": "attributeslib:attribute-name-ranged-weapons-acc",
+    "format": "SignedPercentage",
+    "totalFormat": "Percentage",
+    "precision": 2,
+    "roundingMethod": "Truncate",
+    "traitTextTemplate": "attributeslib:trait-template-default"
+  },
+  {
+    "attribute": "rangedWeaponsDamage",
+    "name": "attributeslib:attribute-name-ranged-weapons-damage",
+    "format": "SignedPercentage",
+    "totalFormat": "Percentage",
+    "precision": 2,
+    "roundingMethod": "Truncate",
+    "traitTextTemplate": "attributeslib:trait-template-default"
+  },
+  {
+    "attribute": "rangedWeaponsSpeed",
+    "name": "attributeslib:attribute-name-ranged-weapons-speed",
+    "format": "SignedPercentage",
+    "totalFormat": "Percentage",
+    "precision": 2,
+    "roundingMethod": "Truncate",
+    "traitTextTemplate": "attributeslib:trait-template-default"
+  },
+  {
+    "attribute": "rawFoodSatiety",
+    "name": "attributeslib:attribute-name-raw-food-satiety",
+    "format": "SignedPercentage",
+    "totalFormat": "Percentage",
+    "precision": 2,
+    "roundingMethod": "Truncate",
+    "traitTextTemplate": "attributeslib:trait-template-default"
+  },
+  {
+    "attribute": "reedsYieldMul",
+    "name": "attributeslib:attribute-name-reeds-yield-mul",
+    "format": "SignedPercentage",
+    "totalFormat": "Percentage",
+    "precision": 2,
+    "roundingMethod": "Truncate",
+    "traitTextTemplate": "attributeslib:trait-template-default"
+  },
+  {
+    "attribute": "repairEfficiency",
+    "name": "attributeslib:attribute-name-repair-efficiency",
+    "format": "SignedPercentage",
+    "totalFormat": "Percentage",
+    "precision": 2,
+    "roundingMethod": "Truncate",
+    "traitTextTemplate": "attributeslib:trait-template-default"
+  },
+  {
+    "attribute": "resinYieldMul",
+    "name": "attributeslib:attribute-name-resin-yield-mul",
+    "format": "SignedPercentage",
+    "totalFormat": "Percentage",
+    "precision": 2,
+    "roundingMethod": "Truncate",
+    "traitTextTemplate": "attributeslib:trait-template-default"
+  },
+  {
+    "attribute": "roadSpeedBonus",
+    "name": "attributeslib:attribute-name-road-speed-bonus",
+    "format": "SignedPercentage",
+    "totalFormat": "Percentage",
+    "precision": 2,
+    "roundingMethod": "Truncate",
+    "traitTextTemplate": "attributeslib:trait-template-default"
+  },
+  {
+    "attribute": "ruinedCarcassPenalty",
+    "name": "attributeslib:attribute-name-ruined-carcass-penalty",
+    "format": "SignedPercentage",
+    "totalFormat": "Percentage",
+    "precision": 2,
+    "roundingMethod": "Truncate",
+    "traitTextTemplate": "attributeslib:trait-template-default"
+  },
+  {
+    "attribute": "rustedDamage",
+    "name": "attributeslib:attribute-name-rusted-damage",
+    "format": "SignedPercentage",
+    "totalFormat": "Percentage",
+    "precision": 2,
+    "roundingMethod": "Truncate",
+    "traitTextTemplate": "attributeslib:trait-template-default"
+  },
+  {
+    "attribute": "rustedPassive",
+    "name": "attributeslib:attribute-name-rusted-passive",
+    "format": "Boolean",
+    "totalFormat": "Boolean",
+    "precision": 2,
+    "roundingMethod": "Truncate",
+    "traitTextTemplate": "attributeslib:trait-template-rusted-passive",
+    "showInStatusPanel": false
+  },
+  {
+    "attribute": "rustedResistance",
+    "name": "attributeslib:attribute-name-rusted-resistance",
+    "format": "SignedPercentage",
+    "totalFormat": "Percentage",
+    "precision": 2,
+    "roundingMethod": "Truncate",
+    "traitTextTemplate": "attributeslib:trait-template-default",
+    "valueOffset": -1
+  },
+  {
+    "attribute": "rustedSalvageYield",
+    "name": "attributeslib:attribute-name-rusted-salvage-yield",
+    "format": "SignedPercentage",
+    "totalFormat": "Percentage",
+    "precision": 2,
+    "roundingMethod": "Truncate",
+    "traitTextTemplate": "attributeslib:trait-template-default"
+  },
+  {
+    "attribute": "rustedSalvageYieldMul",
+    "name": "attributeslib:attribute-name-rusted-salvage-yield-mul",
+    "format": "SignedPercentage",
+    "totalFormat": "Percentage",
+    "precision": 2,
+    "roundingMethod": "Truncate",
+    "traitTextTemplate": "attributeslib:trait-template-default"
+  },
+  {
+    "attribute": "rustyGearDropRate",
+    "name": "attributeslib:attribute-name-rusty-gear-drop-rate",
+    "format": "SignedPercentage",
+    "totalFormat": "Percentage",
+    "precision": 2,
+    "roundingMethod": "Truncate",
+    "traitTextTemplate": "attributeslib:trait-template-default"
+  },
+  {
+    "attribute": "saplingYieldMul",
+    "name": "attributeslib:attribute-name-sapling-yield-mul",
+    "format": "SignedPercentage",
+    "totalFormat": "Percentage",
+    "precision": 2,
+    "roundingMethod": "Truncate",
+    "traitTextTemplate": "attributeslib:trait-template-default"
+  },
+  {
+    "attribute": "sawDurabilityLoss",
+    "name": "attributeslib:attribute-name-saw-durability-loss",
+    "format": "SignedPercentage",
+    "totalFormat": "Percentage",
+    "precision": 2,
+    "roundingMethod": "Truncate",
+    "traitTextTemplate": "attributeslib:trait-template-default"
+  },
+  {
+    "attribute": "sawReach",
+    "name": "attributeslib:attribute-name-saw-reach",
+    "format": "SignedNumber",
+    "totalFormat": "Number",
+    "precision": 2,
+    "roundingMethod": "Truncate",
+    "traitTextTemplate": "attributeslib:trait-template-default",
+    "valueOffset": -1
+  },
+  {
+    "attribute": "sawSpeedMul",
+    "name": "attributeslib:attribute-name-saw-speed-mul",
+    "format": "SignedPercentage",
+    "totalFormat": "Percentage",
+    "precision": 2,
+    "roundingMethod": "Truncate",
+    "traitTextTemplate": "attributeslib:trait-template-default"
+  },
+  {
+    "attribute": "scytheDurabilityLoss",
+    "name": "attributeslib:attribute-name-scythe-durability-loss",
+    "format": "SignedPercentage",
+    "totalFormat": "Percentage",
+    "precision": 2,
+    "roundingMethod": "Truncate",
+    "traitTextTemplate": "attributeslib:trait-template-default"
+  },
+  {
+    "attribute": "scytheReach",
+    "name": "attributeslib:attribute-name-scythe-reach",
+    "format": "SignedNumber",
+    "totalFormat": "Number",
+    "precision": 2,
+    "roundingMethod": "Truncate",
+    "traitTextTemplate": "attributeslib:trait-template-default",
+    "valueOffset": -1
+  },
+  {
+    "attribute": "scytheSpeedMul",
+    "name": "attributeslib:attribute-name-scythe-speed-mul",
+    "format": "SignedPercentage",
+    "totalFormat": "Percentage",
+    "precision": 2,
+    "roundingMethod": "Truncate",
+    "traitTextTemplate": "attributeslib:trait-template-default"
+  },
+  {
+    "attribute": "seasoningSlot",
+    "name": "attributeslib:attribute-name-seasoning-slot",
+    "format": "SignedNumber",
+    "totalFormat": "Number",
+    "precision": 2,
+    "roundingMethod": "Truncate",
+    "valueOffset": -1,
+    "traitTextTemplate": "attributeslib:trait-template-default"
+  },
+  {
+    "attribute": "seedYieldMul",
+    "name": "attributeslib:attribute-name-seed-yield-mul",
+    "format": "SignedPercentage",
+    "totalFormat": "Percentage",
+    "precision": 2,
+    "roundingMethod": "Truncate",
+    "traitTextTemplate": "attributeslib:trait-template-default"
+  },
+  {
+    "attribute": "sewingDurabilityLoss",
+    "name": "attributeslib:attribute-name-sewing-durability-loss",
+    "format": "SignedPercentage",
+    "totalFormat": "Percentage",
+    "precision": 2,
+    "roundingMethod": "Truncate",
+    "traitTextTemplate": "attributeslib:trait-template-default"
+  },
+  {
+    "attribute": "sewingThreadMul",
+    "name": "attributeslib:attribute-name-sewing-thread-mul",
+    "format": "SignedPercentage",
+    "totalFormat": "Percentage",
+    "precision": 2,
+    "roundingMethod": "Truncate",
+    "traitTextTemplate": "attributeslib:trait-template-default"
+  },
+  {
+    "attribute": "sharpeningDurabilityLoss",
+    "name": "attributeslib:attribute-name-sharpening-durability-loss",
+    "format": "SignedPercentage",
+    "totalFormat": "Percentage",
+    "precision": 2,
+    "roundingMethod": "Truncate",
+    "traitTextTemplate": "attributeslib:trait-template-default"
+  },
+  {
+    "attribute": "sharpeningMax",
+    "name": "attributeslib:attribute-name-sharpening-max",
+    "format": "SignedNumber",
+    "totalFormat": "Percentage",
+    "precision": 2,
+    "roundingMethod": "Truncate",
+    "traitTextTemplate": "attributeslib:trait-template-default"
+  },
+  {
+    "attribute": "shieldBlockChance",
+    "name": "attributeslib:attribute-name-shield-block-chance",
+    "format": "SignedPercentage",
+    "totalFormat": "Percentage",
+    "precision": 2,
+    "roundingMethod": "Truncate",
+    "traitTextTemplate": "attributeslib:trait-template-default"
+  },
+  {
+    "attribute": "shieldDamage",
+    "name": "attributeslib:attribute-name-shield-damage",
+    "format": "SignedPercentage",
+    "totalFormat": "Percentage",
+    "precision": 2,
+    "roundingMethod": "Truncate",
+    "traitTextTemplate": "attributeslib:trait-template-default"
+  },
+  {
+    "attribute": "shieldDurabilityLoss",
+    "name": "attributeslib:attribute-name-shield-durability-loss",
+    "format": "SignedPercentage",
+    "totalFormat": "Percentage",
+    "precision": 2,
+    "roundingMethod": "Truncate",
+    "traitTextTemplate": "attributeslib:trait-template-default"
+  },
+  {
+    "attribute": "shieldProtection",
+    "name": "attributeslib:attribute-name-shield-protection",
+    "format": "SignedPercentage",
+    "totalFormat": "Percentage",
+    "precision": 2,
+    "roundingMethod": "Truncate",
+    "traitTextTemplate": "attributeslib:trait-template-default"
+  },
+  {
+    "attribute": "shovelDurabilityLoss",
+    "name": "attributeslib:attribute-name-shovel-durability-loss",
+    "format": "SignedPercentage",
+    "totalFormat": "Percentage",
+    "precision": 2,
+    "roundingMethod": "Truncate",
+    "traitTextTemplate": "attributeslib:trait-template-default"
+  },
+  {
+    "attribute": "shovelReach",
+    "name": "attributeslib:attribute-name-shovel-reach",
+    "format": "SignedNumber",
+    "totalFormat": "Number",
+    "precision": 2,
+    "roundingMethod": "Truncate",
+    "traitTextTemplate": "attributeslib:trait-template-default",
+    "valueOffset": -1
+  },
+  {
+    "attribute": "shovelSpeedMul",
+    "name": "attributeslib:attribute-name-shovel-speed-mul",
+    "format": "SignedPercentage",
+    "totalFormat": "Percentage",
+    "precision": 2,
+    "roundingMethod": "Truncate",
+    "traitTextTemplate": "attributeslib:trait-template-default"
+  },
+  {
+    "attribute": "skinningBonus",
+    "name": "attributeslib:attribute-name-skinning-bonus",
+    "format": "SignedPercentage",
+    "totalFormat": "Percentage",
+    "precision": 2,
+    "roundingMethod": "Truncate",
+    "traitTextTemplate": "attributeslib:trait-template-default"
+  },
+  {
+    "attribute": "skinningSpeedMul",
+    "name": "attributeslib:attribute-name-skinning-speed-mul",
+    "format": "SignedPercentage",
+    "totalFormat": "Percentage",
+    "precision": 2,
+    "roundingMethod": "Truncate",
+    "traitTextTemplate": "attributeslib:trait-template-default"
+  },
+  {
+    "attribute": "slashingResistance",
+    "name": "attributeslib:attribute-name-slashing-resistance",
+    "format": "SignedPercentage",
+    "totalFormat": "Percentage",
+    "precision": 2,
+    "roundingMethod": "Truncate",
+    "traitTextTemplate": "attributeslib:trait-template-default",
+    "valueOffset": -1
+  },
+  {
+    "attribute": "sneakSpeed",
+    "name": "attributeslib:attribute-name-sneak-speed",
+    "format": "SignedPercentage",
+    "totalFormat": "Percentage",
+    "precision": 2,
+    "roundingMethod": "Truncate",
+    "traitTextTemplate": "attributeslib:trait-template-default"
+  },
+  {
+    "attribute": "spearDamage",
+    "name": "attributeslib:attribute-name-spear-damage",
+    "format": "SignedPercentage",
+    "totalFormat": "Percentage",
+    "precision": 2,
+    "roundingMethod": "Truncate",
+    "traitTextTemplate": "attributeslib:trait-template-default"
+  },
+  {
+    "attribute": "spearDurabilityLoss",
+    "name": "attributeslib:attribute-name-spear-durability-loss",
+    "format": "SignedPercentage",
+    "totalFormat": "Percentage",
+    "precision": 2,
+    "roundingMethod": "Truncate",
+    "traitTextTemplate": "attributeslib:trait-template-default"
+  },
+  {
+    "attribute": "spindleSpeedMul",
+    "name": "attributeslib:attribute-name-spindle-speed-mul",
+    "format": "SignedPercentage",
+    "totalFormat": "Percentage",
+    "precision": 2,
+    "roundingMethod": "Truncate",
+    "traitTextTemplate": "attributeslib:trait-template-default"
+  },
+  {
+    "attribute": "spinningWheelSpeedMul",
+    "name": "attributeslib:attribute-name-spinning-wheel-speed-mul",
+    "format": "SignedPercentage",
+    "totalFormat": "Percentage",
+    "precision": 2,
+    "roundingMethod": "Truncate",
+    "traitTextTemplate": "attributeslib:trait-template-default"
+  },
+  {
+    "attribute": "spoiltFoodPenalty",
+    "name": "attributeslib:attribute-name-spoilt-food-penalty",
+    "format": "SignedPercentage",
+    "totalFormat": "Percentage",
+    "precision": 2,
+    "roundingMethod": "Truncate",
+    "traitTextTemplate": "attributeslib:trait-template-default"
+  },
+  {
+    "attribute": "sprintHungerRate",
+    "name": "attributeslib:attribute-name-sprint-hunger-rate",
+    "format": "SignedPercentage",
+    "totalFormat": "Percentage",
+    "precision": 2,
+    "roundingMethod": "Truncate",
+    "traitTextTemplate": "attributeslib:trait-template-default"
+  },
+  {
+    "attribute": "stabilityDamageResistance",
+    "name": "attributeslib:attribute-name-stability-damage-resistance",
+    "format": "Boolean",
+    "totalFormat": "Boolean",
+    "precision": 2,
+    "roundingMethod": "Truncate",
+    "traitTextTemplate": "attributeslib:trait-template-stability-damage-resistance",
+    "valueOffset": -1
+  },
+  {
+    "attribute": "stabilityFromGears",
+    "name": "attributeslib:attribute-name-stability-from-gears",
+    "format": "SignedPercentage",
+    "totalFormat": "Percentage",
+    "precision": 2,
+    "roundingMethod": "Truncate",
+    "traitTextTemplate": "attributeslib:trait-template-default"
+  },
+  {
+    "attribute": "stabilityLossResistance",
+    "name": "attributeslib:attribute-name-stability-loss-resistance",
+    "format": "SignedPercentage",
+    "totalFormat": "Percentage",
+    "precision": 2,
+    "roundingMethod": "Truncate",
+    "traitTextTemplate": "attributeslib:trait-template-default",
+    "valueOffset": -1
+  },
+  {
+    "attribute": "stabilityPassiveRecovery",
+    "name": "attributeslib:attribute-name-stability-passive-recovery",
+    "format": "SignedPercentage",
+    "totalFormat": "Percentage",
+    "precision": 2,
+    "roundingMethod": "Truncate",
+    "traitTextTemplate": "attributeslib:trait-template-default"
+  },
+  {
+    "attribute": "stabilityResistDuringStorm",
+    "name": "attributeslib:attribute-name-stability-resist-during-storm",
+    "format": "Boolean",
+    "totalFormat": "Boolean",
+    "precision": 2,
+    "roundingMethod": "Truncate",
+    "traitTextTemplate": "attributeslib:trait-template-stability-resist-during-storm",
+    "showInStatusPanel": false
+  },
+  {
+    "attribute": "stabilityWarpingResist",
+    "name": "attributeslib:attribute-name-stability-warping-resist",
+    "format": "SignedPercentage",
+    "totalFormat": "Percentage",
+    "precision": 2,
+    "roundingMethod": "Truncate",
+    "valueOffset": -1,
+    "traitTextTemplate": "attributeslib:trait-template-default"
+  },
+  {
+    "attribute": "stickYieldMul",
+    "name": "attributeslib:attribute-name-stick-yield-mul",
+    "format": "SignedPercentage",
+    "totalFormat": "Percentage",
+    "precision": 2,
+    "roundingMethod": "Truncate",
+    "traitTextTemplate": "attributeslib:trait-template-default"
+  },
+  {
+    "attribute": "stoneYieldMul",
+    "name": "attributeslib:attribute-name-stone-yield-mul",
+    "format": "SignedPercentage",
+    "totalFormat": "Percentage",
+    "precision": 2,
+    "roundingMethod": "Truncate",
+    "traitTextTemplate": "attributeslib:trait-template-default"
+  },
+  {
+    "attribute": "storageVesselExtraSlots",
+    "name": "attributeslib:attribute-name-storage-vessel-extra-slots",
+    "format": "SignedNumber",
+    "totalFormat": "Number",
+    "precision": 2,
+    "roundingMethod": "Truncate",
+    "traitTextTemplate": "attributeslib:trait-template-default"
+  },
+  {
+    "attribute": "suffocationResistance",
+    "name": "attributeslib:attribute-name-suffocation-resistance",
+    "format": "SignedPercentage",
+    "totalFormat": "Percentage",
+    "precision": 2,
+    "roundingMethod": "Truncate",
+    "traitTextTemplate": "attributeslib:trait-template-default",
+    "valueOffset": -1
+  },
+  {
+    "attribute": "swimSpeed",
+    "name": "attributeslib:attribute-name-swim-speed",
+    "format": "SignedPercentage",
+    "totalFormat": "Percentage",
+    "precision": 2,
+    "roundingMethod": "Truncate",
+    "traitTextTemplate": "attributeslib:trait-template-default"
+  },
+  {
+    "attribute": "temporalGearTLRepairCost",
+    "name": "attributeslib:attribute-name-temporal-gear-tlrepair-cost",
+    "format": "SignedNumber",
+    "totalFormat": "Number",
+    "precision": 2,
+    "roundingMethod": "Truncate",
+    "traitTextTemplate": "attributeslib:trait-template-default"
+  },
+  {
+    "attribute": "tongsDurabilityLoss",
+    "name": "attributeslib:attribute-name-tongs-durability-loss",
+    "format": "SignedPercentage",
+    "totalFormat": "Percentage",
+    "precision": 2,
+    "roundingMethod": "Truncate",
+    "traitTextTemplate": "attributeslib:trait-template-default"
+  },
+  {
+    "attribute": "tongsReach",
+    "name": "attributeslib:attribute-name-tongs-reach",
+    "format": "SignedNumber",
+    "totalFormat": "Number",
+    "precision": 2,
+    "roundingMethod": "Truncate",
+    "traitTextTemplate": "attributeslib:trait-template-default",
+    "valueOffset": -1
+  },
+  {
+    "attribute": "tongsSpeedMul",
+    "name": "attributeslib:attribute-name-tongs-speed-mul",
+    "format": "SignedPercentage",
+    "totalFormat": "Percentage",
+    "precision": 2,
+    "roundingMethod": "Truncate",
+    "traitTextTemplate": "attributeslib:trait-template-default"
+  },
+  {
+    "attribute": "toolDamage",
+    "name": "attributeslib:attribute-name-tool-damage",
+    "format": "SignedPercentage",
+    "totalFormat": "Percentage",
+    "precision": 2,
+    "roundingMethod": "Truncate",
+    "traitTextTemplate": "attributeslib:trait-template-default"
+  },
+  {
+    "attribute": "toolDurabilityLoss",
+    "name": "attributeslib:attribute-name-tool-durability-loss",
+    "format": "SignedPercentage",
+    "totalFormat": "Percentage",
+    "precision": 2,
+    "roundingMethod": "Truncate",
+    "traitTextTemplate": "attributeslib:trait-template-default"
+  },
+  {
+    "attribute": "toolReach",
+    "name": "attributeslib:attribute-name-tool-reach",
+    "format": "SignedNumber",
+    "totalFormat": "Number",
+    "precision": 2,
+    "roundingMethod": "Truncate",
+    "traitTextTemplate": "attributeslib:trait-template-default",
+    "valueOffset": -1
+  },
+  {
+    "attribute": "toolSpeedMul",
+    "name": "attributeslib:attribute-name-tool-speed-mul",
+    "format": "SignedPercentage",
+    "totalFormat": "Percentage",
+    "precision": 2,
+    "roundingMethod": "Truncate",
+    "traitTextTemplate": "attributeslib:trait-template-default"
+  },
+  {
+    "attribute": "trackdecay",
+    "name": "attributeslib:attribute-name-trackdecay",
+    "format": "SignedPercentage",
+    "totalFormat": "Percentage",
+    "precision": 2,
+    "roundingMethod": "Truncate",
+    "traitTextTemplate": "attributeslib:trait-template-default"
+  },
+  {
+    "attribute": "vehicleInventoryMultiplier",
+    "name": "attributeslib:attribute-name-vehicle-inventory-multiplier",
+    "format": "SignedPercentage",
+    "totalFormat": "Percentage",
+    "precision": 2,
+    "roundingMethod": "Truncate",
+    "traitTextTemplate": "attributeslib:trait-template-default"
+  },
+  {
+    "attribute": "vehicleMovespeed",
+    "name": "attributeslib:attribute-name-vehicle-movespeed",
+    "format": "SignedPercentage",
+    "totalFormat": "Percentage",
+    "precision": 2,
+    "roundingMethod": "Truncate",
+    "traitTextTemplate": "attributeslib:trait-template-default"
+  },
+  {
+    "attribute": "vesselContentsDropRate",
+    "name": "attributeslib:attribute-name-vessel-contents-drop-rate",
+    "format": "SignedPercentage",
+    "totalFormat": "Percentage",
+    "precision": 2,
+    "roundingMethod": "Truncate",
+    "traitTextTemplate": "attributeslib:trait-template-default"
+  },
+  {
+    "attribute": "walkspeed",
+    "name": "attributeslib:attribute-name-walkspeed",
+    "format": "SignedPercentage",
+    "totalFormat": "Percentage",
+    "precision": 2,
+    "roundingMethod": "Truncate",
+    "traitTextTemplate": "attributeslib:trait-template-default"
+  },
+  {
+    "attribute": "wateringConsumption",
+    "name": "attributeslib:attribute-name-watering-consumption",
+    "format": "SignedNumber",
+    "totalFormat": "Number",
+    "precision": 2,
+    "roundingMethod": "Truncate",
+    "traitTextTemplate": "attributeslib:trait-template-default"
+  },
+  {
+    "attribute": "weaponDamage",
+    "name": "attributeslib:attribute-name-weapon-damage",
+    "format": "SignedPercentage",
+    "totalFormat": "Percentage",
+    "precision": 2,
+    "roundingMethod": "Truncate",
+    "traitTextTemplate": "attributeslib:trait-template-default"
+  },
+  {
+    "attribute": "weaponDurabilityLoss",
+    "name": "attributeslib:attribute-name-weapon-durability-loss",
+    "format": "SignedPercentage",
+    "totalFormat": "Percentage",
+    "precision": 2,
+    "roundingMethod": "Truncate",
+    "traitTextTemplate": "attributeslib:trait-template-default"
+  },
+  {
+    "attribute": "wetResistance",
+    "name": "attributeslib:attribute-name-wet-resistance",
+    "format": "SignedPercentage",
+    "totalFormat": "Percentage",
+    "precision": 2,
+    "roundingMethod": "Truncate",
+    "traitTextTemplate": "attributeslib:trait-template-wet-resistance",
+    "valueOffset": -1
+  },
+  {
+    "attribute": "wildAnimalNoFlee",
+    "name": "attributeslib:attribute-name-wild-animal-no-flee",
+    "format": "SignedNumber",
+    "totalFormat": "Number",
+    "precision": 2,
+    "roundingMethod": "Truncate",
+    "traitTextTemplate": "attributeslib:trait-template-default",
+    "showInStatusPanel": false
+  },
+  {
+    "attribute": "wildAnimalPassive",
+    "name": "attributeslib:attribute-name-wild-animal-passive",
+    "format": "Boolean",
+    "totalFormat": "Boolean",
+    "precision": 2,
+    "roundingMethod": "Truncate",
+    "traitTextTemplate": "attributeslib:trait-template-wild-animal-passive",
+    "showInStatusPanel": false
+  },
+  {
+    "attribute": "wildCropDropRate",
+    "name": "attributeslib:attribute-name-wild-crop-drop-rate",
+    "format": "SignedPercentage",
+    "totalFormat": "Percentage",
+    "precision": 2,
+    "roundingMethod": "Truncate",
+    "traitTextTemplate": "attributeslib:trait-template-default"
+  },
+  {
+    "attribute": "woodChopSpeedMul",
+    "name": "attributeslib:attribute-name-wood-chop-speed-mul",
+    "format": "SignedPercentage",
+    "totalFormat": "Percentage",
+    "precision": 2,
+    "roundingMethod": "Truncate",
+    "traitTextTemplate": "attributeslib:trait-template-default"
+  },
+  {
+    "attribute": "workInProgress",
+    "name": "attributeslib:attribute-name-work-in-progress",
+    "format": "SignedNumber",
+    "totalFormat": "Number",
+    "precision": 2,
+    "roundingMethod": "Truncate",
+    "traitTextTemplate": "attributeslib:trait-template-work-in-progress"
+  },
+  {
+    "attribute": "workItemCoolingReduction",
+    "name": "attributeslib:attribute-name-work-item-cooling-reduction",
+    "format": "SignedPercentage",
+    "totalFormat": "Percentage",
+    "precision": 2,
+    "roundingMethod": "Truncate",
+    "traitTextTemplate": "attributeslib:trait-template-default"
+  },
+  {
+    "attribute": "wormgrunterDurabilityLoss",
+    "name": "attributeslib:attribute-name-wormgrunter-durability-loss",
+    "format": "SignedPercentage",
+    "totalFormat": "Percentage",
+    "precision": 2,
+    "roundingMethod": "Truncate",
+    "traitTextTemplate": "attributeslib:trait-template-default"
+  },
+  {
+    "attribute": "wormgrunterReach",
+    "name": "attributeslib:attribute-name-wormgrunter-reach",
+    "format": "SignedNumber",
+    "totalFormat": "Number",
+    "precision": 2,
+    "roundingMethod": "Truncate",
+    "traitTextTemplate": "attributeslib:trait-template-default",
+    "valueOffset": -1
+  },
+  {
+    "attribute": "wormgrunterSpeedMul",
+    "name": "attributeslib:attribute-name-wormgrunter-speed-mul",
+    "format": "SignedPercentage",
+    "totalFormat": "Percentage",
+    "precision": 2,
+    "roundingMethod": "Truncate",
+    "traitTextTemplate": "attributeslib:trait-template-default"
+  },
+  {
+    "attribute": "wormYieldMul",
+    "name": "attributeslib:attribute-name-worm-yield-mul",
+    "format": "SignedPercentage",
+    "totalFormat": "Percentage",
+    "precision": 2,
+    "roundingMethod": "Truncate",
+    "traitTextTemplate": "attributeslib:trait-template-default"
+  },
+  {
+    "attribute": "wrenchDurabilityLoss",
+    "name": "attributeslib:attribute-name-wrench-durability-loss",
+    "format": "SignedPercentage",
+    "totalFormat": "Percentage",
+    "precision": 2,
+    "roundingMethod": "Truncate",
+    "traitTextTemplate": "attributeslib:trait-template-default"
+  },
+  {
+    "attribute": "wrenchReach",
+    "name": "attributeslib:attribute-name-wrench-reach",
+    "format": "SignedNumber",
+    "totalFormat": "Number",
+    "precision": 2,
+    "roundingMethod": "Truncate",
+    "traitTextTemplate": "attributeslib:trait-template-default",
+    "valueOffset": -1
+  },
+  {
+    "attribute": "wrenchSpeedMul",
+    "name": "attributeslib:attribute-name-wrench-speed-mul",
+    "format": "SignedPercentage",
+    "totalFormat": "Percentage",
+    "precision": 2,
+    "roundingMethod": "Truncate",
+    "traitTextTemplate": "attributeslib:trait-template-default"
+  },
+  {
+    "attribute": "writingDurabilityLoss",
+    "name": "attributeslib:attribute-name-writing-durability-loss",
+    "format": "SignedPercentage",
+    "totalFormat": "Percentage",
+    "precision": 2,
+    "roundingMethod": "Truncate",
+    "traitTextTemplate": "attributeslib:trait-template-default"
+  },
+  {
+    "attribute": "writingReach",
+    "name": "attributeslib:attribute-name-writing-reach",
+    "format": "SignedNumber",
+    "totalFormat": "Number",
+    "precision": 2,
+    "roundingMethod": "Truncate",
+    "traitTextTemplate": "attributeslib:trait-template-default",
+    "valueOffset": -1
+  },
+  {
+    "attribute": "pottery-food-preservation",
+    "name": "attributeslib:display-pottery-food-preservation",
+    "format": "ReductionPercentage",
+    "totalFormat": "Number",
+    "precision": 0,
+    "roundingMethod": "Truncate",
+    "valueFirst": true,
+    "sourceAttribute": "attributeslib:pottery-source",
+    "traitTextTemplate": "attributeslib:trait-template-default"
+  },
+  {
+    "attribute": "pottery-heat-rate",
+    "name": "attributeslib:display-pottery-heat-rate",
+    "format": "SignedPercentage",
+    "totalFormat": "Percentage",
+    "precision": 0,
+    "roundingMethod": "Truncate",
+    "valueFirst": true,
+    "sourceAttribute": "attributeslib:pottery-source",
+    "traitTextTemplate": "attributeslib:trait-template-default"
+  },
+  {
+    "attribute": "storage-vessel-extra-slots",
+    "name": "attributeslib:display-extra-storage-slots",
+    "format": "SignedNumber",
+    "totalFormat": "Number",
+    "precision": 0,
+    "roundingMethod": "Truncate",
+    "valueFirst": true,
+    "sourceAttribute": "attributeslib:storage-vessel-source",
+    "traitTextTemplate": "attributeslib:trait-template-default"
+  },
+  {
+    "attribute": "fireclay-brick-recovery",
+    "name": "attributeslib:display-fireclay-brick-recovery",
+    "format": "ReductionPercentage",
+    "totalFormat": "Number",
+    "precision": 0,
+    "roundingMethod": "Truncate",
+    "valueFirst": true,
+    "traitTextTemplate": "attributeslib:trait-template-default"
+  },
+  {
+    "attribute": "nutritionDecaySpeed",
+    "name": "attributeslib:attribute-name-nutritiondecayspeed-all",
+    "format": "SignedPercentage",
+    "totalFormat": "Percentage",
+    "precision": 2,
+    "roundingMethod": "Truncate",
+    "traitTextTemplate": "attributeslib:trait-template-default",
+    "valueOffset": -1
+  },
+  {
+    "attribute": "nutritionAmountMul",
+    "name": "attributeslib:attribute-name-nutritionamountmul-all",
+    "format": "SignedPercentage",
+    "totalFormat": "Percentage",
+    "precision": 2,
+    "roundingMethod": "Truncate",
+    "traitTextTemplate": "attributeslib:trait-template-default",
+    "valueOffset": -1
+  },
+  {
+    "attribute": "nutritionDecaySpeedProtein",
+    "name": "attributeslib:attribute-name-nutritiondecayspeed-protein",
+    "format": "SignedPercentage",
+    "totalFormat": "Percentage",
+    "precision": 2,
+    "roundingMethod": "Truncate",
+    "traitTextTemplate": "attributeslib:trait-template-default",
+    "valueOffset": -1
+  },
+  {
+    "attribute": "nutritionAmountMulProtein",
+    "name": "attributeslib:attribute-name-nutritionamountmul-protein",
+    "format": "SignedPercentage",
+    "totalFormat": "Percentage",
+    "precision": 2,
+    "roundingMethod": "Truncate",
+    "traitTextTemplate": "attributeslib:trait-template-default",
+    "valueOffset": -1
+  },
+  {
+    "attribute": "nutritionDecaySpeedGrain",
+    "name": "attributeslib:attribute-name-nutritiondecayspeed-grain",
+    "format": "SignedPercentage",
+    "totalFormat": "Percentage",
+    "precision": 2,
+    "roundingMethod": "Truncate",
+    "traitTextTemplate": "attributeslib:trait-template-default",
+    "valueOffset": -1
+  },
+  {
+    "attribute": "nutritionAmountMulGrain",
+    "name": "attributeslib:attribute-name-nutritionamountmul-grain",
+    "format": "SignedPercentage",
+    "totalFormat": "Percentage",
+    "precision": 2,
+    "roundingMethod": "Truncate",
+    "traitTextTemplate": "attributeslib:trait-template-default",
+    "valueOffset": -1
+  },
+  {
+    "attribute": "nutritionDecaySpeedDairy",
+    "name": "attributeslib:attribute-name-nutritiondecayspeed-dairy",
+    "format": "SignedPercentage",
+    "totalFormat": "Percentage",
+    "precision": 2,
+    "roundingMethod": "Truncate",
+    "traitTextTemplate": "attributeslib:trait-template-default",
+    "valueOffset": -1
+  },
+  {
+    "attribute": "nutritionAmountMulDairy",
+    "name": "attributeslib:attribute-name-nutritionamountmul-dairy",
+    "format": "SignedPercentage",
+    "totalFormat": "Percentage",
+    "precision": 2,
+    "roundingMethod": "Truncate",
+    "traitTextTemplate": "attributeslib:trait-template-default",
+    "valueOffset": -1
+  },
+  {
+    "attribute": "nutritionDecaySpeedFruit",
+    "name": "attributeslib:attribute-name-nutritiondecayspeed-fruit",
+    "format": "SignedPercentage",
+    "totalFormat": "Percentage",
+    "precision": 2,
+    "roundingMethod": "Truncate",
+    "traitTextTemplate": "attributeslib:trait-template-default",
+    "valueOffset": -1
+  },
+  {
+    "attribute": "nutritionAmountMulFruit",
+    "name": "attributeslib:attribute-name-nutritionamountmul-fruit",
+    "format": "SignedPercentage",
+    "totalFormat": "Percentage",
+    "precision": 2,
+    "roundingMethod": "Truncate",
+    "traitTextTemplate": "attributeslib:trait-template-default",
+    "valueOffset": -1
+  },
+  {
+    "attribute": "nutritionDecaySpeedVegetable",
+    "name": "attributeslib:attribute-name-nutritiondecayspeed-vegetable",
+    "format": "SignedPercentage",
+    "totalFormat": "Percentage",
+    "precision": 2,
+    "roundingMethod": "Truncate",
+    "traitTextTemplate": "attributeslib:trait-template-default",
+    "valueOffset": -1
+  },
+  {
+    "attribute": "nutritionAmountMulVegetable",
+    "name": "attributeslib:attribute-name-nutritionamountmul-vegetable",
+    "format": "SignedPercentage",
+    "totalFormat": "Percentage",
+    "precision": 2,
+    "roundingMethod": "Truncate",
+    "traitTextTemplate": "attributeslib:trait-template-default",
+    "valueOffset": -1
+  },
+  {
+    "attribute": "canPickUpClutter",
+    "name": "attributeslib:attribute-name-can-pick-up-clutter",
+    "format": "Boolean",
+    "trueText": "attributeslib:display-yes",
+    "falseText": "attributeslib:display-no",
+    "traitTextTemplate": "attributeslib:trait-template-default"
+  },
+  {
+    "attribute": "glueRepairRate",
+    "name": "attributeslib:attribute-name-glue-repair-rate",
+    "format": "SignedPercentage",
+    "totalFormat": "Percentage",
+    "precision": 2,
+    "roundingMethod": "Truncate",
+    "traitTextTemplate": "attributeslib:trait-template-default",
+    "valueOffset": -1
+  },
+  {
+    "attribute": "hideNametag",
+    "name": "attributeslib:attribute-name-hide-nametag",
+    "format": "Boolean",
+    "trueText": "attributeslib:display-yes",
+    "falseText": "attributeslib:display-no",
+    "traitTextTemplate": "attributeslib:trait-template-default"
+  },
+  {
+    "attribute": "hideNametagNearby",
+    "name": "attributeslib:attribute-name-hide-nametag-nearby",
+    "format": "SignedNumber",
+    "unit": "attributeslib:display-blocks",
+    "precision": 0,
+    "traitTextTemplate": "attributeslib:trait-template-default"
+  },
+  {
+    "attribute": "hideNametagBeyond",
+    "name": "attributeslib:attribute-name-hide-nametag-beyond",
+    "format": "SignedNumber",
+    "unit": "attributeslib:display-blocks",
+    "precision": 0,
+    "traitTextTemplate": "attributeslib:trait-template-default"
+  },
+  {
+    "attribute": "playerInvisibility",
+    "name": "attributeslib:attribute-name-player-invisibility",
+    "format": "Boolean",
+    "trueText": "attributeslib:display-yes",
+    "falseText": "attributeslib:display-no",
+    "traitTextTemplate": "attributeslib:trait-template-default"
+  },
+  {
+    "attribute": "playerInvisibilityNearby",
+    "name": "attributeslib:attribute-name-player-invisibility-nearby",
+    "format": "SignedNumber",
+    "unit": "attributeslib:display-blocks",
+    "precision": 0,
+    "traitTextTemplate": "attributeslib:trait-template-default"
+  },
+  {
+    "attribute": "playerInvisibilityBeyond",
+    "name": "attributeslib:attribute-name-player-invisibility-beyond",
+    "format": "SignedNumber",
+    "unit": "attributeslib:display-blocks",
+    "precision": 0,
+    "traitTextTemplate": "attributeslib:trait-template-default"
+  }
+]

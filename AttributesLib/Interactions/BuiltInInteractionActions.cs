@@ -12,7 +12,7 @@ namespace AttributesLib.Interactions
 {
     internal static class BuiltInInteractionActions
     {
-        internal static void Register(AttributeInteractionActionRegistry actions, IAttributeRegistry registry, System.Func<ItemStack, IAttributeStore> createStore, EnumAppSide side = EnumAppSide.Server)
+        internal static void Register(AttributeInteractionActionRegistry actions, IAttributeRegistry registry, System.Func<ItemStack, IAttributeStore> createStore, EnumAppSide side = EnumAppSide.Server, ICharacterEffectService? characterEffects = null)
         {
             actions.ExecuteStaged = (context, prepare) =>
             {
@@ -42,6 +42,84 @@ namespace AttributesLib.Interactions
             actions.Register("attributeslib:set-attribute", parameters => AttributeAction(parameters, registry, "set"));
             actions.Register("attributeslib:modify-attribute", parameters => AttributeAction(parameters, registry, "modify"));
             actions.Register("attributeslib:remove-attribute", parameters => AttributeAction(parameters, registry, "remove"));
+            actions.Register("attributeslib:apply-character-effect", parameters =>
+            {
+                ActionParameters.Fields(parameters, "attribute", "source", "category", "value", "durationSeconds", "permanent", "stackingPolicy", "consume");
+                string attribute = ActionParameters.String(parameters, "attribute");
+                string source = ActionParameters.String(parameters, "source");
+                string category = ActionParameters.String(parameters, "category");
+                AttributeExpression value = AttributeExpression.Parse(ActionParameters.Required(parameters, "value"));
+                AttributeExpression? duration = parameters["durationSeconds"] is JToken durationToken
+                    ? AttributeExpression.Parse(durationToken)
+                    : null;
+                if (duration is null && (bool?)parameters["permanent"] != true)
+                {
+                    throw new ArgumentException("Specify durationSeconds or set permanent to true.");
+                }
+
+                if (parameters["permanent"] is JToken permanentToken && permanentToken.Type != JTokenType.Boolean)
+                {
+                    throw new ArgumentException("The permanent field must be a boolean.");
+                }
+
+                bool permanent = (bool?)parameters["permanent"] == true;
+                if (permanent && duration is not null)
+                {
+                    throw new ArgumentException("A permanent character effect cannot also specify durationSeconds.");
+                }
+
+                string policyText = parameters["stackingPolicy"]?.Value<string>() ?? nameof(CharacterEffectStackingPolicy.RefreshDuration);
+                if (parameters["consume"] is JToken consumeToken && consumeToken.Type != JTokenType.Boolean)
+                {
+                    throw new ArgumentException("The consume field must be a boolean.");
+                }
+
+                bool consume = (bool?)parameters["consume"] ?? false;
+                if (!Enum.TryParse(policyText, ignoreCase: true, out CharacterEffectStackingPolicy policy) || !Enum.IsDefined(policy))
+                {
+                    throw new ArgumentException($"Unknown character-effect stacking policy '{policyText}'.");
+                }
+
+                return new AttributeInteractionAction(context =>
+                {
+                    if (characterEffects is null || side != EnumAppSide.Server || context.Actor is not EntityPlayer player)
+                    {
+                        return false;
+                    }
+
+                    if (consume && context.HeldItem?.Itemstack is null)
+                    {
+                        return false;
+                    }
+
+                    float modifier = (float)value.Evaluate(context.Requirements, registry);
+                    CharacterEffectDefinition effect = permanent
+                        ? CharacterEffectDefinition.Permanent(attribute, source, category, modifier, policy)
+                        : new CharacterEffectDefinition(attribute, source, category, modifier,
+                            (double)duration!.Evaluate(context.Requirements, registry), policy);
+                    characterEffects.Apply(player, effect);
+                    if (consume)
+                    {
+                        context.HeldItem!.TakeOut(1);
+                        context.HeldItem.MarkDirty();
+                    }
+
+                    return true;
+                });
+            });
+            actions.Register("attributeslib:remove-character-effects", parameters =>
+            {
+                ActionParameters.Fields(parameters, "category", "source");
+                string? category = parameters["category"]?.Value<string>();
+                string? source = parameters["source"]?.Value<string>();
+                if ((string.IsNullOrWhiteSpace(category) ? 0 : 1) + (string.IsNullOrWhiteSpace(source) ? 0 : 1) != 1)
+                {
+                    throw new ArgumentException("Specify exactly one of category or source.");
+                }
+
+                return new AttributeInteractionAction(context => characterEffects is not null && context.Actor is EntityPlayer player && side == EnumAppSide.Server &&
+                    (category is not null ? characterEffects.RemoveCategory(player, category) : characterEffects.RemoveSource(player, source!)) > 0);
+            });
             actions.Register("attributeslib:transfer-attribute", parameters =>
             {
                 ActionParameters.Fields(parameters, "source", "target", "attribute");

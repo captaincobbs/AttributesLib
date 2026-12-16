@@ -3,6 +3,7 @@ using System;
 using AttributesLib.API;
 using AttributesLib.Behaviors;
 using AttributesLib.Definitions;
+using AttributesLib.Effects;
 using AttributesLib.Interactions;
 using AttributesLib.Presentation;
 using AttributesLib.Processing;
@@ -62,13 +63,15 @@ namespace AttributesLib
         public IStructureAttributeService Structures { get; }
         public IMealAttributeService Meals { get; }
         public IAttributeStackingService Stacking { get; }
+        public ICharacterEffectService CharacterEffects { get; }
         public AttributesAPI(ICoreAPI api)
         {
             _api = api ?? throw new ArgumentNullException(nameof(api));
             _displays = new(_registry, key => Lang.GetIfExists(key), message => api.Logger.Warning(message));
             BuiltInSerializers.Register(_serializers);
             BuiltInTransferHandlers.Register(_transferHandlers);
-            BuiltInInteractionActions.Register(_actionRegistry, _registry, GetStore, api.Side);
+            CharacterEffects = new CharacterEffectService(api);
+            BuiltInInteractionActions.Register(_actionRegistry, _registry, GetStore, api.Side, CharacterEffects);
             Requirements = new(api);
             AttributeRequirements = new(_registry, Requirements);
             Interactions = new AttributeInteractionService(_interactionRegistry, AttributeRequirements, api.Side);
@@ -83,7 +86,7 @@ namespace AttributesLib
         public ICharacterAttributeStore GetCharacterStore(Entity entity)
         {
             ArgumentNullException.ThrowIfNull(entity);
-            return new CharacterAttributeStore(entity.Stats);
+            return new CharacterAttributeStore(entity);
         }
 
         public IAttributeStore GetStore(ItemStack stack)

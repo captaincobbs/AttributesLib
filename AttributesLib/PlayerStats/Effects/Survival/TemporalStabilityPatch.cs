@@ -18,6 +18,7 @@ namespace AttributesLib.PlayerStats.Effects
     public static class TemporalStabilityPatch
     {
         private static readonly ConditionalWeakTable<EntityPlayer, RateSample> _samples = [];
+        private static readonly ConditionalWeakTable<EntityPlayer, CurrentRate> _currentRates = [];
         private static readonly ConditionalWeakTable<ICoreAPI, DiagnosticSettings> _diagnostics = [];
 
         private sealed class DiagnosticSettings
@@ -31,6 +32,37 @@ namespace AttributesLib.PlayerStats.Effects
             public double NativeChange;
             public double TraitChange;
             public double StartStability;
+        }
+
+        private sealed class CurrentRate
+        {
+            public double Native;
+            public double Trait;
+        }
+
+        public static bool TryGetCurrentRate(EntityPlayer player, out double rate)
+        {
+            if (_currentRates.TryGetValue(player, out CurrentRate? current))
+            {
+                rate = current.Native + current.Trait;
+                return true;
+            }
+
+            rate = 0d;
+            return false;
+        }
+
+        public static bool TryGetCurrentRates(EntityPlayer player, out double nativeRate, out double traitRate)
+        {
+            if (_currentRates.TryGetValue(player, out CurrentRate? current))
+            {
+                nativeRate = current.Native;
+                traitRate = current.Trait;
+                return true;
+            }
+
+            nativeRate = traitRate = 0d;
+            return false;
         }
 
         public static void ConfigureDiagnostics(ICoreAPI api, bool enabled) => _diagnostics.GetOrCreateValue(api).Enabled = enabled;
@@ -81,6 +113,13 @@ namespace AttributesLib.PlayerStats.Effects
                     change = change < 0d ? change * lossMultiplier : change;
                     additionalChange = additionalChange < 0d ? additionalChange * lossMultiplier : additionalChange;
                 }
+            }
+
+            if (elapsed > 0f && double.IsFinite(elapsed))
+            {
+                CurrentRate current = _currentRates.GetOrCreateValue(player);
+                current.Native = change / elapsed;
+                current.Trait = additionalChange / elapsed;
             }
 
             // Stability is predicted by client, maintained by server, use server samples

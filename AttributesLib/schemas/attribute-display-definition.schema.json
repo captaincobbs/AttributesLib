@@ -1,0 +1,111 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "attribute-display-definition.schema.json",
+  "title": "Attribute display definitions",
+  "description": "A root array of display definitions for any AttributesLib-compatible attribute set. Attribute codes without a namespace use the asset's mod domain.",
+  "type": "array",
+  "items": {
+    "$ref": "#/$defs/displayDefinition"
+  },
+  "$defs": {
+    "displayDefinition": {
+      "type": "object",
+      "required": ["attribute", "name"],
+      "additionalProperties": false,
+      "properties": {
+        "attribute": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Attribute code, optionally prefixed with a mod domain."
+        },
+        "name": { "$ref": "#/$defs/localizedText" },
+        "description": { "$ref": "#/$defs/localizedText" },
+        "category": { "$ref": "#/$defs/localizedText" },
+        "categoryOrder": { "type": "integer" },
+        "order": { "type": "integer" },
+        "format": { "$ref": "#/$defs/displayFormat" },
+        "totalFormat": { "$ref": "#/$defs/displayFormat" },
+        "precision": { "type": "integer", "minimum": 0, "maximum": 8 },
+        "roundingMethod": {
+          "type": "string",
+          "enum": ["Truncate", "ToEven", "AwayFromZero", "Ceiling", "Floor"]
+        },
+        "unit": { "$ref": "#/$defs/localizedText" },
+        "color": { "$ref": "#/$defs/color" },
+        "colorRules": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/colorRule" }
+        },
+        "hideDefault": { "type": "boolean" },
+        "hideAbsent": { "type": "boolean" },
+        "showInStatusPanel": {
+          "type": "boolean",
+          "description": "Whether the attribute gets its own row in the character status panel. Set false for condition-input attributes whose active contribution is shown on another stat."
+        },
+        "useBaseValue": { "type": "boolean" },
+        "valueOnly": { "type": "boolean" },
+        "valueFirst": { "type": "boolean" },
+        "extraInfoOnly": { "type": "boolean" },
+        "source": { "$ref": "#/$defs/localizedText" },
+        "sourceAttribute": { "type": "string", "minLength": 1 },
+        "localizeValue": { "type": "boolean" },
+        "valueOffset": { "type": "number" },
+        "showPopup": { "type": "boolean" },
+        "popupIcon": { "type": "string", "minLength": 1 },
+        "traitTextTemplate": { "$ref": "#/$defs/localizedText" },
+        "trueText": { "$ref": "#/$defs/localizedText" },
+        "falseText": { "$ref": "#/$defs/localizedText" },
+        "minimumVisible": { "type": "number" },
+        "maximumVisible": { "type": "number" },
+        "targets": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": {
+            "type": "string",
+            "enum": ["ItemStack", "Entity", "Character", "BlockEntity", "Block", "World", "All"]
+          }
+        },
+        "requiresMods": {
+          "type": "object",
+          "description": "Optional RequirementLib mod condition used to gate this definition."
+        }
+      }
+    },
+    "displayFormat": {
+      "type": "string",
+      "enum": [
+        "Number",
+        "Percentage",
+        "SignedPercentage",
+        "Multiplier",
+        "RelativeMultiplier",
+        "Boolean",
+        "Duration",
+        "Temperature",
+        "Text",
+        "SignedNumber",
+        "ReductionPercentage"
+      ]
+    },
+    "localizedText": {
+      "type": "string",
+      "minLength": 1,
+      "description": "Text or a localization key. Trait templates may use {x} for the formatted value and {name} for the localized attribute name."
+    },
+    "color": {
+      "type": "string",
+      "pattern": "^#[0-9A-Fa-f]{6}$"
+    },
+    "colorRule": {
+      "type": "object",
+      "required": ["color"],
+      "additionalProperties": false,
+      "properties": {
+        "color": { "$ref": "#/$defs/color" },
+        "minimum": { "type": "number" },
+        "maximum": { "type": "number" }
+      }
+    }
+  }
+}

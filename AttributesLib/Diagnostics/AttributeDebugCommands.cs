@@ -11,6 +11,7 @@ using AttributesLib.Interactions;
 using AttributesLib.PlayerStats.Combat;
 using AttributesLib.Presentation;
 using AttributesLib.Requirements;
+using AttributesLib.Storage;
 
 using Newtonsoft.Json;
 using Newtonsoft.Json.Linq;
@@ -31,17 +32,32 @@ namespace AttributesLib.Diagnostics
             IChatCommand command = server.ChatCommands.Create("attributes")
                 .WithDescription("Inspect and edit AttributesLib data as a server administrator.")
                 .RequiresPrivilege(Privilege.controlserver)
-                .HandleWith(arguments => Run(_ => TextCommandResult.Success("Use /attributes list, inspect, modifiers, set, remove, playerstat, evaluate, interactions, or validate."), arguments));
+                .HandleWith(arguments => Run(_ => TextCommandResult.Success("Use /attributes list, inspect, modifiers, set, remove, effect, playerstat, evaluate, interactions, or validate."), arguments));
 
             Add("list", "List registered attributes.", List, false, parsers.OptionalWord("prefix"));
             Add("inspect", "Show stored, base, and effective values.", Inspect, true, parsers.WordRange("target", _targets), parsers.OptionalWord("attribute"));
             Add("modifiers", "Show the active modifiers for an attribute.", Modifiers, true, parsers.WordRange("target", _targets), parsers.Word("attribute"));
             Add("set", "Set the base value from a JSON literal.", Set, true, parsers.WordRange("target", _targets), parsers.Word("attribute"), parsers.All("value"));
             Add("remove", "Remove a stored base value.", Remove, true, parsers.WordRange("target", _targets), parsers.Word("attribute"));
-            Add("playerstat", "Show your stats or temporarily set [player] <stat> <value or clear>.", PlayerStat, false, parsers.OptionalWord("player or stat"), parsers.OptionalWord("stat or value"), parsers.OptionalWord("value or clear"));
+            Add("playerstat", "Show your stats or temporarily set [player] stat value-or-clear.", PlayerStat, false, parsers.OptionalWord("player or stat"), parsers.OptionalWord("stat or value"), parsers.OptionalWord("value or clear"));
             Add("evaluate", "Evaluate a JSON expression against the selected store.", Evaluate, true, parsers.WordRange("target", _targets), parsers.All("expression"));
             Add("interactions", "List registered interactions.", ListInteractions, false, parsers.OptionalWord("trigger"));
             Add("validate", "Check attribute serializers and display targets.", Validate, false);
+
+            IChatCommand effects = command.BeginSubCommand("effect").WithDescription("Add, remove, or list character effects.")
+                .RequiresPrivilege(Privilege.controlserver)
+                .HandleWith(arguments => Run(_ => TextCommandResult.Success("Use /attributes effect add, add-permanent, set, remove, remove-category, or list."), arguments));
+            AddEffect("add", "Add a timed player effect.", AddTimedEffect,
+                parsers.Word("attribute"), parsers.Word("source"), parsers.Word("value"), parsers.Word("durationSeconds"), parsers.OptionalWord("category"), parsers.OptionalWord("stackingPolicy"));
+            AddEffect("add-permanent", "Add a permanent categorized player effect.", AddPermanentEffect,
+                parsers.Word("attribute"), parsers.Word("source"), parsers.Word("value"), parsers.Word("category"), parsers.OptionalWord("stackingPolicy"));
+            AddEffect("set", "Set a permanent player modifier.", SetPermanentEffect,
+                parsers.Word("attribute"), parsers.Word("source"), parsers.Word("value"));
+            AddEffect("remove", "Remove a player modifier or timed effect by attribute and source.", RemoveEffect,
+                parsers.Word("attribute"), parsers.Word("source"));
+            AddEffect("remove-category", "Remove all timed or permanent player effects in a category.", RemoveEffectCategory,
+                parsers.Word("category"));
+            AddEffect("list", "List the active modifiers on a player.", ListPlayerEffects);
 
             void Add(string name, string description, OnCommandDelegate handler, bool requiresPlayer, params ICommandArgumentParser[] arguments)
             {
@@ -51,6 +67,12 @@ namespace AttributesLib.Diagnostics
                     subcommand.RequiresPlayer();
                 }
 
+                subcommand.WithArgs(arguments).HandleWith(arguments => Run(handler, arguments)).EndSubCommand();
+            }
+
+            void AddEffect(string name, string description, OnCommandDelegate handler, params ICommandArgumentParser[] arguments)
+            {
+                IChatCommand subcommand = effects.BeginSubCommand(name).WithDescription(description).RequiresPrivilege(Privilege.controlserver).RequiresPlayer();
                 subcommand.WithArgs(arguments).HandleWith(arguments => Run(handler, arguments)).EndSubCommand();
             }
         }
@@ -162,7 +184,13 @@ namespace AttributesLib.Diagnostics
 
             if (player?.Entity is not { Stats: not null } entity)
             {
-                return TextCommandResult.Error("Can only be used on a loaded player. Use [player] <stat> <value or clear> from the server console.");
+                return TextCommandResult.Error("Can only be used on a loaded player. Use [player] stat value-or-clear from the server console.");
+            }
+
+            if (!string.IsNullOrEmpty(code))
+            {
+                code = entity.Stats.Select(stat => stat.Key)
+                    .FirstOrDefault(candidate => string.Equals(candidate, code, StringComparison.OrdinalIgnoreCase)) ?? code;
             }
 
             ICharacterAttributeStore store = attributes.GetCharacterStore(entity);
@@ -225,6 +253,111 @@ namespace AttributesLib.Diagnostics
             return TextCommandResult.Success($"{playerName}: {DiagnosticValue.Format(code)} = {DiagnosticValue.Format(store.GetEffective(code))}");
         }
 
+        private TextCommandResult AddTimedEffect(TextCommandCallingArgs arguments)
+        {
+            IPlayer player = arguments.Caller.Player ?? throw new InvalidOperationException("A player is required.");
+            string attribute = (string)arguments[0];
+            string source = (string)arguments[1];
+            float value = ParseFiniteFloat((string)arguments[2], "value");
+            double duration = ParseFiniteDouble((string)arguments[3], "durationSeconds");
+            string category = arguments[4] as string is { Length: > 0 } suppliedCategory ? suppliedCategory : "debug";
+            string policyName = arguments[5] as string is { Length: > 0 } suppliedPolicy ? suppliedPolicy : nameof(CharacterEffectStackingPolicy.RefreshDuration);
+            if (!Enum.TryParse(policyName, ignoreCase: true, out CharacterEffectStackingPolicy policy) || !Enum.IsDefined(policy))
+            {
+                return TextCommandResult.Error($"Unknown stacking policy '{policyName}'.");
+            }
+
+            string id = attributes.CharacterEffects.Apply(player.Entity,
+                new CharacterEffectDefinition(attribute, source, category, value, duration, policy));
+            return TextCommandResult.Success($"Added timed {DiagnosticValue.Format(attribute)} modifier {DiagnosticValue.Format(source)} ({DiagnosticValue.Format(value)}) for {DiagnosticValue.Format(duration)} seconds. Effect ID: {id}.");
+        }
+
+        private TextCommandResult AddPermanentEffect(TextCommandCallingArgs arguments)
+        {
+            IPlayer player = arguments.Caller.Player ?? throw new InvalidOperationException("A player is required.");
+            string attribute = (string)arguments[0];
+            string source = (string)arguments[1];
+            float value = ParseFiniteFloat((string)arguments[2], "value");
+            string category = (string)arguments[3];
+            string policyName = arguments[4] as string is { Length: > 0 } suppliedPolicy ? suppliedPolicy : nameof(CharacterEffectStackingPolicy.RefreshDuration);
+            if (!Enum.TryParse(policyName, ignoreCase: true, out CharacterEffectStackingPolicy policy) || !Enum.IsDefined(policy))
+            {
+                return TextCommandResult.Error($"Unknown stacking policy '{policyName}'.");
+            }
+
+            string id = attributes.CharacterEffects.Apply(player.Entity,
+                CharacterEffectDefinition.Permanent(attribute, source, category, value, policy));
+            return TextCommandResult.Success($"Added permanent {DiagnosticValue.Format(attribute)} modifier {DiagnosticValue.Format(source)} ({DiagnosticValue.Format(value)}) in category {DiagnosticValue.Format(category)}. Effect ID: {id}.");
+        }
+
+        private TextCommandResult SetPermanentEffect(TextCommandCallingArgs arguments)
+        {
+            IPlayer player = arguments.Caller.Player ?? throw new InvalidOperationException("A player is required.");
+            string attribute = (string)arguments[0];
+            string source = (string)arguments[1];
+            float value = ParseFiniteFloat((string)arguments[2], "value");
+            ICharacterAttributeStore store = attributes.GetCharacterStore(player.Entity);
+            store.SetModifier(attribute, source, value, persistent: true);
+            return TextCommandResult.Success($"Set permanent {DiagnosticValue.Format(attribute)} modifier {DiagnosticValue.Format(source)} to {DiagnosticValue.Format(value)}.");
+        }
+
+        private TextCommandResult RemoveEffect(TextCommandCallingArgs arguments)
+        {
+            IPlayer player = arguments.Caller.Player ?? throw new InvalidOperationException("A player is required.");
+            string attribute = (string)arguments[0];
+            string source = (string)arguments[1];
+            attribute = new CharacterAttributeStore(player.Entity).GetAttributeCodes()
+                .FirstOrDefault(code => string.Equals(code, attribute, StringComparison.OrdinalIgnoreCase)) ?? attribute;
+            ICharacterAttributeStore store = attributes.GetCharacterStore(player.Entity);
+            bool removedPermanent = store.RemoveModifier(attribute, source);
+            ActiveCharacterEffect[] effects = [.. attributes.CharacterEffects.GetActive(player.Entity).Where(effect => effect.Attribute == attribute && effect.Source == source)];
+            int removedEffects = effects.Count(effect => attributes.CharacterEffects.Remove(player.Entity, effect.Id));
+            return removedPermanent || removedEffects > 0
+                ? TextCommandResult.Success($"Removed {removedEffects} categorized effect(s) and {(removedPermanent ? 1 : 0)} uncategorized permanent modifier(s) for {DiagnosticValue.Format(attribute)} from {DiagnosticValue.Format(source)}.")
+                : TextCommandResult.Success("No matching modifier or effect was active.");
+        }
+
+        private TextCommandResult RemoveEffectCategory(TextCommandCallingArgs arguments)
+        {
+            IPlayer player = arguments.Caller.Player ?? throw new InvalidOperationException("A player is required.");
+            string category = (string)arguments[0];
+            int removed = attributes.CharacterEffects.RemoveCategory(player.Entity, category);
+            return TextCommandResult.Success($"Removed {removed} timed or permanent effect(s) in category {DiagnosticValue.Format(category)}.");
+        }
+
+        private TextCommandResult ListPlayerEffects(TextCommandCallingArgs arguments)
+        {
+            IPlayer player = arguments.Caller.Player ?? throw new InvalidOperationException("A player is required.");
+            ICharacterAttributeStore store = attributes.GetCharacterStore(player.Entity);
+            IEnumerable<CharacterAttributeModifier> modifiers = player.Entity.Stats
+                .SelectMany(stat => store.GetModifiers(stat.Key));
+            return Lines(modifiers
+                .OrderBy(modifier => modifier.Attribute, StringComparer.Ordinal)
+                .ThenBy(modifier => modifier.Value)
+                .ThenBy(modifier => modifier.Source, StringComparer.Ordinal)
+                .Select(modifier => $"{DiagnosticValue.Format(modifier.Attribute)}: {DiagnosticValue.Format(modifier.Value)} from {DiagnosticValue.Format(modifier.Source)}" +
+                    (modifier.RemainingSeconds is double remaining
+                        ? $" ({DiagnosticValue.Format(remaining)} seconds; {modifier.Category}; id {modifier.EffectId})"
+                        : modifier.Category is string category
+                            ? $" (permanent; {category}; id {modifier.EffectId})"
+                            : " (permanent)")),
+                "No character modifiers are active.");
+        }
+
+        private static float ParseFiniteFloat(string text, string field)
+        {
+            return !float.TryParse(text, NumberStyles.Float, CultureInfo.InvariantCulture, out float value) || !float.IsFinite(value)
+                ? throw new ArgumentException($"Enter a finite numeric {field}.")
+                : value;
+        }
+
+        private static double ParseFiniteDouble(string text, string field)
+        {
+            return !double.TryParse(text, NumberStyles.Float, CultureInfo.InvariantCulture, out double value) || !double.IsFinite(value) || value <= 0d
+                ? throw new ArgumentException($"Enter a finite positive numeric {field}.")
+                : value;
+        }
+
         private TextCommandResult Evaluate(TextCommandCallingArgs arguments)
         {
             IPlayer player = arguments.Caller.Player;
@@ -282,7 +415,13 @@ namespace AttributesLib.Diagnostics
 
         private IAttributeDefinition FindDefinition(string code, IAttributeStore store)
         {
-            return !attributes.Registry.TryGet(code, out IAttributeDefinition? definition) || definition is null
+            if (!attributes.Registry.TryGet(code, out IAttributeDefinition? definition) || definition is null)
+            {
+                definition = attributes.Registry.Definitions.FirstOrDefault(candidate =>
+                    string.Equals(candidate.Code, code, StringComparison.OrdinalIgnoreCase));
+            }
+
+            return definition is null
                 ? throw new ArgumentException($"Unknown attribute '{code}'.")
                 : (definition.Targets & store.Target) == 0
                 ? throw new ArgumentException($"'{code}' does not support {store.Target}.")

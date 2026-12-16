@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Concurrent;
 using System.Collections.Generic;
 using System.Globalization;
 using System.Linq;
@@ -17,9 +18,12 @@ namespace AttributesLib.Presentation
         private readonly Func<string, string?> _translate;
         private readonly Action<string>? _warning;
         private readonly Dictionary<string, AttributeDisplayDefinition> _displays = new(StringComparer.Ordinal);
+        private readonly Dictionary<string, AttributeDisplayDefinition> _shortNames = new(StringComparer.Ordinal);
+        private readonly ConcurrentDictionary<string, string> _localized = new(StringComparer.Ordinal);
         private readonly HashSet<string> _reported = new(StringComparer.Ordinal);
         private readonly HashSet<string> _sourceAttributes = new(StringComparer.Ordinal);
         private AttributeDisplayDefinition[]? _ordered;
+        private IReadOnlyCollection<AttributeDisplayDefinition>? _definitionView;
 
         internal AttributeDisplayService(IAttributeRegistry registry, Func<string, string?> translate, Action<string>? warning = null)
         {
@@ -28,7 +32,83 @@ namespace AttributesLib.Presentation
             _warning = warning;
         }
 
-        public IReadOnlyCollection<AttributeDisplayDefinition> Definitions => Array.AsReadOnly(_ordered ?? Sort());
+        public IReadOnlyCollection<AttributeDisplayDefinition> Definitions
+        {
+            get
+            {
+                if (_definitionView is not null)
+                {
+                    return _definitionView;
+                }
+
+                AttributeDisplayDefinition[] definitions = _ordered ?? Sort();
+                return _ordered is null ? Array.AsReadOnly(definitions) : _definitionView ??= Array.AsReadOnly(definitions);
+            }
+        }
+
+        public string FormatValue(string attribute, decimal value, bool signed = false, bool applyValueOffset = false)
+        {
+            ArgumentException.ThrowIfNullOrWhiteSpace(attribute);
+            AttributeDisplayDefinition? display = FindDisplay(attribute);
+            if (display is not { } configured)
+            {
+                return FormatFallback(value, signed);
+            }
+
+            return FormatValue(configured, value, signed, applyValueOffset);
+        }
+
+        private string FormatValue(AttributeDisplayDefinition configured, decimal value, bool signed, bool applyValueOffset)
+        {
+            decimal formattedValue = applyValueOffset ? value + configured.ValueOffset : value;
+            AttributeDisplayDefinition displayForValue = applyValueOffset && configured.TotalFormat is { } totalFormat
+                ? configured with { Format = totalFormat }
+                : configured;
+            object valueToFormat = displayForValue.Format == AttributeDisplayFormat.Boolean ? value > 0m : formattedValue;
+            string formatted = Format(displayForValue, valueToFormat, Numeric(valueToFormat))
+                ?? value.ToString("0.##", CultureInfo.CurrentCulture);
+
+            if (displayForValue.Format != AttributeDisplayFormat.Boolean && signed && value > 0 && !formatted.StartsWith('+'))
+            {
+                formatted = "+" + formatted;
+            }
+            return formatted;
+        }
+
+        private static string FormatFallback(decimal value, bool signed)
+            => (signed && value > 0 ? "+" : "") + value.ToString("0.##", CultureInfo.CurrentCulture);
+
+        public string FormatTraitText(string attribute, decimal value)
+        {
+            ArgumentException.ThrowIfNullOrWhiteSpace(attribute);
+            AttributeDisplayDefinition? display = FindDisplay(attribute);
+            string formatted = display is null ? FormatValue(attribute, value, signed: true) : FormatValue(display, value, signed: true, applyValueOffset: false);
+            string name = display is null ? Localize("statname-" + attribute, attribute) : Localize(display.Name);
+            string template = display?.TraitTextTemplate is { Length: > 0 } configured ? Localize(configured) :
+                display?.Format == AttributeDisplayFormat.Boolean ? "{name}" : "{x} {name}";
+            return template.Replace("{x}", formatted, StringComparison.Ordinal)
+                .Replace("{name}", name, StringComparison.Ordinal);
+        }
+
+        private AttributeDisplayDefinition? FindDisplay(string attribute)
+        {
+            if (_displays.TryGetValue(attribute, out AttributeDisplayDefinition? display))
+            {
+                return display;
+            }
+
+            if (attribute.Contains(':'))
+            {
+                return null;
+            }
+
+            if (_displays.TryGetValue("attributeslib:" + attribute, out display))
+            {
+                return display;
+            }
+
+            return _shortNames.TryGetValue(attribute, out display) ? display : null;
+        }
 
         public void Register(AttributeDisplayDefinition definition)
         {
@@ -45,6 +125,9 @@ namespace AttributesLib.Presentation
                 throw new ArgumentException($"Display for '{copy.Attribute}' is already registered.");
             }
 
+            string shortName = copy.Attribute[(copy.Attribute.LastIndexOf(':') + 1)..];
+            _shortNames.TryAdd(shortName, copy);
+
             if (copy.SourceAttribute is { } sourceAttribute)
             {
                 _sourceAttributes.Add(sourceAttribute);
@@ -55,7 +138,8 @@ namespace AttributesLib.Presentation
         {
             ArgumentException.ThrowIfNullOrWhiteSpace(definition.Attribute);
             ArgumentException.ThrowIfNullOrWhiteSpace(definition.Name);
-            if (!Enum.IsDefined(definition.Format) || definition.Precision is < 0 or > 8 ||
+            if (!Enum.IsDefined(definition.Format) || definition.TotalFormat is { } totalFormat && !Enum.IsDefined(totalFormat) ||
+                !Enum.IsDefined(definition.RoundingMethod) || definition.Precision is < 0 or > 8 ||
                 definition.Targets == AttributeTarget.None || (definition.Targets & ~AttributeTarget.All) != 0 ||
                 definition.MinimumVisible > definition.MaximumVisible || !ValidColor(definition.Color) ||
                 definition.ColorRules is null)
@@ -82,13 +166,28 @@ namespace AttributesLib.Presentation
                 .ThenBy(value => value.Attribute, StringComparer.Ordinal)];
         }
 
-        internal void Lock() => _ordered = Sort();
+        internal void Lock()
+        {
+            _ordered = Sort();
+            _definitionView = Array.AsReadOnly(_ordered);
+        }
 
         private string Localize(string key, string? fallback = null)
         {
+            if (_localized.TryGetValue(key, out string? cached))
+            {
+                return cached;
+            }
+
             try
             {
-                return _translate(key) ?? fallback ?? key;
+                string? translated = _translate(key);
+                if (!string.IsNullOrEmpty(translated) && !string.Equals(translated, key, StringComparison.Ordinal))
+                {
+                    return _localized.GetOrAdd(key, translated);
+                }
+
+                return fallback ?? key;
             }
             catch (Exception exception) when (exception is ArgumentException or InvalidOperationException)
             {
@@ -112,7 +211,8 @@ namespace AttributesLib.Presentation
 
                 if (!_registry.TryGet(display.Attribute, out IAttributeDefinition? definition) || definition is null)
                 {
-                    Report(display.Attribute, "No registered attribute definition.");
+                    // Player-stat display metadata is also used by trait and status panels, but
+                    // those vanilla stats are not definitions in the persistent attribute registry.
                     continue;
                 }
 
@@ -221,7 +321,8 @@ namespace AttributesLib.Presentation
                 return null;
             }
 
-            string? formatted = display.Formatter is not null ? display.Formatter(context) : Format(display, value, numeric);
+            decimal? displayNumeric = numeric is decimal raw ? raw + display.ValueOffset : null;
+            string? formatted = display.Formatter is not null ? display.Formatter(context) : Format(display, value, displayNumeric);
             if (string.IsNullOrEmpty(formatted))
             {
                 return null;
@@ -280,7 +381,7 @@ namespace AttributesLib.Presentation
         {
             if (display.Format == AttributeDisplayFormat.Boolean && value is bool boolean)
             {
-                return boolean ? Localize(display.TrueText ?? "attributeslib:display-yes", display.TrueText ?? "Yes") : Localize(display.FalseText ?? "attributeslib:display-no", display.FalseText ?? "No");
+                return boolean ? Localize(display.TrueText ?? "attributeslib:display-true", display.TrueText ?? "True") : Localize(display.FalseText ?? "attributeslib:display-false", display.FalseText ?? "False");
             }
 
             if (display.Format == AttributeDisplayFormat.Text && value is string text)
@@ -293,7 +394,8 @@ namespace AttributesLib.Presentation
                 return null;
             }
 
-            string FormatNumber(decimal candidate) => candidate.ToString("F" + display.Precision, CultureInfo.CurrentCulture);
+            string FormatNumber(decimal candidate) => Round(candidate, display.Precision, display.RoundingMethod)
+                .ToString("0." + new string('#', display.Precision), CultureInfo.CurrentCulture);
             string Signed(decimal candidate) => (candidate > 0 ? "+" : "") + FormatNumber(candidate);
             string? formatted = display.Format switch
             {
@@ -312,6 +414,22 @@ namespace AttributesLib.Presentation
             };
 
             return formatted is not null && display.Unit is { } unit ? formatted + " " + Localize(unit) : formatted;
+        }
+
+        private static decimal Round(decimal value, int precision, AttributeRoundingMethod method)
+        {
+            decimal scale = (decimal)Math.Pow(10, precision);
+            decimal scaled = value * scale;
+            decimal result = method switch
+            {
+                AttributeRoundingMethod.Truncate => decimal.Truncate(scaled),
+                AttributeRoundingMethod.ToEven => decimal.Round(scaled, 0, MidpointRounding.ToEven),
+                AttributeRoundingMethod.AwayFromZero => decimal.Round(scaled, 0, MidpointRounding.AwayFromZero),
+                AttributeRoundingMethod.Ceiling => decimal.Ceiling(scaled),
+                AttributeRoundingMethod.Floor => decimal.Floor(scaled),
+                _ => decimal.Truncate(scaled)
+            };
+            return result / scale;
         }
 
         public string GetText(bool includeDescriptions, params IAttributeStore[] stores) => GetHoverText(includeDescriptions, false, stores);

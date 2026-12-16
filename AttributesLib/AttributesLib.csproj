@@ -74,4 +74,5 @@
 	<GenerateDocumentationFile>true</GenerateDocumentationFile>
 	<NoWarn>$(NoWarn);CS1591</NoWarn>
   </PropertyGroup>
+  <ProjectExtensions><VisualStudio><UserProperties assets_4attributeslib_4config_4attribute-displays_4player-stats_1json__JsonSchema="..\..\..\..\schemas\attribute-display-definition.schema.json" /></VisualStudio></ProjectExtensions>
 </Project>

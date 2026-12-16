@@ -16,6 +16,7 @@ namespace AttributesLib.API
         IStructureAttributeService Structures { get; }
         IMealAttributeService Meals { get; }
         IAttributeStackingService Stacking { get; }
+        ICharacterEffectService CharacterEffects { get; }
         ModRequirementEvaluator Requirements { get; }
         AttributeRequirementEvaluator AttributeRequirements { get; }
         IAttributeInteractionRegistry InteractionRegistry { get; }

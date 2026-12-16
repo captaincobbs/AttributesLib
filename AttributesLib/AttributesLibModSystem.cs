@@ -6,6 +6,7 @@ using AttributesLib.API;
 using AttributesLib.Behaviors;
 using AttributesLib.Definitions;
 using AttributesLib.Diagnostics;
+using AttributesLib.Effects;
 using AttributesLib.Interactions;
 using AttributesLib.Lifecycle;
 using AttributesLib.Presentation;
@@ -23,6 +24,9 @@ namespace AttributesLib
         private AttributesAPI? _attributes;
         private ICoreServerAPI? _server;
         private ICoreAPI? _lifecycleApi;
+        private ICoreServerAPI? _effectServer;
+        private CharacterEffectService? _characterEffects;
+        private long _effectTickListener;
         public IAttributesAPI? Attributes => _attributes ?? throw new InvalidOperationException("AttributesLib has not been initialized");
 
         private const string DefinitionsPath = "config/attributes/";
@@ -67,9 +71,40 @@ namespace AttributesLib
             if (_attributes is not null)
             {
                 new AttributeDebugCommands(api, _attributes).Register();
+                _characterEffects = (CharacterEffectService)_attributes.CharacterEffects;
+                _effectServer = api;
+                api.Event.PlayerReady += RestoreCharacterEffects;
+                api.Event.PlayerRespawn += RestoreCharacterEffects;
+                _effectTickListener = api.Event.RegisterGameTickListener(ExpireCharacterEffects, 1000);
             }
 
             api.Event.DidBreakBlock += OnPlayerBreakBlock;
+        }
+
+        private void RestoreCharacterEffects(IServerPlayer player)
+        {
+            if (player?.Entity is { } entity)
+            {
+                _characterEffects?.Restore(entity);
+                new CharacterAttributeStore(entity).SyncModifiersToClient();
+            }
+        }
+
+        private void ExpireCharacterEffects(float deltaTime)
+        {
+            if (_effectServer is null || _characterEffects is null)
+            {
+                return;
+            }
+
+            foreach (IPlayer player in _effectServer.World.AllOnlinePlayers)
+            {
+                if (player.Entity is { } entity)
+                {
+                    _characterEffects.GetActive(entity);
+                    new CharacterAttributeStore(entity).SyncModifiersToClient();
+                }
+            }
         }
 
         private void OnPlayerBreakBlock(IServerPlayer player, int oldBlockId, BlockSelection selection)
@@ -140,6 +175,14 @@ namespace AttributesLib
         {
             _server?.Event.DidBreakBlock -= OnPlayerBreakBlock;
             _server = null;
+            if (_effectServer is not null)
+            {
+                _effectServer.Event.PlayerReady -= RestoreCharacterEffects;
+                _effectServer.Event.PlayerRespawn -= RestoreCharacterEffects;
+                _effectServer.Event.UnregisterGameTickListener(_effectTickListener);
+                _effectServer = null;
+                _characterEffects = null;
+            }
 
             if (_lifecycleApi is not null)
             {

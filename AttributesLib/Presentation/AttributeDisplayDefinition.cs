@@ -21,6 +21,15 @@ namespace AttributesLib.Presentation
         ReductionPercentage
     }
 
+    public enum AttributeRoundingMethod
+    {
+        Truncate,
+        ToEven,
+        AwayFromZero,
+        Ceiling,
+        Floor
+    }
+
     public sealed record AttributeDisplayColorRule(string Color, decimal? Minimum = null, decimal? Maximum = null);
 
     public sealed record AttributeDisplayContext(IAttributeDefinition Definition, IAttributeStore Store, object Value);
@@ -33,12 +42,17 @@ namespace AttributesLib.Presentation
         public int CategoryOrder { get; init; }
         public int Order { get; init; }
         public AttributeDisplayFormat Format { get; init; } = AttributeDisplayFormat.Number;
+        /// <summary>Optional format used for the effective aggregate shown in the status panel.</summary>
+        public AttributeDisplayFormat? TotalFormat { get; init; }
         public int Precision { get; init; } = 2;
+        public AttributeRoundingMethod RoundingMethod { get; init; } = AttributeRoundingMethod.Truncate;
         public string? Unit { get; init; }
         public string? Color { get; init; }
         public IReadOnlyList<AttributeDisplayColorRule> ColorRules { get; init; } = [];
         public bool HideDefault { get; init; } = true;
         public bool HideAbsent { get; init; } = true;
+        /// <summary>Whether the attribute gets its own row in the character status panel.</summary>
+        public bool ShowInStatusPanel { get; init; } = true;
         public bool UseBaseValue { get; init; }
         public bool ValueOnly { get; init; }
         public bool ValueFirst { get; init; }
@@ -46,6 +60,14 @@ namespace AttributesLib.Presentation
         public string? Source { get; init; }
         public string? SourceAttribute { get; init; }
         public bool LocalizeValue { get; init; }
+        /// <summary>Numeric amount removed from an effective value before formatting (commonly 1 for multipliers).</summary>
+        public decimal ValueOffset { get; init; }
+        /// <summary>Whether this attribute should request an icon popup from a compatible HUD integration.</summary>
+        public bool ShowPopup { get; init; }
+        /// <summary>Optional icon asset path for compatible HUD integrations.</summary>
+        public string? PopupIcon { get; init; }
+        /// <summary>Optional trait-menu text template. {x} is replaced with the formatted value.</summary>
+        public string? TraitTextTemplate { get; init; }
         public string? TrueText { get; init; }
         public string? FalseText { get; init; }
         public decimal? MinimumVisible { get; init; }

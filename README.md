@@ -18,6 +18,8 @@ AttributesLib is a Vintage Story library for adding player bonuses, storing valu
 
 ## Commands
 
+The character menu shows the Status tab by default. Use `.statuspanel off` to disable the tab and its refresh loop, or `.statuspanel on` to restore it. Rejoin the world to apply the change. This client preference does not affect gameplay.
+
 An admin can run these commands in game. The first temporarily sets mining speed to 125% of normal. The second removes that override.
 
 ```text
@@ -101,7 +103,12 @@ For strings and booleans, JSON transfer rules support `Copy` and `Discard`. The 
 | --- | --- |
 | `name`, `description` | Set the required tooltip label and optional help text. |
 | `format` | Controls how the value reads. Use `Number`, `SignedNumber`, `Percentage`, `SignedPercentage`, `Multiplier`, `RelativeMultiplier`, `Boolean`, `Duration`, `Temperature`, or `Text`. A percentage turns `0.25` into `25%`. A relative multiplier turns `1.25` into `+25%`. |
+| `totalFormat` | Optional format for the status panel's aggregate value. If omitted, the value uses `format`. |
+| `valueOffset` | Adds an offset before aggregate tooltip/status formatting. For multiplier-style stats where the stored total is `1` at baseline, set `-1` to display the bonus relative to baseline. Individual modifier values and trait values are formatted as provided. |
+| `showPopup`, `popupIcon` | Opts into an icon popup for compatible HUD integrations. Popups default to disabled; `popupIcon` is the icon asset path. |
+| `traitTextTemplate` | Trait menu text template supporting `{x}` for the formatted signed value and `{name}` for the localized attribute name, e.g. `"{x} {name}"`. |
 | `precision`, `unit` | Set decimal places (0–8, default 2) and an optional unit after the value. |
+| `roundingMethod` | Controls decimal conversion at `precision`: `Truncate` (default), `ToEven`, `AwayFromZero`, `Ceiling`, or `Floor`. |
 | `category`, `categoryOrder`, `order` | Set the group heading and the order of groups and entries. |
 | `color`, `colorRules` | Set a color as `#RRGGBB`, or give a list of rules with `color` and optional `minimum` and `maximum`. The first matching rule wins. |
 | `hideDefault`, `hideAbsent` | Hide default values or missing values that would show the default. Both start enabled. |
@@ -112,6 +119,8 @@ For strings and booleans, JSON transfer rules support `Copy` and `Discard`. The 
 | `minimumVisible`, `maximumVisible`, `targets` | Restrict when a line appears by numeric range or target. |
 
 For a standalone tooltip rule in `config/attribute-displays/`, add an `attribute` field naming the value to show. The standalone rule can also use `requiresMods`.
+
+The same registered display metadata is exposed to C# through `IAttributesAPI.Displays`: `FormatValue(attribute, value, signed)` formats numeric values, and `FormatTraitText(attribute, value)` applies the trait menu template. Compatible popup integrations can check `ShowPopup` and `PopupIcon` on each `AttributeDisplayDefinition`.
 
 Save this as `config/interactions/mark-stick.json`. Right-clicking with a stick in the air sets its quality to 1. The rule loads only when Tailor's Delight is enabled.
 
@@ -214,6 +223,70 @@ static void ApplyAwlWearBonus(ICoreServerAPI api, IServerPlayer player)
     stats.SetModifier(PlayerStatCodes.SEWING_DURABILITY_LOSS, "example:careful-sewing", -0.25f, persistent: true);
 }
 ```
+
+Use `CharacterEffects` from server-side player logic for timed or permanent categorized attribute modifiers. Effects are stored on the target player; timed effects expire using real elapsed time (including while the player is offline), and both kinds are restored when the player becomes ready or respawns. A matching `Attribute` + `Source` + `Category` determines which application is stacked; use `Independent` for separate instances.
+
+```csharp
+attributes.CharacterEffects.Apply(player.Entity, new CharacterEffectDefinition(
+    Attribute: PlayerStatCodes.MAX_HEALTH_EXTRA_POINTS,
+    Source: "example:tonic",
+    Category: "potion",
+    Value: 2f,
+    DurationSeconds: 120,
+    StackingPolicy: CharacterEffectStackingPolicy.RefreshDuration));
+
+// Remove all active effects in a category, such as when a cleansing item is used.
+attributes.CharacterEffects.RemoveCategory(player.Entity, "potion");
+attributes.CharacterEffects.RemoveSource(player.Entity, "example:tonic");
+
+// Permanent effects use the same categories and can be removed with RemoveCategory or RemoveSource.
+attributes.CharacterEffects.Apply(player.Entity, CharacterEffectDefinition.Permanent(
+    Attribute: PlayerStatCodes.CAN_SALVAGE_METAL,
+    Source: "example:mechanic-passive",
+    Category: "class-passive",
+    Value: 1f));
+```
+
+The other stacking policies are `AddDuration`, `ReplaceIfStronger`, and `ReplaceIfWeaker`. `GetActive` returns active effect IDs and nullable remaining seconds (`null` for permanent effects); pass an ID to `Remove` to remove one instance. Uncategorised permanent modifiers remain available through `ICharacterAttributeStore.SetModifier`.
+
+Consumable and item interactions can also call the built-in `attributeslib:apply-character-effect` action. It requires a player actor and runs on the server:
+
+```json
+{
+  "code": "example:herbal-tonic",
+  "trigger": "attributeslib:item-interact",
+  "action": "attributeslib:apply-character-effect",
+  "parameters": {
+    "attribute": "maxhealthExtraPoints",
+    "source": "example:herbal-tonic",
+    "category": "potion",
+    "value": 2,
+    "durationSeconds": 120,
+    "stackingPolicy": "RefreshDuration",
+    "consume": true
+  },
+  "requirements": {
+    "allOf": [{ "predicate": "attributeslib:item-code", "target": "heldItem", "value": "example:herbal-tonic" }]
+  }
+}
+```
+
+For a permanent effect, omit `durationSeconds` and set `permanent` to `true` in the action parameters. Permanent and timed effects both require a category and can be removed by `attributeslib:remove-character-effects`.
+
+Use `attributeslib:remove-character-effects` with exactly one of `category` or `source` to define cleansing interactions.
+
+For in-game menu checks, server administrators can use these player-only commands:
+
+```text
+/attributes effect add maxhealthExtraPoints debug:tonic 2 120 potion RefreshDuration
+/attributes effect add-permanent poisonPenalty debug:antidote -1 health-debuff
+/attributes effect set maxhealthExtraPoints debug:permanent 2
+/attributes effect list
+/attributes effect remove maxhealth debug:tonic
+/attributes effect remove-category potion
+```
+
+The timed command arguments are `<attribute> <source> <value> <durationSeconds> [category] [stackingPolicy]`. The `add-permanent` command takes `<attribute> <source> <value> <category> [stackingPolicy]`. Use `maxhealthExtraPoints` for a flat maximum-health bonus in health points, or `maxHealthmul` for a percentage bonus (for example, `0.5` adds 50%). The `set` command still creates an uncategorized permanent modifier. Use `remove` with the same attribute and source to remove either effect kind; `remove-category` removes timed and permanent categorized effects.
 
 For a custom player attribute, use your own name and read its value with `GetEffective` in the code that applies the effect. You can also use that name in a tool patch.
 

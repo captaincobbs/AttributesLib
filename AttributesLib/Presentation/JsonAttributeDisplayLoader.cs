@@ -76,9 +76,10 @@ namespace AttributesLib.Presentation
                 throw new ArgumentException("display must be an object.");
             }
 
-            Fields(options, "name", "description", "category", "categoryOrder", "order", "format", "precision", "unit",
-                "color", "colorRules", "hideDefault", "hideAbsent", "useBaseValue", "valueOnly", "localizeValue",
-                "trueText", "falseText", "minimumVisible", "maximumVisible", "targets",
+            Fields(options, "name", "description", "category", "categoryOrder", "order", "format", "totalFormat", "precision", "roundingMethod", "unit",
+                "color", "colorRules", "hideDefault", "hideAbsent", "showInStatusPanel", "useBaseValue", "valueOnly", "localizeValue",
+                "trueText", "falseText", "minimumVisible", "maximumVisible", "targets", "valueOffset",
+                "showPopup", "popupIcon", "traitTextTemplate",
                 "valueFirst", "extraInfoOnly", "source", "sourceAttribute");
             List<AttributeDisplayColorRule> colors = [];
             if (options["colorRules"] is JToken rules)
@@ -122,12 +123,15 @@ namespace AttributesLib.Presentation
                 CategoryOrder = Integer(options, "categoryOrder", 0),
                 Order = Integer(options, "order", 0),
                 Format = options["format"] is JToken format ? ReadEnum<AttributeDisplayFormat>(format) : AttributeDisplayFormat.Number,
+                TotalFormat = options["totalFormat"] is JToken totalFormat ? ReadEnum<AttributeDisplayFormat>(totalFormat) : null,
                 Precision = Integer(options, "precision", 2),
+                RoundingMethod = options["roundingMethod"] is JToken rounding ? ReadEnum<AttributeRoundingMethod>(rounding) : AttributeRoundingMethod.Truncate,
                 Unit = String(options, "unit"),
                 Color = String(options, "color"),
                 ColorRules = colors.AsReadOnly(),
                 HideDefault = Boolean(options, "hideDefault", true),
                 HideAbsent = Boolean(options, "hideAbsent", true),
+                ShowInStatusPanel = Boolean(options, "showInStatusPanel", true),
                 UseBaseValue = Boolean(options, "useBaseValue", false),
                 ValueOnly = Boolean(options, "valueOnly", false),
                 ValueFirst = Boolean(options, "valueFirst", false),
@@ -135,6 +139,10 @@ namespace AttributesLib.Presentation
                 Source = String(options, "source"),
                 SourceAttribute = String(options, "sourceAttribute"),
                 LocalizeValue = Boolean(options, "localizeValue", false),
+                ValueOffset = Number(options, "valueOffset") ?? 0m,
+                ShowPopup = Boolean(options, "showPopup", false),
+                PopupIcon = String(options, "popupIcon"),
+                TraitTextTemplate = String(options, "traitTextTemplate"),
                 TrueText = String(options, "trueText"),
                 FalseText = String(options, "falseText"),
                 MinimumVisible = Number(options, "minimumVisible"),

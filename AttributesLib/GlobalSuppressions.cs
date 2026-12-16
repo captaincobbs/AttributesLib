@@ -291,3 +291,6 @@ using System.Diagnostics.CodeAnalysis;
 [assembly: SuppressMessage("Style", "IDE1006:Naming Styles", Justification = "<Pending>", Scope = "member", Target = "~F:AttributesLib.AttributesLibModSystem.DefinitionsPath")]
 [assembly: SuppressMessage("Style", "IDE1006:Naming Styles", Justification = "<Pending>", Scope = "member", Target = "~F:AttributesLib.AttributesLibModSystem.DisplaysPath")]
 [assembly: SuppressMessage("Style", "IDE1006:Naming Styles", Justification = "<Pending>", Scope = "member", Target = "~F:AttributesLib.AttributesLibModSystem.InteractionsPath")]
+[assembly: SuppressMessage("Style", "IDE0051:Remove unused private members", Justification = "<Pending>", Scope = "member", Target = "~M:AttributesLib.PlayerStats.Effects.HealthStatusTrackingPatch.Postfix(Vintagestory.GameContent.EntityBehaviorHealth)")]
+[assembly: SuppressMessage("Style", "IDE1006:Naming Styles", Justification = "<Pending>", Scope = "member", Target = "~M:AttributesLib.PlayerStats.Effects.HealingItemStatusTrackingPatch.Postfix(Vintagestory.API.Common.EntityAgent)")]
+[assembly: SuppressMessage("Style", "IDE1006:Naming Styles", Justification = "<Pending>", Scope = "member", Target = "~M:AttributesLib.PlayerStats.Effects.HealthStatusTrackingPatch.Postfix(Vintagestory.GameContent.EntityBehaviorHealth)")]
